@@ -14,12 +14,10 @@ const SAMPLE = [
   { name: 'Rest of India', active: true, prefixes: '', tiers: [tier(0, 500, 100), tier(500, 2000, 160), tier(2000, null, 240)] },
 ];
 
-// Delivery & Shipping Rules: delivery regions (chosen by PIN prefix) with weight brackets and their fee, plus the other delivery settings
-// (shipping note, distance bands, PIN zones, cheaper delivery for bigger orders, free delivery, blocked PINs).
+// Delivery & Shipping Rules: delivery regions (chosen by PIN prefix) with weight brackets and their fee.
 export default function DeliveryRulesCard() {
   const [r, setR] = useState(null); const [err, setErr] = useState(); const [ok, setOk] = useState(''); const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState({ 0: true }); const [edit, setEdit] = useState(null); // edit: { i (index or 'new'), name, prefixes }
-  const [more, setMore] = useState(false);
   useEffect(() => {
     api('/admin/pos/delivery-rules').then(d => setR({ enabled: d.enabled, lines: (d.productLines || []).join('\n'), weightMode: !!d.weightMode, regions: (d.weightRegions || []).map(g => ({ name: g.name, active: g.active !== false, prefixes: (g.prefixes || []).join(', '), tiers: (g.tiers || []).map(t => ({ min: String(t.minGrams), max: t.maxGrams == null ? '' : String(t.maxGrams), fee: rs(t.fee) })) })), note: d.note || '', storePin: d.storePin || '', maxKm: String(d.maxKm || 0), perKm: rs(d.perKmBeyond || 0), bands: (d.bands || []).map(b => ({ km: String(b.upToKm), fee: rs(b.fee) })), defaultFee: rs(d.defaultFee), freeOver: d.freeOver == null ? '' : rs(d.freeOver),
       zones: (d.zones || []).map(z => ({ name: z.name, prefixes: z.prefixes.join(', '), fee: rs(z.fee) })), tiers: (d.orderTiers || []).map(t => ({ min: rs(t.minOrder), fee: rs(t.fee) })), blocked: (d.blockedPrefixes || []).join(', ') })).catch(e => setErr(e.message));
@@ -81,59 +79,6 @@ export default function DeliveryRulesCard() {
               </div>}
             </section>);
         })}
-
-        <section className="dlv2-card more">
-          <button type="button" className="dlv2-head" aria-expanded={more} onClick={() => setMore(m => !m)}>
-            <span className="dlv2-ic"><Icon n="gear" size={18} /></span>
-            <span className="dlv2-t"><span><b>More delivery settings</b><i className={r.enabled ? 'on' : ''}>{r.enabled ? 'RULES ON' : 'RULES OFF'}</i></span><small>Shipping note, free delivery, distance bands, PIN zones, bigger-order discounts and blocked PINs</small></span>
-            <span className="dlv2-chev" aria-hidden="true"><Icon n="chevron" size={16} /></span>
-          </button>
-          {more && <div className="dlv2-body dlv-body">
-            <label className="cp-sw"><input type="checkbox" checked={r.enabled} onChange={e => up({ enabled: e.target.checked })} /><span><b>Use these delivery rules at checkout</b><small>Off: the shipping method's flat fee and free-over amount are used.</small></span></label>
-            <label className="cp-sw"><input type="checkbox" checked={r.weightMode} onChange={e => up({ weightMode: e.target.checked })} /><span><b>Charge by product weight (the regions above)</b><small>Off: the distance bands and PIN zones below are used instead.</small></span></label>
-            <div className="dpos-grid">
-              <label className="f">Shipping note shown to customers<textarea rows={2} maxLength={300} value={r.note} onChange={e => up({ note: e.target.value })} placeholder="e.g. Delivered within 5 to 7 working days across India." /></label>
-            </div>
-            <div className="dpos-grid">
-              <label className="f">Default fee (₹)<input inputMode="decimal" value={r.defaultFee} onChange={e => up({ defaultFee: e.target.value })} /></label>
-              <label className="f">Free delivery above (₹)<input inputMode="decimal" value={r.freeOver} onChange={e => up({ freeOver: e.target.value })} placeholder="Never free" /></label>
-              <label className="f">We do not deliver to PIN prefixes<input value={r.blocked} onChange={e => up({ blocked: e.target.value })} placeholder="e.g. 194, 744" /></label>
-            </div>
-            <div className="dpos-grid">
-              <label className="f">Shop PIN code (distance starts here)<input inputMode="numeric" maxLength={6} value={r.storePin} onChange={e => up({ storePin: e.target.value.replace(/\D/g, '') })} placeholder="6 digits" /></label>
-              <label className="f">Do not deliver beyond (km, 0 = no limit)<input inputMode="decimal" value={r.maxKm} onChange={e => up({ maxKm: e.target.value })} /></label>
-              <label className="f">Extra per km beyond the last band (₹)<input inputMode="decimal" value={r.perKm} onChange={e => up({ perKm: e.target.value })} /></label>
-            </div>
-            <div className="dlv2-three">
-              <div><p className="dlv-h">Distance bands <small>km from the shop to the customer's PIN</small></p>
-                {r.bands.map((b, i) => (
-                  <div className="dlv-row" key={i}>
-                    <span className="muted small">Up to</span><input aria-label="Up to km" inputMode="decimal" value={b.km} onChange={e => up({ bands: r.bands.map((x, n) => n === i ? { ...x, km: e.target.value } : x) })} /><span className="muted small">km ₹</span>
-                    <input aria-label="Fee in rupees" inputMode="decimal" value={b.fee} onChange={e => up({ bands: r.bands.map((x, n) => n === i ? { ...x, fee: e.target.value } : x) })} />
-                    <button type="button" className="dlv2-del" aria-label="Remove band" onClick={() => up({ bands: r.bands.filter((_, n) => n !== i) })}><Icon n="trash" size={15} /></button>
-                  </div>))}
-                <button type="button" className="dpos-btn ghost sm" onClick={() => up({ bands: [...r.bands, { km: '', fee: '' }] })}>+ Add band</button></div>
-              <div><p className="dlv-h">PIN zones <small>these PINs use the zone fee (e.g. 600, 641)</small></p>
-                {r.zones.map((z, i) => (
-                  <div className="dlv-row" key={i}>
-                    <input aria-label="Zone name" placeholder="Zone" value={z.name} onChange={e => up({ zones: r.zones.map((x, n) => n === i ? { ...x, name: e.target.value } : x) })} />
-                    <input aria-label="PIN prefixes" placeholder="600, 601" value={z.prefixes} onChange={e => up({ zones: r.zones.map((x, n) => n === i ? { ...x, prefixes: e.target.value } : x) })} />
-                    <input aria-label="Fee in rupees" inputMode="decimal" placeholder="₹" value={z.fee} onChange={e => up({ zones: r.zones.map((x, n) => n === i ? { ...x, fee: e.target.value } : x) })} />
-                    <button type="button" className="dlv2-del" aria-label="Remove zone" onClick={() => up({ zones: r.zones.filter((_, n) => n !== i) })}><Icon n="trash" size={15} /></button>
-                  </div>))}
-                <button type="button" className="dpos-btn ghost sm" onClick={() => up({ zones: [...r.zones, { name: '', prefixes: '', fee: '' }] })}>+ Add zone</button></div>
-              <div><p className="dlv-h">Cheaper delivery for bigger orders <small>lowest matching fee applies</small></p>
-                {r.tiers.map((t, i) => (
-                  <div className="dlv-row" key={i}>
-                    <input aria-label="Order of at least" inputMode="decimal" placeholder="Order ₹" value={t.min} onChange={e => up({ tiers: r.tiers.map((x, n) => n === i ? { ...x, min: e.target.value } : x) })} />
-                    <input aria-label="Fee in rupees" inputMode="decimal" placeholder="Fee ₹" value={t.fee} onChange={e => up({ tiers: r.tiers.map((x, n) => n === i ? { ...x, fee: e.target.value } : x) })} />
-                    <button type="button" className="dlv2-del" aria-label="Remove tier" onClick={() => up({ tiers: r.tiers.filter((_, n) => n !== i) })}><Icon n="trash" size={15} /></button>
-                  </div>))}
-                <button type="button" className="dpos-btn ghost sm" onClick={() => up({ tiers: [...r.tiers, { min: '', fee: '' }] })}>+ Add tier</button></div>
-            </div>
-            <div className="dlv2-save"><button type="button" className="dpos-btn" disabled={busy} onClick={() => save()}><Icon n="save" size={15} />{busy ? 'Saving…' : 'Save Delivery Settings'}</button></div>
-          </div>}
-        </section>
       </div>}
 
       {edit && <div className="dpos-modal" role="dialog" aria-modal="true" aria-label={edit.i === 'new' ? 'Add delivery region' : 'Edit delivery region'} onMouseDown={e => e.target === e.currentTarget && setEdit(null)}>

@@ -326,10 +326,12 @@ export function InvoicePreview({ row, onClose }) {
   const watch = useRef();
   const fit = () => {
     const f = frame.current, doc = f?.contentDocument; if (!doc?.body) return;
-    const size = () => { const el = doc.querySelector('.inv-page'); if (!el) return; el.style.minHeight = '0'; el.style.paddingBottom = '22px'; f.style.setProperty('height', Math.ceil(el.getBoundingClientRect().height) + 'px', 'important'); f.style.setProperty('flex', 'none', 'important');
+    const size = () => { const el = doc.querySelector('.inv-page'); if (!el) return; if (el.style.minHeight !== '0px') el.style.minHeight = '0'; if (el.style.paddingBottom !== '22px') el.style.paddingBottom = '22px'; f.style.setProperty('height', Math.ceil(el.getBoundingClientRect().height) + 'px', 'important'); f.style.setProperty('flex', 'none', 'important'); try { f.contentWindow.scrollTo(0, 0) } catch { /* cross-origin never happens here */ }
       // plain block layout set on the element itself: iPhone Safari otherwise keeps the window at its old full height
       for (const [k, v] of [['display', 'block'], ['height', 'auto'], ['min-height', '0'], ['max-height', '90dvh'], ['overflow-y', 'auto'], ['align-self', 'center']]) f.parentElement.style.setProperty(k, v, 'important') };
-    watch.current?.disconnect(); watch.current = new MutationObserver(size); watch.current.observe(doc.body, { childList: true, subtree: true }); doc.addEventListener('load', size, true); size();
+    watch.current?.disconnect(); watch.current = new MutationObserver(size); watch.current.observe(doc.body, { childList: true, subtree: true }); doc.querySelectorAll('.bill-doc').forEach(d => watch.current.observe(d, { attributes: true, attributeFilter: ['style'] })); doc.addEventListener('load', size, true); f.contentWindow?.addEventListener('resize', size); size();
+    // iPhone Safari shrinks the bill to the screen a moment after load: measure again once that has happened
+    for (const ms of [120, 400, 1000]) setTimeout(size, ms);
   };
   useEffect(() => () => watch.current?.disconnect(), []);
   // Print asks thermal / A4 / A5 first, then reloads the invoice in that format and prints it.

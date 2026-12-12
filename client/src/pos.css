@@ -3368,11 +3368,11 @@ html body div.dpos .tb-pick .tb-list > li { align-self: start }
 html body div.dpos .tb-pick > input[type="search"] { height: 42px; padding: 0 14px 0 38px !important; border-radius: 12px !important; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23826a87' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E") no-repeat 13px center !important }
 @media (max-width: 640px) {
   /* title row with action buttons (Add product, Add customer, Add expense …): buttons go on their own row under the title so the title is never squeezed; a lone Export stays beside the title */
-  html body div.dpos main.dpos-main .dpos-titlebar.dpos-titlebar:has(> .tslot :is(button, a)):not(:has(> .tslot > .dpos-export:only-child)) { flex-wrap: wrap !important }
-  html body div.dpos main.dpos-main .dpos-titlebar.dpos-titlebar:has(> .tslot :is(button, a)):not(:has(> .tslot > .dpos-export:only-child)) > div:first-child { flex: 1 1 100% !important; width: 100% !important }
-  html body div.dpos main.dpos-main .dpos-titlebar.dpos-titlebar:has(> .tslot :is(button, a)):not(:has(> .tslot > .dpos-export:only-child)) > .tslot { order: 3 !important; flex: 1 1 100% !important; width: 100% !important; display: flex !important; flex-wrap: nowrap !important; gap: 8px !important; margin: 0 !important; justify-content: stretch !important }
-  html body div.dpos main.dpos-main .dpos-titlebar.dpos-titlebar:has(> .tslot :is(button, a)):not(:has(> .tslot > .dpos-export:only-child)) > .tslot > * { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; height: 40px !important; min-height: 0 !important; margin: 0 !important; white-space: nowrap; justify-content: center !important }
-  html body div.dpos main.dpos-main .dpos-titlebar.dpos-titlebar:has(> .tslot :is(button, a)):not(:has(> .tslot > .dpos-export:only-child)) > .tslot > * :is(button, a) { width: 100% !important; height: 40px !important; justify-content: center }
+  html body div.dpos main.dpos-main .dpos-titlebar.dpos-titlebar:has(> .tslot :is(button, a)):not(:has(> .tslot > .dpos-export:only-child)):not(:has(> .tslot .bp-src)) { flex-wrap: wrap !important }
+  html body div.dpos main.dpos-main .dpos-titlebar.dpos-titlebar:has(> .tslot :is(button, a)):not(:has(> .tslot > .dpos-export:only-child)):not(:has(> .tslot .bp-src)) > div:first-child { flex: 1 1 100% !important; width: 100% !important }
+  html body div.dpos main.dpos-main .dpos-titlebar.dpos-titlebar:has(> .tslot :is(button, a)):not(:has(> .tslot > .dpos-export:only-child)):not(:has(> .tslot .bp-src)) > .tslot { order: 3 !important; flex: 1 1 100% !important; width: 100% !important; display: flex !important; flex-wrap: nowrap !important; gap: 8px !important; margin: 0 !important; justify-content: stretch !important }
+  html body div.dpos main.dpos-main .dpos-titlebar.dpos-titlebar:has(> .tslot :is(button, a)):not(:has(> .tslot > .dpos-export:only-child)):not(:has(> .tslot .bp-src)) > .tslot > * { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; height: 40px !important; min-height: 0 !important; margin: 0 !important; white-space: nowrap; justify-content: center !important }
+  html body div.dpos main.dpos-main .dpos-titlebar.dpos-titlebar:has(> .tslot :is(button, a)):not(:has(> .tslot > .dpos-export:only-child)):not(:has(> .tslot .bp-src)) > .tslot > * :is(button, a) { width: 100% !important; height: 40px !important; justify-content: center }
   /* measurements: the four status cards as a 2 × 2 grid */
   html body div.dpos main.dpos-main .mse .mse-cards.mse-cards { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; flex-direction: unset !important }
   html body div.dpos main.dpos-main .mse .mse-cards > .mse-card { min-width: 0 !important; width: auto !important; margin: 0 !important }
@@ -3383,4 +3383,10 @@ html body div.dpos .tb-pick > input[type="search"] { height: 42px; padding: 0 14
   html body div.dpos main.dpos-main:has(> .dpos-ordcard) > .dpos-kpis > .dpos-kpi { min-width: 0 !important; width: auto !important; margin: 0 !important; padding: 12px 14px !important }
   html body div.dpos main.dpos-main:has(> .dpos-ordcard) > .dpos-kpis > .dpos-kpi b { font-size: 18px !important; overflow-wrap: anywhere }
   html body div.dpos main.dpos-main:has(> .dpos-ordcard) > .dpos-kpis > .dpos-kpi small { font-size: 11px !important; line-height: 1.35 }
+}
+
+/* Phone billing pay bar: stays pinned to the bottom while scrolling and hides while typing, so the keyboard does not push it up over the fields */
+@media (max-width: 899px) {
+  html body div.dpos .dpos-mbar { position: fixed !important; bottom: 0 !important; left: 0 !important; right: 0 !important; transform: translateZ(0); will-change: transform }
+  html body div.dpos:has(:is(input:not([type=checkbox]):not([type=radio]):not([type=date]), textarea, select):focus) .dpos-mbar { display: none !important }
 }

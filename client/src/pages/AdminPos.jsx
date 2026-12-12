@@ -13,7 +13,7 @@ import MeasureModal, { measureSummary } from '../components/MeasureModal';
 import { billMessage } from '../lib/waMessage';
 import LogoCard from '../components/LogoCard';
 import PosInventory from './PosInventory';
-import { LoginPasswordCard, StockAlertsCard } from '../components/PosSettingsParts';
+import { StockAlertsCard } from '../components/PosSettingsParts';
 import PosExpenses from './PosExpenses';
 import PosCoupons from './PosCoupons';
 import PosMeasurements from './PosMeasurements';
@@ -720,45 +720,17 @@ function Settings({ onSaved }) {
   const f = (k, label, extra = {}) => <label className="f">{label}<input value={s[k] || ''} maxLength={extra.max || 80} inputMode={extra.mode} type={extra.type} placeholder={extra.ph} onChange={e => setS({ ...s, [k]: e.target.value })} /></label>;
   return (
     <div className="pset">
-      <section className="dpos-card pset-top"><span className="pset-ico"><Icon n="gear" /></span><div><h2 style={{ margin: 0 }}>Shop settings</h2><p className="sub">Update the shop profile, logo, colour and stock alerts used across the POS and invoices.</p></div></section>
+      <section className="dpos-card pset-top"><span className="pset-ico"><Icon n="gear" /></span><div><h2 style={{ margin: 0 }}>Shop settings</h2><p className="sub">Stock alerts, store details and page access for the POS.</p></div></section>
       <div className="pset-left">
-      <form onSubmit={save} className="pset-grid">
+      <div className="pset-grid">
         <div className="pset-col">
           <StockAlertsCard />
-          <section className="dpos-card"><h2><Icon n="shop" />Shop profile</h2>
-            <p className="sub" style={{ marginBottom: 10 }}>Printed on POS bills. Leave a box empty to use your website’s store details.</p>
-            <div className="dpos-grid">{f('ownerName', 'Shop owner name')}{f('shopName', 'Shop name')}</div>
-            <div className="dpos-grid">{f('shopPhone', 'Contact number', { max: 30, mode: 'tel', ph: '98765 43210' })}{f('shopEmail', 'Email ID', { max: 120, type: 'email', ph: 'shop@example.com' })}</div>
-            <div className="dpos-grid">{f('ownerPhone', 'Owner phone number', { max: 30, mode: 'tel' })}{f('whatsapp', 'WhatsApp number', { max: 30, mode: 'tel', ph: 'Same as contact number' })}</div>
-            <label className="f">Shop address (one line per row)<textarea rows={3} maxLength={400} value={s.shopAddress || ''} onChange={e => setS({ ...s, shopAddress: e.target.value })} placeholder={'Street, area\nCity - PIN'} /></label>
-            <div className="dpos-grid">{f('city', 'City / location', { max: 80 })}{f('hours', 'Business hours', { max: 120, ph: 'e.g. Open daily, 10 AM – 9 PM' })}</div>
-            <div className="dpos-grid">{f('shopNameTamil', 'Shop name (Tamil)')}{f('instagram', 'Instagram ID', { max: 60, ph: 'yourshop.official' })}</div>
-            <label className="f">GSTIN (on GST invoices)<input value={s.gstin} onChange={e => setS({ ...s, gstin: e.target.value })} maxLength={15} placeholder="Optional · 15 characters" style={{ fontFamily: 'monospace' }} /></label>
-            <label className="f">HSN code (printed on invoice lines)<input value={s.hsn || ''} onChange={e => setS({ ...s, hsn: e.target.value.replace(/\D/g, '').slice(0, 8) })} inputMode="numeric" placeholder="e.g. 6211 for garments" style={{ fontFamily: 'monospace' }} /></label>
-            <LogoCard />
-          </section>
+          <PageAccessCard />
         </div>
-        <div className="pset-col">
-        <section className="dpos-card"><h2><Icon n="doc" />GST &amp; invoice number</h2>
-          <p className="sub" style={{ marginBottom: 12 }}>Your GSTIN is in Shop profile above. Turn it on per bill type here. Amounts are unchanged.</p>
-          <div className="dpos-grid" style={{ marginTop: 12 }}>
-            <label style={{ display: 'flex', gap: 10, alignItems: 'center' }}><input type="checkbox" checked={s.showGstRetail} onChange={e => setS({ ...s, showGstRetail: e.target.checked })} /><span><b>Show on retail invoices</b><br /><span className="muted small">POS bills</span></span></label>
-          </div>
-          <div className="dpos-grid" style={{ marginTop: 14 }}>
-            <label className="f">State · place of supply (printed on invoices)<select value={s.state || 'Tamil Nadu (33)'} onChange={e => setS({ ...s, state: e.target.value })}>{STATES.map(x => <option key={x}>{x}</option>)}</select></label>
-          </div>
-          <label className="f" style={{ marginTop: 14 }}>Terms &amp; notes printed on the invoice (one point per line)<textarea rows={3} maxLength={600} value={s.terms || ''} onChange={e => setS({ ...s, terms: e.target.value })} placeholder="e.g. Custom-stitched and altered garments are made to order and are non-returnable." /></label>
-          <p className="sub" style={{ marginTop: 12 }}>Invoice numbers are created automatically, like INV-2026-G3AKL.</p>
-        </section>
-        <Err>{err}</Err>{ok && <p className="dpos-ok" role="status">Saved.</p>}
-        <div><button className="dpos-btn" disabled={busy} type="submit">{busy ? 'Saving…' : 'Save settings'}</button></div>
-        </div>
-      </form>
-        <LoginPasswordCard />
+      </div>
       </div>
       <div className="pset-flow">
         <StoreSettingsCard />
-        <div className="pset-span"><PageAccessCard /></div>
       </div>
     </div>
   );
@@ -806,7 +778,7 @@ export default function AdminPos() {
     billing: 'Quick invoice generator · stock synced with the online store · for in-store (offline) and online-order billing', analytics: 'Real-time store & channel insights', advance: 'Manage deposits and collect balances', orders: 'Manage and track past invoices',
     measurements: 'Tailoring measurements for each saved bill',
     inventory: 'Manage products and stock — add, edit and adjust', customers: 'Customer details with date of birth', coupons: 'Create discount codes and send them to customers on WhatsApp. Applies to the product subtotal only.', birthdays: 'Customers to wish and reward',
-    expenses: 'Record spending by category and see your real net profit', settings: 'POS logo, shop details on bills, GST number and delivery quick picks',
+    expenses: 'Record spending by category and see your real net profit', settings: 'Stock alerts, store details and staff access',
   }[tab];
   const title = { billing: 'POS Billing Panel', analytics: 'POS Analytics', orders: 'Order History', measurements: 'Measurements', inventory: 'Inventory', advance: 'Advance Orders', customers: 'Customers', coupons: 'Coupon Management', birthdays: 'Date of Birth', expenses: 'Expense Tracker', settings: 'Settings' }[tab];
   return (

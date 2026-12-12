@@ -18,16 +18,19 @@ function client() {
 before(async () => { db = await createDb(cfg); await migrate(db, () => {}); await seed(db, cfg, () => {}); server = createApp({ db, cfg, payments: {} }).listen(0); base = `http://localhost:${server.address().port}/api` });
 after(async () => { server.close(); await db.close() });
 
-test('POS settings: shop profile and accent colour are saved and used on bills', async () => {
+test('POS settings: accent colour is saved and bills follow the website store details', async () => {
   const o = client(); await o('POST', '/auth/login', { email: 'owner@test.dev', password: 'OwnerPass123!' });
   const cur = (await o('GET', '/admin/pos/settings')).body;
   const saved = await o('PUT', '/admin/pos/settings', { ...cur, shopName: 'Dhanya Test Shop', shopAddress: '12 Main Road\nChennai - 600001', shopPhone: '98765 43210', ownerName: 'Asha', accent: '#7e22ce', city: 'Chennai', instagram: 'dhanya.test' });
   assert.equal(saved.status, 200);
-  const shop = (await o('GET', '/admin/pos/shop')).body;
-  assert.equal(shop.name, 'Dhanya Test Shop'); assert.deepEqual(shop.address, ['12 Main Road', 'Chennai - 600001']); assert.equal(shop.phone, '98765 43210'); assert.equal(shop.accent, '#7e22ce'); assert.equal(shop.ownerName, 'Asha');
+  let shop = (await o('GET', '/admin/pos/shop')).body;
+  assert.equal(shop.accent, '#7e22ce');
   assert.equal((await o('PUT', '/admin/pos/settings', { ...cur, accent: 'purple' })).status, 400, 'only a hex colour is accepted');
-  await o('PUT', '/admin/pos/settings', { ...cur, shopName: '', shopAddress: '' });
-  assert.notEqual((await o('GET', '/admin/pos/shop')).body.name, 'Dhanya Test Shop', 'blank falls back to the website store details');
+  // Bills follow Website & store location: whatever is saved there wins over the old bill-only profile.
+  const st = await o('PUT', '/admin/settings/store', { name: 'Dhanya Store', address: ['5 Park Street', 'Chennai'], owner: 'Meena', phone: '90000 11111', email: null, timeZone: 'Asia/Kolkata', location: null, mapsUrl: null, hours: null });
+  assert.equal(st.status, 200);
+  shop = (await o('GET', '/admin/pos/shop')).body;
+  assert.equal(shop.name, 'Dhanya Store'); assert.deepEqual(shop.address, ['5 Park Street', 'Chennai']); assert.equal(shop.phone, '90000 11111'); assert.equal(shop.ownerName, 'Meena');
   const cashier = client();
   assert.ok([401, 403].includes((await cashier('PUT', '/admin/pos/settings', cur)).status), 'visitors cannot change settings');
 });

@@ -486,9 +486,12 @@ export async function shopInfo(db) {
   const st = (await one(db, "SELECT value FROM store_settings WHERE key = 'store'"))?.value ?? {};
   const logo = (await one(db, "SELECT value FROM store_settings WHERE key = 'branding'"))?.value?.logo ?? null;
   const cfg = { ...INVOICE_DEFAULTS, ...(await getSetting(db, 'invoice', {})) };
+  const ig = (await one(db, "SELECT value FROM store_settings WHERE key = 'social'"))?.value?.instagram?.handle ?? null;
+  // Bills follow Website & store location (Settings); the old bill-only shop profile values are only a fallback.
   const lines = String(cfg.shopAddress || '').split('\n').map(s => s.trim()).filter(Boolean);
-  return { name: cfg.shopName || st.name || 'DHANYA', address: lines.length ? lines : (st.address ?? []), phone: cfg.shopPhone || st.phone || null, email: cfg.shopEmail || st.email || null, logo,
-    accent: cfg.accent || '', ownerName: cfg.ownerName || '', city: cfg.city || '', hours: cfg.hours || '', whatsapp: cfg.whatsapp || '', instagram: cfg.instagram || '', shopNameTamil: cfg.shopNameTamil || '',
+  const addr = Array.isArray(st.address) && st.address.length ? st.address : lines;
+  return { name: st.name || cfg.shopName || 'DHANYA', address: addr, phone: st.phone || cfg.shopPhone || null, email: st.email || cfg.shopEmail || null, logo,
+    accent: cfg.accent || '', ownerName: st.owner || cfg.ownerName || '', city: cfg.city || '', hours: st.hours?.label || cfg.hours || '', whatsapp: cfg.whatsapp || '', instagram: ig || cfg.instagram || '', shopNameTamil: cfg.shopNameTamil || '',
     gstin: cfg.gstin || '', showGst: { retail: !!cfg.showGstRetail, wholesale: !!cfg.showGstWholesale }, deliveryPresets: cfg.deliveryPresets ?? [], state: cfg.state, terms: cfg.terms, hsn: cfg.hsn || '' };
 }
 

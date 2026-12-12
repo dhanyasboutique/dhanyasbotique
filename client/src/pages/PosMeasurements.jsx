@@ -19,7 +19,6 @@ const PAPERS = [['80', '80 mm'], ['58', '58 mm']];
 const readPaper = () => { try { return localStorage.getItem('dhanya.measurePaper') === '58' ? '58' : '80' } catch { return '80' } };
 
 const I = ({ d, s = 16 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
-const EyeI = () => <I d={<><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>} />;
 const PrintI = () => <I d={<><path d="M7 9V3h10v6M7 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3" /><path d="M7 14h10v7H7z" /></>} />;
 const TrashI = () => <I d={<><path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6" /></>} />;
 const ChevI = () => <I d={<path d="m6 9 6 6 6-6" />} />;
@@ -211,7 +210,6 @@ export default function PosMeasurements() {
                 </button>
                 {b.status === 'cancelled' && !b.manualCancel ? <span className={`mse-st ${sc}`} title={b.kind === 'advance' ? 'The advance order was cancelled' : 'The bill was voided'}>{sl}</span>
                   : <select className={`mse-st ${sc}`} value={b.status} aria-label={`Status of ${b.invoiceNo}`} onChange={e => changeStatus(b, e.target.value)}><option value="pending">Pending</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>}
-                <button type="button" className="mse-ib eye" title="Preview" aria-label="Preview" onClick={() => setPreview([b])}><EyeI /></button>
                 <button type="button" className="mse-ib print" title="Print" aria-label="Print" onClick={() => setPreview([b])}><PrintI /></button>
                 {canDelete && <button type="button" className="mse-ib del" title="Delete measurements" aria-label="Delete measurements" onClick={() => remove(b)}><TrashI /></button>}
                 <button type="button" className={`mse-ib chev ${isOpen ? 'on' : ''}`} aria-expanded={isOpen} aria-label="Toggle details" onClick={() => setOpen(isOpen ? null : b.invoiceNo)}><ChevI /></button>

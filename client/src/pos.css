@@ -3377,3 +3377,10 @@ html body div.dpos .tb-pick > input[type="search"] { height: 42px; padding: 0 14
   html body div.dpos main.dpos-main .mse .mse-cards.mse-cards { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; flex-direction: unset !important }
   html body div.dpos main.dpos-main .mse .mse-cards > .mse-card { min-width: 0 !important; width: auto !important; margin: 0 !important }
 }
+@media (max-width: 640px) {
+  /* order history: the four totals stay at the top (2 × 2), above the search and the bills */
+  html body div.dpos main.dpos-main:has(> .dpos-ordcard) > .dpos-kpis { order: 1 !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; margin: 0 0 12px !important }
+  html body div.dpos main.dpos-main:has(> .dpos-ordcard) > .dpos-kpis > .dpos-kpi { min-width: 0 !important; width: auto !important; margin: 0 !important; padding: 12px 14px !important }
+  html body div.dpos main.dpos-main:has(> .dpos-ordcard) > .dpos-kpis > .dpos-kpi b { font-size: 18px !important; overflow-wrap: anywhere }
+  html body div.dpos main.dpos-main:has(> .dpos-ordcard) > .dpos-kpis > .dpos-kpi small { font-size: 11px !important; line-height: 1.35 }
+}

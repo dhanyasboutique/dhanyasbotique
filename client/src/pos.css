@@ -3352,3 +3352,28 @@ html body div.dpos .inv-filters label.inv-search > input[type=search] { flex: 1 
   html body div.dpos main.dpos-main .dpos-tw > table.eq-tbl td.eqt-msg span { white-space: normal !important; -webkit-line-clamp: 3 }
   html body div.dpos main.dpos-main .dpos-tw > table.eq-tbl .dpos-rowact { justify-content: flex-end; flex-wrap: nowrap }
 }
+/* Analytics → Coupons: the campaign table stays inside its card; title and search on one tidy row */
+html body div.dpos main.dpos-main .dpos-cp { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr) !important; gap: 18px; align-items: start; min-width: 0; max-width: 100% }
+html body div.dpos main.dpos-main .dpos-cp > .dpos-card { min-width: 0 !important; max-width: 100% !important; padding: 22px 24px !important; box-sizing: border-box; overflow: hidden }
+html body div.dpos main.dpos-main .dpos-cp > .dpos-card > .dpos-head { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; margin: 0 0 14px !important; padding: 0 !important }
+html body div.dpos main.dpos-main .dpos-cp > .dpos-card > .dpos-head h2 { margin: 0 !important; flex: 1 1 auto; min-width: 0; font-size: 18px }
+html body div.dpos main.dpos-main .dpos-cp > .dpos-card > .dpos-head .dpos-search { flex: 0 1 260px !important; width: 260px !important; max-width: 100% !important; margin: 0 !important }
+html body div.dpos main.dpos-main .dpos-cp > .dpos-card > .dpos-tw { width: 100% !important; max-width: 100% !important; overflow-x: auto !important; margin: 0 !important; border-radius: 12px }
+@media (max-width: 1099px) { html body div.dpos main.dpos-main .dpos-cp { grid-template-columns: minmax(0, 1fr) !important } }
+@media (max-width: 640px) { html body div.dpos main.dpos-main .dpos-cp > .dpos-card { padding: 16px !important } html body div.dpos main.dpos-main .dpos-cp > .dpos-card > .dpos-head .dpos-search { flex: 1 1 100% !important; width: 100% !important } }
+@media (max-width: 640px) { html body div.dpos main.dpos-main .dpos-tw > table.eq-tbl td a { display: inline-block; padding: 6px 0; min-height: 30px } }
+/* Trending / Best Sellers picker: results sit straight under the search and category chips, no tall empty box */
+html body div.dpos .tb-pick .tb-list, html body div.dpos .tb .tb-pick .tb-list { flex: none !important; min-height: 0 !important; height: auto !important; align-content: start !important; align-items: start !important; grid-auto-rows: max-content; max-height: 340px !important; overflow-y: auto }
+html body div.dpos .tb-pick .tb-list > li { align-self: start }
+html body div.dpos .tb-pick > input[type="search"] { height: 42px; padding: 0 14px 0 38px !important; border-radius: 12px !important; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23826a87' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E") no-repeat 13px center !important }
+@media (max-width: 640px) {
+  /* title row with action buttons (Add product, Add customer, Add expense …): buttons go on their own row under the title so the title is never squeezed; a lone Export stays beside the title */
+  html body div.dpos main.dpos-main .dpos-titlebar.dpos-titlebar:has(> .tslot :is(button, a)):not(:has(> .tslot > .dpos-export:only-child)) { flex-wrap: wrap !important }
+  html body div.dpos main.dpos-main .dpos-titlebar.dpos-titlebar:has(> .tslot :is(button, a)):not(:has(> .tslot > .dpos-export:only-child)) > div:first-child { flex: 1 1 100% !important; width: 100% !important }
+  html body div.dpos main.dpos-main .dpos-titlebar.dpos-titlebar:has(> .tslot :is(button, a)):not(:has(> .tslot > .dpos-export:only-child)) > .tslot { order: 3 !important; flex: 1 1 100% !important; width: 100% !important; display: flex !important; flex-wrap: nowrap !important; gap: 8px !important; margin: 0 !important; justify-content: stretch !important }
+  html body div.dpos main.dpos-main .dpos-titlebar.dpos-titlebar:has(> .tslot :is(button, a)):not(:has(> .tslot > .dpos-export:only-child)) > .tslot > * { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; height: 40px !important; min-height: 0 !important; margin: 0 !important; white-space: nowrap; justify-content: center !important }
+  html body div.dpos main.dpos-main .dpos-titlebar.dpos-titlebar:has(> .tslot :is(button, a)):not(:has(> .tslot > .dpos-export:only-child)) > .tslot > * :is(button, a) { width: 100% !important; height: 40px !important; justify-content: center }
+  /* measurements: the four status cards as a 2 × 2 grid */
+  html body div.dpos main.dpos-main .mse .mse-cards.mse-cards { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; flex-direction: unset !important }
+  html body div.dpos main.dpos-main .mse .mse-cards > .mse-card { min-width: 0 !important; width: auto !important; margin: 0 !important }
+}

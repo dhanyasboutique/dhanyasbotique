@@ -3,7 +3,7 @@ import { api } from '../lib/api';
 import { inr } from '../lib/format';
 import { waLink } from '../lib/contact';
 import { shortMessage } from '../lib/waMessage';
-import { Icon, TitleActions } from '../components/AdminShell';
+import { Icon } from '../components/AdminShell';
 import Modal from '../components/Modal';
 
 const toPaise = s => { const n = Math.round(parseFloat(String(s || '').replace(/,/g, '')) * 100); return Number.isFinite(n) && n > 0 ? n : 0 };
@@ -110,7 +110,6 @@ export default function PosCoupons({ shop }) {
   const shown = useMemo(() => all.filter(c => (filter === 'all' || (filter === 'everyone' && !c.sentOnly) || (filter === 'sent' && c.sentOnly)) && (!q.trim() || c.code.toLowerCase().includes(q.trim().toLowerCase()))), [all, filter, q]);
   return (
     <div className="cp2">
-      <TitleActions><button type="button" className="cp2-ref" onClick={load}><Icon n="refresh" size={15} /> REFRESH</button></TitleActions>
       <div className="cp2-kpis">
         <div className="cp2-k"><div><span>TOTAL COUPONS</span><b>{list ? list.length : '…'}</b><small>Configured promotional codes</small></div><i className="gold"><Icon n="tag" size={18} /></i></div>
         <div className="cp2-k"><div><span>ACTIVE COUPONS</span><b className="g">{list ? active : '…'}</b><small>Live &amp; ready at POS checkout</small></div><i className="green"><Icon n="check" size={18} /></i></div>

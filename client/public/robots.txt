@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+# Pages load their products and photos from /api/, so crawlers need it to see them.
+Allow: /api/
+Disallow: /admin
+Disallow: /api/admin/
+
+Sitemap: https://www.dhanyasboutique.com/sitemap.xml

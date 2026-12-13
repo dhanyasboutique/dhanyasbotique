@@ -16,6 +16,7 @@ import ServiceHighlights from '../components/ServiceHighlights';
 import { useSiteText } from '../lib/siteText';
 import { scrollToEl } from '../components/SmoothScroll';
 import { brand, media } from '../config/content';
+import { DEFAULT_TITLE, storeLd, useSeo } from '../lib/seo';
 
 // Shop Story: the boutique's story beside a photograph, on a deep-red panel. The wording lives in config/content.js.
 function Story() {
@@ -64,6 +65,8 @@ function PhoneBanner() {
 // Instagram reels → shop story → live map → enquiries/contact → footer.
 export default function Home() {
   const { hash } = useLocation();
+  const { site } = useApp();
+  useSeo({ title: DEFAULT_TITLE, path: '/', jsonLd: storeLd(site.store, site.social) });
 
   // "Shop Story" and "Contact" in the menu are in-page links: scroll to them once the page has transitioned in.
   useEffect(() => {

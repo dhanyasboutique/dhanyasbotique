@@ -20,6 +20,7 @@ import Product from './pages/Product';
 import { Wishlist, CartPage, Checkout, Auth } from './pages/Shopping';
 import { Account } from './pages/Account';
 import { About, Journal, NotFound, Policy } from './pages/Static';
+import { BRAND, setSeo } from './lib/seo';
 
 // Dhanya POS is admin-only and code-split: public visitors never download it.
 // Each lazy element is created once at module level (never inside render).
@@ -71,6 +72,15 @@ export default function App() {
 
   const admin = location.pathname === '/admin' || location.pathname.startsWith('/admin/'); // the admin panel has its own sidebar: no website menu, footer or intro
   const site = !bare && !admin;
+
+  // Private pages (bag, checkout, account, sign-in, admin, invoices, coupons) are never indexed; public pages set their own tags.
+  useEffect(() => {
+    const p = location.pathname;
+    const name = p.startsWith('/admin') ? 'Admin' : p.startsWith('/invoice/') ? 'Invoice' : p.startsWith('/coupon/') ? 'Coupon'
+      : { '/cart': 'Your Bag', '/checkout': 'Checkout', '/account': 'My Account', '/wishlist': 'Wishlist', '/login': 'Sign In', '/register': 'Create Account' }[p];
+    if (name && !p.startsWith('/invoice/')) setSeo({ title: `${name} | ${BRAND}`, noindex: true });
+    else if (p.startsWith('/invoice/')) setSeo({ title: document.title, noindex: true }); // the invoice page names itself
+  }, [location.pathname]);
 
   // Overlays never outlive a navigation.
   useEffect(() => { setBagOpen(false); setSearchOpen(false); setMenuOpen(false); setQuick(null) }, [location.pathname]); // eslint-disable-line

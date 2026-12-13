@@ -8,6 +8,7 @@ import { useFinePointer, useModal, useReduced } from '../lib/hooks';
 import { ProductMedia } from '../components/ProductCard3D';
 import ProductCard from '../components/ProductCard3D';
 import { Magnetic, Reveal } from '../components/Motion';
+import { BRAND, breadcrumbs, clip, productLd, useSeo } from '../lib/seo';
 
 // Real photography when the product has images; otherwise four generated views.
 // Photos tagged with the chosen colour come first, then the untagged ones; a colour with no tagged photos shows the untagged (or all) photos.
@@ -16,7 +17,9 @@ const slidesOf = (p, color) => {
   const mine = p.images.filter(im => im.color && color && im.color.toLowerCase() === color.toLowerCase());
   const general = p.images.filter(im => !im.color);
   const list = mine.length ? [...mine, ...general] : general.length ? general : p.images;
-  return list.map(im => ({ p: { ...p, image: im.url, image_pos: im.focusX != null ? `${im.focusX}% ${im.focusY}%` : null, name: im.alt || p.name }, view: 0 }));
+  // Alt text: the photo's own description when it says more than the product name, otherwise name, colour and category.
+  const altOf = (im, i) => { const a = (im.alt || '').trim(); if (a.length > 3 && a.toLowerCase() !== p.name.toLowerCase()) return a; return [p.name, im.color && `in ${im.color}`, p.category && `(${p.category})`, list.length > 1 && `photo ${i + 1} of ${list.length}`].filter(Boolean).join(' ') };
+  return list.map((im, i) => ({ p: { ...p, image: im.url, image_pos: im.focusX != null ? `${im.focusX}% ${im.focusY}%` : null, name: altOf(im, i) }, view: 0 }));
 };
 
 // Horizontal swipe on touch screens: next / previous, looping from the last photo back to the first.
@@ -123,8 +126,13 @@ export default function Product() {
     return p.variants.filter(v => v.color === color); // the order the sizes were added in
   }, [p, color]);
   const variant = sizes.find(v => v.size === size) || null;
+  useSeo(p ? {
+    title: `${p.name}${p.category ? ` – ${p.category}` : ''} | ${BRAND}`, path: `/product/${p.slug}`, type: 'product', image: p.images?.[0]?.url || p.image, imageAlt: p.name,
+    description: clip(p.description || `Buy ${p.name}${p.category ? `, ${p.category.toLowerCase()}` : ''} online at ${BRAND}. Secure payment and delivery across India.`),
+    jsonLd: [productLd(p), breadcrumbs([['Home', '/'], ...(p.category_slug ? [[p.category, `/shop?category=${p.category_slug}`]] : [['Shop', '/shop']]), [p.name, `/product/${p.slug}`]])],
+  } : err ? { title: `Piece not found | ${BRAND}`, noindex: true } : { title: BRAND });
 
-  if (err) return <div className="empty page-pad"><p className="serif big">{err === 'notfound' ? 'This piece could not be found.' : 'This piece could not be loaded.'}</p><Link className="btn" to="/shop">BACK TO THE COLLECTION</Link></div>;
+  if (err) return <div className="empty page-pad"><h1 className="serif big">{err === 'notfound' ? 'This piece could not be found.' : 'This piece could not be loaded.'}</h1><Link className="btn" to="/shop">BACK TO THE COLLECTION</Link></div>;
   if (!p) return <div className="pdp skeleton-pdp page-pad" aria-busy="true" aria-label="Loading product"><div className="sk-block" /><div><div className="sk-line" /><div className="sk-line short" /></div></div>;
 
   const liked = wish.includes(p.slug);

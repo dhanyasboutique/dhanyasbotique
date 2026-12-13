@@ -78,7 +78,7 @@ export function BagLines({ compact = false }) {
 }
 
 export default function CartDrawer() {
-  const { bagOpen, setBagOpen, cart, bagSubtotal, bagCount, cartInfo } = useApp();
+  const { bagOpen, setBagOpen, cart, bagSubtotal, bagCount, cartInfo, user } = useApp();
   const ref = useRef();
   const close = () => setBagOpen(false);
   useModal(bagOpen, close, ref);
@@ -102,7 +102,7 @@ export default function CartDrawer() {
             {cart.length > 0 && (
               <footer className="drawer-foot">
                 <BagTotals mini />
-                <Link className="btn solid wide bag-go" to="/checkout" onClick={close} data-cursor="PAY">CHECKOUT · {inr(cartInfo.total ?? bagSubtotal)}</Link>
+                <Link className="btn solid wide bag-go" to={user ? '/checkout' : '/login?next=/checkout'} onClick={close} data-cursor="PAY">{user ? 'CHECKOUT' : 'SIGN IN TO CHECKOUT'} · {inr(cartInfo.total ?? bagSubtotal)}</Link>
                 <Link className="link-u center" to="/cart" onClick={close}>View bag</Link>
               </footer>
             )}

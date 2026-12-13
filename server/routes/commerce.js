@@ -21,7 +21,8 @@ export function commerceRoutes(ctx) {
   const limiter = rateLimit({ windowMs: 60_000, limit: cfg.NODE_ENV === 'test' ? 1000 : 20, standardHeaders: true, legacyHeaders: false });
 
   // Builds the order from the SERVER cart. The browser never submits prices or totals.
-  r.post('/checkout', limiter, auth.optional, wrap(async (req, res) => {
+  // Customers must be signed in to buy: guests get 401 and are sent to sign in (their bag carries over).
+  r.post('/checkout', limiter, auth.required, wrap(async (req, res) => {
     const d = z.object({ email: z.string().trim().email().max(254), address }).parse(req.body);
     await releaseExpired(db).catch(() => {});
     const cart = await resolveCart(ctx, req, res);

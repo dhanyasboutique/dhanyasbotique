@@ -40,6 +40,7 @@ test('reports: a return comes off revenue, GST, payments and units; the bill cou
 
 test('delivery rules: PIN zones, order tiers, free-over and blocked PINs change the cart and the order total', async () => {
   const o = await login(), c = client();
+  await c('POST', '/auth/register', { email: 'pin@test.dev', password: 'Password123!' }); // checkout needs an account
   const off = await o('PUT', '/admin/pos/delivery-rules', { enabled: false, defaultFee: 9900, freeOver: 500000, zones: [], orderTiers: [], blockedPrefixes: [] });
   assert.equal(off.status, 200);
   const v = (await o('GET', '/admin/pos/catalog')).body.find(x => x.stock >= 2 && x.price < 400000);

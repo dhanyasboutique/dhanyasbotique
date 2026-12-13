@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/App';
 import { api } from '../lib/api';
 import { inr } from '../lib/format';
@@ -30,7 +30,7 @@ export function Wishlist() {
 }
 
 export function CartPage() {
-  const { cart, bagSubtotal, cartInfo } = useApp();
+  const { cart, bagSubtotal, cartInfo, user } = useApp();
   return (
     <div className="cart-page">
       <h1 className="serif">Your Bag</h1><p className="ph-title">Your Cart ({cart.reduce((a, i) => a + i.qty, 0)})</p>
@@ -43,7 +43,7 @@ export function CartPage() {
             <h2 className="eyebrow">Summary</h2>
             <BagTotals />
             {cartInfo.hasIssues && <p role="alert" className="err small">Some items in your bag need attention before checkout.</p>}
-            <Link className="btn solid wide" to="/checkout" aria-disabled={cartInfo.hasIssues}>PROCEED TO CHECKOUT</Link>
+            <Link className="btn solid wide" to={user ? '/checkout' : '/login?next=/checkout'} aria-disabled={cartInfo.hasIssues}>{user ? 'PROCEED TO CHECKOUT' : 'SIGN IN TO CHECKOUT'}</Link>
           </aside>
         </div>
       )}
@@ -77,7 +77,8 @@ function ReviewPrompt() {
 }
 
 export function Checkout() {
-  const { cart, cartInfo, clearCart, loadCart, bagSubtotal, user } = useApp();
+  const { cart, cartInfo, clearCart, loadCart, bagSubtotal, user, authReady } = useApp();
+  const nav = useNavigate();
   const [f, setF] = useState({ email: user?.email || '', name: user?.name || '', phone: '', line1: '', city: '', state: '', pin: '' });
   // Delivery region (like Shalistone): the customer picks it; its weight brackets set the delivery fee. The first one is preselected.
   const [regions, setRegions] = useState([]); const [region, setRegion] = useState('');
@@ -111,12 +112,18 @@ export function Checkout() {
         },
         modal: { ondismiss: () => { setBusy(false); loadCart() } },
       }).open();
-    } catch (x) { setErr(x.message); setBusy(false); loadCart() }
+    } catch (x) {
+      if (x.status === 401) { nav('/login?next=/checkout', { replace: true }); return } // signed out meanwhile: sign in again, the bag stays
+      setErr(x.message); setBusy(false); loadCart()
+    }
   }
   const total = cartInfo.total ?? bagSubtotal;
   const confirm = e => { e.preventDefault(); if (!cartInfo.hasIssues) setAsk(true) };
   if (done) return <div className="empty page-pad"><p className="serif big">Thank you.</p><p>Order {done} is confirmed.</p><ReviewPrompt /><Link className="btn dark" to="/shop">CONTINUE SHOPPING</Link><ReviewModal /></div>;
   if (!cart.length) return <Navigate to="/shop" replace />;
+  // Buying needs an account (the server refuses guest checkouts too). The bag is kept and merged on sign-in.
+  if (!authReady) return null;
+  if (!user) return <Navigate to="/login?next=/checkout" replace />;
   return (
     <div className="checkout co2">
       <aside className="co-bag"><h2 className="eyebrow">Your bag</h2><BagLines compact /><BagTotals />
@@ -152,14 +159,17 @@ export function Auth({ mode }) {
   const { signIn, toast, user } = useApp();
   const nav = useNavigate();
   const reg = mode === 'register';
+  const [qs] = useSearchParams(); const next = qs.get('next'); // where to go after signing in (only our own pages)
+  const back = /^\/(?!\/)/.test(next || '') ? next : null; const buying = back === '/checkout';
+  const dest = u => u.role === 'customer' ? (back || '/account') : (back === '/checkout' ? back : '/admin');
   const [f, setF] = useState({ name: '', email: '', password: '' }); const [err, setErr] = useState(); const [busy, setBusy] = useState(false); const [show, setShow] = useState(false);
-  if (user) return <Navigate to={user.role === 'customer' ? '/account' : '/admin'} replace />;
+  if (user) return <Navigate to={dest(user)} replace />;
   async function submit(e) {
     e.preventDefault(); setErr(); setBusy(true);
     try {
       const d = await api(reg ? '/auth/register' : '/auth/login', { method: 'POST', body: reg ? f : { email: f.email, password: f.password } });
       signIn(d.user); toast(reg ? 'Welcome to DHANYA.' : 'Welcome back.');
-      nav(d.user.role === 'customer' ? '/account' : '/admin');
+      nav(dest(d.user), { replace: !!back });
     } catch (x) { setErr(x.message === 'Validation failed' ? 'Please enter a valid email and a password of at least 8 characters.' : x.message); setBusy(false) }
   }
   return (
@@ -172,13 +182,14 @@ export function Auth({ mode }) {
       <form onSubmit={submit} noValidate>
         <p className="eyebrow">{reg ? 'JOIN' : 'WELCOME BACK'}</p>
         <h1 className="serif">{reg ? 'Create your account' : 'Sign in'}</h1>
+        {buying && <p className="auth-need" role="status">Please {reg ? 'create an account' : 'sign in'} to complete your purchase. Your bag is saved.</p>}
         {reg && <label className="field"><span>Full name</span><input autoComplete="name" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></label>}
         <label className="field"><span>Email</span><input type="email" required autoComplete="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></label>
         <label className="field"><span>Password</span><span className="pw"><input type={show ? 'text' : 'password'} required minLength={8} autoComplete={reg ? 'new-password' : 'current-password'} value={f.password} onChange={e => setF({ ...f, password: e.target.value })} /><button type="button" className="pw-eye" aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} onClick={() => setShow(v => !v)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" />{show && <path d="M3 3l18 18" />}</svg></button></span></label>
         {err && <p role="alert" className="err">{err}</p>}
         <button className="btn solid wide" disabled={busy}>{busy ? 'ONE MOMENT…' : reg ? 'CREATE ACCOUNT' : 'SIGN IN'}</button>
-        <GoogleSignIn onError={setErr} onDone={u => { signIn(u); toast('Welcome to DHANYA.'); nav(u.role === 'customer' ? '/account' : '/admin') }} />
-        <p className="muted small center">{reg ? <>Already have an account? <Link className="link-u" to="/login">Sign in</Link></> : <>New to DHANYA? <Link className="link-u" to="/register">Create an account</Link></>}</p>
+        <GoogleSignIn onError={setErr} onDone={u => { signIn(u); toast('Welcome to DHANYA.'); nav(dest(u), { replace: !!back }) }} />
+        <p className="muted small center">{reg ? <>Already have an account? <Link className="link-u" to={back ? `/login?next=${encodeURIComponent(back)}` : '/login'}>Sign in</Link></> : <>New to DHANYA? <Link className="link-u" to={back ? `/register?next=${encodeURIComponent(back)}` : '/register'}>Create an account</Link></>}</p>
       </form>
     </div>
   );

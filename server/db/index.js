@@ -15,6 +15,8 @@ export async function createDb(cfg) {
     pg.types.setTypeParser(1700, v => parseFloat(v));    // numeric -> number
     const url = new URL(cfg.DATABASE_URL);
     url.searchParams.delete('channel_binding'); // not supported by node-postgres; TLS is still enforced via sslmode
+    // Hosted Postgres (Neon etc.) refuses unencrypted connections: if the pasted URL lost its ?sslmode=… part, add it back.
+    if (!url.searchParams.has('sslmode') && !/^(localhost|127\.0\.0\.1|::1)$/.test(url.hostname)) url.searchParams.set('sslmode', 'require');
     const opts = { max: 8, idleTimeoutMillis: 30_000 };
     if (cfg.DB_SCHEMA !== 'public') {
       // A dedicated schema keeps DHANYA apart from anything else in the database. search_path is a

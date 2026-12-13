@@ -14,7 +14,7 @@ export default function admin({ db, auth }) {
   const stock = auth.role('owner', 'admin', 'inventory');
   const g = page => pageGuard(db, auth, page);
 
-  r.get('/stats', staff, wrap(async (_req, res) => res.json(await one(db, `
+  r.get('/stats', g('/admin/orders'), wrap(async (_req, res) => res.json(await one(db, `
     SELECT COUNT(*)::int AS "paidOrders", COALESCE(SUM(total_amount), 0)::int AS gross,
            COALESCE(AVG(total_amount), 0)::int AS "averageOrder"
     FROM orders WHERE payment_status = 'paid'`))));

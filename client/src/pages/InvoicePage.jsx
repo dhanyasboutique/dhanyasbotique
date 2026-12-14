@@ -186,7 +186,7 @@ function AdvanceThermal({ sale, shop, paper }) {
       {row(`Date: ${thDate(sale.billDate)}`, thTime(sale.createdAt))}
       <p>Name: {sale.customerName || 'Walk-in'}{sale.customerPhone ? ` · ${sale.customerPhone}` : ''}</p>
       <hr />
-      <ThItems items={sale.items} incl={!!(sale.isGst && sale.tax > 0 && (sale.taxInclusive ?? sale.gstInclusive))} />
+      <ThItems paper={paper} items={sale.items} incl={!!(sale.isGst && sale.tax > 0 && (sale.taxInclusive ?? sale.gstInclusive))} />
       <hr />
       {row(`Items: ${sale.items.length}   Qty: ${qty}`, money(rows[0].value))}
       {extras.filter(r => r.label !== 'TAXABLE VALUE' && !/^total gst/i.test(r.label)).map((r, n) => <div key={n}>{row(thLabel(r.label, paper), r.value < 0 ? `-${money(-r.value)}` : money(r.value))}</div>)}
@@ -218,15 +218,16 @@ const thLabel0 = l => {
 };
 const thDate = d => String(d || '').slice(0, 10).split('-').reverse().join('-');
 const thTime = t => t ? new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(t)).toUpperCase() : '';
-// thermal item table: on every roll the item name has its own full line, with Qty / Rate / Amount on the line under it
-function ThItems({ items, incl = false }) {
+// thermal item table: a ruled grid, one row per item with Item | Qty | Rate | Amount columns; long names wrap
+// inside the Item column. On the narrow 58mm roll whole-rupee figures drop the ".00" so the item name keeps room.
+function ThItems({ items, incl = false, paper }) {
   const line = i => incl ? (i.lineTotal || 0) + (i.tax || 0) : i.lineTotal, unit = i => incl ? Math.round(line(i) / (i.quantity || 1)) : i.unitPrice;
   const name = i => `${i.name}${i.variant?.size ? ` (${i.variant.size})` : ''}`;
-  // receipt style: "Item ... Amount" heading; each item's name on its own line, then "qty x rate" with the amount on the right
+  const f = v => String(paper) === '58' && Number(v) % 100 === 0 ? num2(v).replace(/\.00$/, '') : num2(v);
   return (
     <div className="th-items">
-      <div className="inv-tr b th-ih"><span>Item</span><span>Amount</span></div>
-      {items.map((i, n) => <div key={n} className="th-it"><p className="th-nm">{name(i)}</p><div className="inv-tr th-qr"><span>{i.quantity} x {num2(unit(i))}</span><span>{num2(line(i))}</span></div></div>)}
+      <table className="th-tbl"><thead><tr><th className="l">Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+        <tbody>{items.map((i, n) => <tr key={n}><td className="l">{name(i)}</td><td>{i.quantity}</td><td>{f(unit(i))}</td><td>{f(line(i))}</td></tr>)}</tbody></table>
     </div>);
 }
 
@@ -268,7 +269,7 @@ export function Thermal({ sale, shop, paper }) {
       {row(`Date: ${thDate(sale.billDate)}`, thTime(sale.createdAt))}
       <p>Name: {sale.customerName || 'Walk-in'}{sale.customerPhone ? ` · ${sale.customerPhone}` : ''}</p>
       <hr />
-      <ThItems items={sale.items} incl={!!(sale.isGst && sale.tax > 0 && (sale.taxInclusive ?? sale.gstInclusive))} />
+      <ThItems paper={paper} items={sale.items} incl={!!(sale.isGst && sale.tax > 0 && (sale.taxInclusive ?? sale.gstInclusive))} />
       <hr />
       {row(`Items: ${sale.items.length}   Qty: ${qty}`, money(rows[0].value))}
       {pre.map((r, n) => <div key={n}>{row(thLabel(r.label, paper), amt2(r.value))}</div>)}

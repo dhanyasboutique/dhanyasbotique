@@ -522,6 +522,9 @@ function MoneyDetail({ kind, rep, from, to, onClose, goExpenses }) {
         <div><span>− Expenses</span><b className="neg">{inr(rep.expenses)}</b></div>
         <div className="tot"><span>= Net profit</span><b className={rep.net < 0 ? 'neg' : 'pos'}>{inr(rep.net)}</b></div>
       </div>
+      <h4 className="money-h">By payment mode</h4>
+      <div className="dpos-tw"><table><thead><tr><th>Mode</th><th className="r">Sales</th>{rep.reduce && <th className="r">Refunds</th>}<th className="r">Expenses</th><th className="r">Left</th></tr></thead>
+        <tbody>{[['cash', 'Cash'], ['upi', 'GPay / UPI'], ['card', 'Card']].map(([k, l]) => { const m = rep.byMethod?.[k] || {}; const left = (m.amount || 0) - (rep.reduce ? (m.refunded || 0) : 0) - (m.expenses || 0); return <tr key={k}><td><b>{l}</b></td><td className="r">{inr(m.amount || 0)}</td>{rep.reduce && <td className="r">− {inr(m.refunded || 0)}</td>}<td className="r">− {inr(m.expenses || 0)}</td><td className="r"><b>{left < 0 ? `− ${inr(-left)}` : inr(left)}</b></td></tr> })}</tbody></table></div>
       <h4 className="money-h">Spend by category</h4>
       {!cats.length ? <p className="dpos-empty">No expenses in this period.</p> : <ul className="ex-bars">{cats.map(c => <li key={c.category}><span>{c.category}</span><i><u style={{ width: `${c.amount / cats[0].amount * 100}%` }} /></i><b>{inr(c.amount)}</b></li>)}</ul>}
       <h4 className="money-h">Every expense</h4>
@@ -549,6 +552,10 @@ function Analytics({ channel, openInvoice, tick, goExpenses }) {
   const [reduce, setReduce] = useState(() => { try { return localStorage.getItem('dhanya.reduceRefunds') !== '0' } catch { return true } });
   const toggleReduce = on => { setReduce(on); try { localStorage.setItem('dhanya.reduceRefunds', on ? '1' : '0') } catch { /* ignore */ } };
   const netOf = r => r.net + (reduce ? 0 : (r.returned?.total || 0));
+  // money left in each payment mode: its sales, less its refunds (when refunds are reduced) and the expenses paid from it (when subtracted in analytics)
+  const modeNet = (r, k) => { const m = r.byMethod?.[k] || {}; return (m.amount || 0) - (reduce ? (m.refunded || 0) : 0) - (m.expenses || 0) };
+  const sgn = n => n < 0 ? `− ${inr(-n)}` : inr(n);
+  const byModes = f => [['cash', 'Cash'], ['upi', 'GPay'], ['card', 'Card']].map(([k, l]) => `${l} ${f(k)}`).join(' · ');
   return (
     <>
       {tab !== 'today' && <div className="dpos-bar-tools"><PeriodFilter value={per} onChange={setPer} /><TitleActions>{tab !== 'stitching' && <ExportCsv {...exportFor(tab, rep, from, to, { gst, pay, src }, netOf)} />}</TitleActions></div>}
@@ -567,10 +574,10 @@ function Analytics({ channel, openInvoice, tick, goExpenses }) {
 
       {(tab === 'revenue' || tab === 'today') && <>
         <div className="dpos-k4">
-          <Stat cls="net" icon="wallet" label="Net profit" value={v(r => netOf(r) < 0 ? `− ${inr(-netOf(r))}` : inr(netOf(r)))} sub={ws ? 'Wholesale sales' : 'Sales − Expenses'} onOpen={!ws && rep ? () => setDetail('net') : undefined} />
+          <Stat cls="net" icon="wallet" label="Net profit" value={v(r => netOf(r) < 0 ? `− ${inr(-netOf(r))}` : inr(netOf(r)))} sub={ws ? 'Wholesale sales' : v(r => byModes(k => sgn(modeNet(r, k))), 'Sales − Expenses')} onOpen={!ws && rep ? () => setDetail('net') : undefined} />
           <Stat cls="gstc" icon="doc" label="GST sales" value={v(r => inr(r.gstSales))} sub={v(r => `${r.gstBills} GST invoices`, ' ')} />
           <Stat cls="nong" icon="trend" label="Non-GST sales" value={v(r => `+ ${inr(r.nonGstSales)}`)} sub={v(r => `${r.nonGstBills} ${ws ? 'wholesale' : 'retail'} bills`, ' ')} />
-          {!ws && <Stat cls="exp" icon="wallet" label="Total expenses" value={v(r => `− ${inr(r.expenses)}`)} sub={v(r => r.expenseByCategory?.length ? `${r.expenseByCategory.length} categor${r.expenseByCategory.length === 1 ? 'y' : 'ies'} · top: ${r.expenseByCategory[0].category}` : 'No expenses yet', ' ')} onOpen={rep ? () => setDetail('expenses') : undefined} />}
+          {!ws && <Stat cls="exp" icon="wallet" label="Total expenses" value={v(r => `− ${inr(r.expenses)}`)} sub={v(r => r.expenses ? byModes(k => inr(r.expenseBy?.[k] || 0)) : 'No expenses yet', ' ')} onOpen={rep ? () => setDetail('expenses') : undefined} />}
         </div>
         {!ws && rep && <div className="dpos-formula"><span><b className="tag">Calculation formula</b> &nbsp;Sales ({inr(rep.revenue)}){rep.costs?.enabled ? ` − Cost of goods (${inr(rep.cogs)})` : ''} − Expenses ({inr(rep.expenses)})</span><label className="an-reduce"><input type="checkbox" checked={reduce} onChange={e => toggleReduce(e.target.checked)} /> Reduce refunds from Net Profit <small>({inr(rep.returned?.total || 0)} refunded in this period)</small></label><span>= Net profit: <span className="np">{netOf(rep) < 0 ? `− ${inr(-netOf(rep))}` : inr(netOf(rep))}</span></span></div>}
         {!ws && rep && (
@@ -612,8 +619,8 @@ function Analytics({ channel, openInvoice, tick, goExpenses }) {
         </div>
         <div className="an-pair">
             <section className="dpos-card"><h2>Payment methods</h2>
-              <p className="sub">Split bills are added to each method they were paid with.</p>
-              {(() => { const ms = [['cash', 'Cash', '#f5a524'], ['upi', 'GPay / UPI', '#3b82f6'], ['card', 'Card', '#ec4899']], mx = Math.max(1, ...ms.map(([k]) => rep.byMethod?.[k]?.amount || 0)); return <div className="dpos-bars2">{ms.map(([k, l, c]) => { const m = rep.byMethod?.[k] || {}; return <div className="an-bar" key={k}><span style={{ color: c }}>{l.toUpperCase()}</span><i><u style={{ width: `${(m.amount || 0) / mx * 100}%`, background: c }} /></i><b>{inr(m.amount || 0)}</b></div> })}</div> })()}
+              <p className="sub">Split bills are added to each method they were paid with.{!ws && ` Expenses linked to analytics are taken off the method they were paid with${reduce ? ', and refunds too' : ''}.`}</p>
+              {(() => { const ms = [['cash', 'Cash', '#f5a524'], ['upi', 'GPay / UPI', '#3b82f6'], ['card', 'Card', '#ec4899']], val = k => ws ? (rep.byMethod?.[k]?.amount || 0) : modeNet(rep, k), mx = Math.max(1, ...ms.map(([k]) => Math.max(0, val(k)))); return <div className="dpos-bars2">{ms.map(([k, l, c]) => { const m = rep.byMethod?.[k] || {}; const less = !ws && ((m.expenses || 0) > 0 || (reduce && (m.refunded || 0) > 0)); return <div className="an-bar" key={k} title={less ? `Sales ${inr(m.amount || 0)}${reduce ? ` − refunds ${inr(m.refunded || 0)}` : ''} − expenses ${inr(m.expenses || 0)}` : undefined}><span style={{ color: c }}>{l.toUpperCase()}</span><i><u style={{ width: `${Math.max(0, val(k)) / mx * 100}%`, background: c }} /></i><b>{sgn(val(k))}{less && <small className="an-bar-from"> of {inr(m.amount || 0)}</small>}</b></div> })}</div> })()}
             </section>
             <section className="dpos-card"><h2>GST vs Non-GST sales</h2>
               {(() => { const t = Math.max(1, (rep.gstSales || 0) + (rep.nonGstSales || 0)); return <div className="dpos-bars2">{[['GST invoices', rep.gstSales || 0, '#330533'], ['Non-GST bills', rep.nonGstSales || 0, '#C6A052']].map(([l, n, c]) => <div className="an-bar" key={l}><span style={{ color: c }}>{l.toUpperCase()}</span><i><u style={{ width: `${n / t * 100}%`, background: c }} /></i><b>{inr(n)}</b></div>)}</div> })()}
@@ -626,7 +633,7 @@ function Analytics({ channel, openInvoice, tick, goExpenses }) {
       {tab === 'products' && <ProductsBoard rep={rep} />}
 
       {tab === 'coupons' && <CouponPanel rep={rep} openInvoice={openInvoice} />}
-      {detail && rep && <MoneyDetail kind={detail} rep={{ ...rep, net: netOf(rep) }} from={from} to={to} onClose={() => setDetail(null)} goExpenses={goExpenses} />}
+      {detail && rep && <MoneyDetail kind={detail} rep={{ ...rep, net: netOf(rep), reduce }} from={from} to={to} onClose={() => setDetail(null)} goExpenses={goExpenses} />}
     </>
   );
 }

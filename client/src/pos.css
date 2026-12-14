@@ -3407,3 +3407,6 @@ html body div.dpos .tb-pick > input[type="search"] { height: 42px; padding: 0 14
   html body div.dpos main.dpos-main .mse-list .mse-rem { flex: 0 1 90px; min-width: 0 }
   html body div.dpos main.dpos-main .mse-list .mse-addr { position: sticky; left: 12px; width: max-content }
 }
+
+/* analytics payment bars: "of ₹700" next to the amount left after expenses */
+html body div.dpos .an-bar b .an-bar-from { margin-left: 4px; font-size: 10.5px; font-weight: 600; color: #8a7f8d }

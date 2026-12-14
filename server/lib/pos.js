@@ -298,6 +298,9 @@ export async function report(db, from, to, channel = 'retail', gst = 'all', sour
   const units = (await one(db, `SELECT COALESCE(SUM(i.quantity), 0)::int AS n FROM pos_sale_items i JOIN pos_sales s ON s.id = i.sale_id WHERE ${done} AND ${range}`, p)).n;
   const ded = channel === 'retail' ? deductSql(await expenseDeduct(db)) : '';
   const expenses = channel === 'retail' ? (await one(db, `SELECT COALESCE(SUM(amount), 0)::int AS n FROM pos_expenses WHERE expense_date BETWEEN $1::date AND $2::date${ded}`, [from, to])).n : 0;
+  // the same subtracted expenses, by how they were paid (cash / GPay / card): taken off that mode's money in analytics
+  const expenseBy = { cash: 0, upi: 0, card: 0 };
+  if (channel === 'retail') for (const x of await rows(db, `SELECT payment_mode AS m, COALESCE(SUM(amount), 0)::int AS n FROM pos_expenses WHERE expense_date BETWEEN $1::date AND $2::date${ded} GROUP BY payment_mode`, [from, to])) if (x.m in expenseBy) expenseBy[x.m] = x.n;
   let costs = { enabled: false, stockCost: 0, stockProducts: 0, soldCost: 0, soldUnits: units, margin: 0 };
   if (await hasCostColumns(db)) {
     const st = await one(db, `SELECT COALESCE(SUM(v.stock_quantity::bigint * p.cost_price), 0)::text AS cost, COUNT(DISTINCT p.id) FILTER (WHERE v.stock_quantity > 0)::int AS n
@@ -329,7 +332,7 @@ export async function report(db, from, to, channel = 'retail', gst = 'all', sour
   // Revenue per payment method: a split bill's cash part counts as cash and its GPay part as GPay (never as a separate "split" pot).
   const byMethod = {};
   for (const m of ['cash', 'upi', 'card']) byMethod[m] = await one(db, `SELECT COUNT(*) FILTER (WHERE s.pay_${m} > 0)::int AS bills, COALESCE(SUM(s.pay_${m}), 0)::int AS amount FROM pos_sales s WHERE ${done} AND s.channel = $3 AND ${dayExpr} BETWEEN $1::date AND $2::date${g}${src}`, p);
-  for (const m of ['cash', 'upi', 'card']) byMethod[m].refunded = retBy[m] || 0;
+  for (const m of ['cash', 'upi', 'card']) { byMethod[m].refunded = retBy[m] || 0; byMethod[m].expenses = expenseBy[m] }
   // bills paid with more than one method (their parts are already counted under each method above)
   const splitBills = await one(db, `SELECT COUNT(*)::int AS bills, COALESCE(SUM(s.total_amount), 0)::int AS amount FROM pos_sales s WHERE ${done} AND s.channel = $3 AND s.payment_mode = 'split' AND ${dayExpr} BETWEEN $1::date AND $2::date${g}${src}`, p);
   const grossRevenue = totals.revenue;
@@ -369,7 +372,7 @@ export async function report(db, from, to, channel = 'retail', gst = 'all', sour
   const retWeek = await rows(db, `SELECT ${rDay}::text AS day, SUM(r.total)::int AS revenue FROM pos_returns r JOIN pos_sales s ON s.id = r.sale_id WHERE s.channel = $1 AND ${rDay} BETWEEN $2::date AND $3::date${g} GROUP BY 1`, [channel, iso(mon), iso(sun)]).catch(() => []);
   const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setUTCDate(mon.getUTCDate() + i); return (wk.find(r => r.day === iso(d))?.revenue ?? 0) - (retWeek.find(r => r.day === iso(d))?.revenue ?? 0) });
   const jan1 = new Date(Date.UTC(year, 0, 1)), weekNo = Math.ceil(((t - jan1) / 86400000 + ((jan1.getUTCDay() + 6) % 7) + 1) / 7);
-  return { from, to, channel, gst, source, payment, ...totals, grossRevenue, returned: ret, returnedBy: retBy, units: unitsNet, expenses, expenseByCategory, costs, cogs: costs.soldCost, gross: totals.revenue - costs.soldCost, net: totals.revenue - costs.soldCost - expenses, average: totals.bills ? Math.round(totals.revenue / totals.bills) : 0,
+  return { from, to, channel, gst, source, payment, ...totals, grossRevenue, returned: ret, returnedBy: retBy, units: unitsNet, expenses, expenseBy, expenseByCategory, costs, cogs: costs.soldCost, gross: totals.revenue - costs.soldCost, net: totals.revenue - costs.soldCost - expenses, average: totals.bills ? Math.round(totals.revenue / totals.bills) : 0,
     topProduct: products[0]?.name ?? null, daily, products, allProducts, byMethod, splitBills, coupons, discountedList, year, monthly, week, weekNo };
 }
 

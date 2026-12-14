@@ -192,8 +192,7 @@ function AdvanceThermal({ sale, shop, paper }) {
       {row('Advance Paid:', money(sale.deposit), 'b')}
       {via && row('Advance Paid Via:', via)}
       {row('Balance Due:', money(sale.total - sale.deposit), 'b')}
-      {sale.deliveryDate && row('Delivery Date:', longDate(sale.deliveryDate), 'b')}
-      {due && row('Due Date:', longDate(due), 'b')}
+      {(sale.deliveryDate || due) && row('Due Date:', longDate(sale.deliveryDate || due), 'b')}
       <hr />
       <p className="c b">thank you — come again</p>
       <p className="c">* * *</p>

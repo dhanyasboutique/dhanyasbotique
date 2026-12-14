@@ -418,9 +418,10 @@
   .home .cu-card :is(h3, p, span, small, b, .serif, .muted) { color: #fff !important }
 }
 
-/* Product photos are shown whole (never cropped or hover-zoomed): on the product page, quick view and the full-screen viewer.
-   Tapping the photo still opens it full screen. */
-html body .gallery .stage img, html body .pdp .stage img, html body .quick .quick-media img { object-fit: contain !important; object-position: center !important }
+/* Product photos always fill the standard 3:4 frame (product page, quick view, cards), whatever shape was uploaded:
+   the overflow is trimmed around the photo's focus point (set in admin), so there are never empty bars at the sides.
+   No hover zoom. Tapping the photo opens the whole picture full screen. */
+html body .gallery .stage img, html body .pdp .stage img, html body .quick .quick-media img { width: 100% !important; height: 100% !important; object-fit: cover !important }
 html body .gallery .stage .pan { transform: none !important }
 html body .gallery .stage, html body .quick .quick-media { background: #f1e9dd !important }
 
@@ -602,3 +603,14 @@ html body .catalog .cat-search input::-webkit-search-cancel-button { display: no
   html body .catalog .toolbar .sel { flex: none !important; width: auto !important }
   html body .catalog .toolbar select { width: auto !important; min-width: 150px; height: 38px !important; border-radius: 999px !important; font-size: 13px !important; padding: 0 30px 0 14px !important }
 }
+
+/* One standard shape for every product photo: 3:4 (portrait), the same shape uploads are cropped to.
+   Product page, quick view, product cards (shop, home, wishlist, suggestions) and thumbnails. Photos fill the frame (cover). */
+html body .pcard .pcard-frame, html body .pcard.tall .pcard-frame, html body .pgrid .pcard .pcard-frame, html body .lb-0 .pcard-frame { aspect-ratio: 3 / 4 !important; height: auto !important; min-height: 0 !important; flex: none !important }
+html body .pcard .pcard-frame img, html body .pcard .pcard-frame video { width: 100%; height: 100%; object-fit: cover }
+html body .pdp .stage, html body .gallery .stage { aspect-ratio: 3 / 4 !important; height: auto !important }
+html body .quick .quick-media { aspect-ratio: 3 / 4 !important; height: auto !important }
+html body .thumbs button { aspect-ratio: 3 / 4 !important }
+/* Desktop: the main photo keeps 3:4 and is narrowed to fit the window height instead of being squashed. */
+@media (min-width: 860px) { html body .gallery .stage { width: min(100%, calc((100vh - 120px) * .75)) !important; max-height: none !important; margin-inline: auto } }
+@media (max-width: 859px) { html body .pdp .stage, html body .gallery .stage { max-height: none !important } }

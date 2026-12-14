@@ -960,3 +960,31 @@ html body .overlay-root .drawer .drawer-foot .link-u { min-height: 0 !important;
   .pdrop-list::-webkit-scrollbar { width: 8px } .pdrop-list::-webkit-scrollbar-thumb { background: rgba(176, 138, 62, .4); border-radius: 8px }
 }
 @keyframes pdrop-in { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: none } }
+
+/* Search window: the same pill search box as the shop (gold outline, search icon, plum focus), Archivo text. */
+html body .search .search-bar { position: relative; display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid rgba(176, 138, 62, .22) }
+html body .search .search-bar .sb-ic { position: absolute; left: 42px; color: #6e5b6e; pointer-events: none }
+html body .search .search-bar input { flex: 1; height: 58px; padding: 0 22px 0 56px; border: 1px solid rgba(176, 138, 62, .55); border-radius: 999px; background: #fffdf8; color: #2a0a2a; font-family: Archivo, system-ui, sans-serif; font-size: 17px; box-shadow: none; transition: border-color .2s, box-shadow .2s }
+html body .search .search-bar input::placeholder { color: #9b8a9b }
+html body .search .search-bar input::-webkit-search-cancel-button { display: none }
+html body .search .search-bar input:focus { outline: none; border-color: #b08a3e; background: #fff; box-shadow: 0 0 0 4px rgba(198, 160, 82, .18) }
+html body .search .search-bar .icon-btn { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(176, 138, 62, .45); background: #fffdf8; color: #330533; cursor: pointer; transition: background .2s, color .2s, border-color .2s }
+html body .search .search-bar .icon-btn:hover { background: #330533; border-color: #330533; color: #fff }
+html body .search .search-body .eyebrow { font-family: Archivo, system-ui, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .26em; color: #6e5b6e }
+html body .search .search-body .chip { padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(176, 138, 62, .5); background: #fffdf8; color: #330533; font-size: 13px; font-weight: 600; cursor: pointer }
+html body .search .search-body .chip:hover { background: #330533; border-color: #330533; color: #fff }
+@media (max-width: 560px) { html body .search .search-bar { padding: 14px } html body .search .search-bar .sb-ic { left: 32px } html body .search .search-bar input { height: 50px; font-size: 16px; padding-left: 48px } html body .search .search-bar .icon-btn { width: 42px; height: 42px } }
+
+/* Phones: reels and photos as a two-column grid of tall rounded tiles with a badge and title at the bottom (no side-scrolling strip). */
+.insta-cap { display: none }
+@media (max-width: 767px) {
+  html body .insta-block .insta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-columns: auto; gap: 12px; overflow: visible; scroll-snap-type: none; padding: 0 0 4px }
+  html body .insta-block .insta-grid > li { width: auto; min-width: 0 }
+  html body .insta-block .insta-tile, html body .insta-photos .insta-tile { position: relative; aspect-ratio: 3 / 4.3; border-radius: 18px; box-shadow: 0 10px 24px -10px rgba(51, 5, 51, .35) }
+  html body .insta-block .insta-tile::after { content: ''; position: absolute; inset: auto 0 0; height: 46%; border-radius: 0 0 18px 18px; background: linear-gradient(180deg, transparent, rgba(26, 4, 26, .82)); pointer-events: none }
+  html body .insta-cap { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: 10px; display: grid; justify-items: start; gap: 5px; pointer-events: none }
+  html body .insta-cap b { padding: 4px 8px; border-radius: 5px; background: #330533; border: 1px solid rgba(232, 200, 136, .55); color: #f3d9a0; font-family: Archivo, system-ui, sans-serif; font-size: 8.5px; font-weight: 800; letter-spacing: .14em }
+  html body .insta-cap span { color: #fff; font-family: var(--serif); font-size: 13.5px; font-weight: 700; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 6px rgba(0, 0, 0, .35) }
+  html body .insta-reels .reel-mute { top: 10px; bottom: auto; right: 10px; width: 34px; height: 34px; z-index: 3 }
+  html body .insta-block .insta-open { width: 30px; height: 30px; left: 10px; top: 10px; z-index: 3 }
+}

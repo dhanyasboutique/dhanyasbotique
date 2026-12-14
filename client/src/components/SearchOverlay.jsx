@@ -65,9 +65,10 @@ export default function SearchOverlay() {
           <motion.div ref={ref} className="search glass" role="dialog" aria-modal="true" aria-label="Search"
             initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
             <div className="search-bar">
+              <svg className="sb-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
               <input data-autofocus type="search" role="combobox" aria-expanded={!!term} aria-controls="search-list" aria-activedescendant={cursor >= 0 ? 'so-' + options[cursor].key : undefined}
                 aria-label="Search DHANYA" placeholder="Search sarees, kurtas, dresses…" value={q} onChange={e => { setQ(e.target.value); setCursor(-1) }} onKeyDown={onKey} autoComplete="off" />
-              <button className="icon-btn" onClick={close} aria-label="Close search">✕</button>
+              <button className="icon-btn" onClick={close} aria-label="Close search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
             </div>
             <div className="search-body" id="search-list" role="listbox" aria-label="Suggestions" aria-busy={busy}>
               {!term && (

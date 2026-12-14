@@ -88,6 +88,10 @@ export default function InstagramStrip() {
   const photos = all.filter(p => !p.video);
   // Six of each at first (two rows of three); "Load more" adds the next three.
   const [nv, setNv] = useState(6); const [np, setNp] = useState(6);
+  const step = () => (typeof matchMedia === 'function' && matchMedia('(max-width: 767px)').matches ? 4 : 3); // phones show two per row
+  // Phone caption on each tile: a small badge and the description typed in admin (skipped when it is only the default text).
+  const cap = (t, kind) => { const title = (t.alt || '').trim(); const plain = !title || /^boutique (video|photo)$/i.test(title);
+    return <span className="insta-cap" aria-hidden="true"><b>{kind}</b>{!plain && <span>{title}</span>}</span> };
   const more = (left, onClick, noun) => left > 0 && <div className="insta-more"><button type="button" className="btn pill insta-more-btn" onClick={onClick}>LOAD MORE {noun} <span>({left})</span></button></div>;
   return (
     <section className="insta ivory-sec" id="reels" aria-labelledby="ig-h">
@@ -106,13 +110,14 @@ export default function InstagramStrip() {
               <Reveal as="li" key={t.video + i} delay={(i % 3) * 0.1}>
                 <div className="insta-tile insta-click" onClick={() => setView({ list: videos, i })} role="button" tabIndex={0} aria-label="Play reel full screen" onKeyDown={e => { if (e.key === 'Enter') setView({ list: videos, i }) }}>
                   <Reel post={t} label={t.alt || 'Boutique video'} fallbackUrl={ig?.url} />
+                  {cap(t, 'REEL')}
                   {t.href && <a className="insta-open" onClick={e => e.stopPropagation()} href={t.href} target="_blank" rel="noopener noreferrer" aria-label="Open this post on Instagram">↗</a>}
                 </div>
               </Reveal>
             );
           })}
         </ul>
-        {more(videos.length - nv, () => setNv(n => n + 3), 'REELS')}
+        {more(videos.length - nv, () => setNv(n => n + step()), 'REELS')}
       </div>}
       {photos.length > 0 && <div className="insta-block insta-photos">
         <div className="insta-bh"><h3>Photo Gallery</h3><span>{photos.length} {photos.length === 1 ? 'PHOTO' : 'PHOTOS'}</span></div>
@@ -122,13 +127,14 @@ export default function InstagramStrip() {
               <Reveal as="li" key={t.image + i} delay={(i % 3) * 0.1}>
                 <div className="insta-tile insta-click" onClick={() => setView({ list: photos, i })} role="button" tabIndex={0} aria-label="View photo full screen" onKeyDown={e => { if (e.key === 'Enter') setView({ list: photos, i }) }}>
                   <img src={t.image} alt={t.alt || 'Boutique photo'} loading="lazy" />
+                  {cap(t, 'PHOTO')}
                   {t.href && <a className="insta-open" onClick={e => e.stopPropagation()} href={t.href} target="_blank" rel="noopener noreferrer" aria-label="Open this post on Instagram">↗</a>}
                 </div>
               </Reveal>
             );
           })}
         </ul>
-        {more(photos.length - np, () => setNp(n => n + 3), 'PHOTOS')}
+        {more(photos.length - np, () => setNp(n => n + step()), 'PHOTOS')}
       </div>}
       {view && <Viewer items={view.list} start={view.i} onClose={() => setView(null)} />}
     </section>

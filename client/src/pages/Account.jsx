@@ -29,13 +29,11 @@ const TABS = [
   ['profile', 'Profile', 'user', 'Your personal details'],
   ['orders', 'Orders', 'bag', 'Track your purchases'],
   ['addresses', 'Addresses', 'pin', 'Where we deliver'],
-  ['security', 'Security', 'lock', 'Password & sign-in'],
 ];
 const HEAD = {
   profile: ['My profile', 'Keep your details up to date so we can reach you about your orders and fittings.'],
   orders: ['My orders', 'Every order you have placed with us, with its current status.'],
   addresses: ['Saved addresses', 'Save an address once and checkout becomes a single tap.'],
-  security: ['Sign-in & security', 'Manage the password you use to sign in to your account.'],
 };
 
 function Field({ label, hint, children }) { return <label className="ax-field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label> }
@@ -164,32 +162,6 @@ function OrdersTab({ orders, err }) {
   );
 }
 
-function SecurityTab({ data, onSaved }) {
-  const { toast } = useApp();
-  const has = data.profile.hasPassword;
-  const [f, setF] = useState({ current: '', password: '', again: '' }); const [err, setErr] = useState(); const [busy, setBusy] = useState(false);
-  async function save(e) {
-    e.preventDefault(); setErr();
-    if (f.password.length < 8) return setErr('Use at least 8 characters.');
-    if (f.password !== f.again) return setErr('The two new passwords do not match.');
-    setBusy(true);
-    try { await api('/auth/password', { method: 'POST', body: { current: f.current || undefined, password: f.password } }); setF({ current: '', password: '', again: '' }); onSaved({ ...data, profile: { ...data.profile, hasPassword: true } }); toast(has ? 'Password changed.' : 'Password set.') }
-    catch (x) { setErr(x.message === 'Validation failed' ? 'Use at least 8 characters.' : x.message) }
-    setBusy(false);
-  }
-  return (
-    <form className="ax-form" onSubmit={save} noValidate>
-      <div className="ax-note"><Ic n="shield" s={18} /><p>{has ? 'Choose a strong password of at least 8 characters that you don’t use anywhere else.' : 'You signed in with Google. Setting a password also lets you sign in with your email.'}</p></div>
-      {has && <Field label="Current password"><input type="password" autoComplete="current-password" value={f.current} onChange={e => setF({ ...f, current: e.target.value })} /></Field>}
-      <div className="ax-two">
-        <Field label="New password" hint="At least 8 characters."><input type="password" autoComplete="new-password" minLength={8} value={f.password} onChange={e => setF({ ...f, password: e.target.value })} /></Field>
-        <Field label="Repeat new password"><input type="password" autoComplete="new-password" value={f.again} onChange={e => setF({ ...f, again: e.target.value })} /></Field>
-      </div>
-      {err && <p role="alert" className="ax-err">{err}</p>}
-      <div className="ax-foot"><button className="ax-btn" disabled={busy}>{busy ? 'Saving…' : has ? 'Change password' : 'Set password'}</button></div>
-    </form>
-  );
-}
 
 export function Account() {
   const { user, authReady, signOut, wish } = useApp();
@@ -243,7 +215,6 @@ export function Account() {
           {data && tab === 'profile' && <ProfileTab data={data} onSaved={setData} />}
           {data && tab === 'addresses' && <AddressesTab data={data} onSaved={setData} />}
           {tab === 'orders' && <OrdersTab orders={ords} err={oErr} />}
-          {data && tab === 'security' && <SecurityTab data={data} onSaved={setData} />}
         </section>
       </div>
       <button type="button" className="ax-mobile-out" onClick={signOut}><Ic n="out" s={18} /> Sign out</button>

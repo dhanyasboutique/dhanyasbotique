@@ -390,3 +390,125 @@ html:has(.inv-page), html:has(.inv-page) body { background: #f6f6f7 }
 .inv-th .inv-tr.tot { flex-wrap: nowrap; gap: 8px; font-size: 15px }
 .inv-th .inv-tr.tot > span:first-child { white-space: nowrap }
 .inv-th.w58 .inv-tr.tot { font-size: 12.5px }
+
+/* ===== Invoice sheet (A4 / A5 and the invoice link): rounded card, logo + name, gold title, billed-to / payment strip,
+   clean item table, words on the left and the plum TOTAL bar with the payment lines on the right, thank-you band ===== */
+html body article.bill-doc.bd2 { --plum: #330533; --gold: #b08a3e; max-width: 860px; padding: 0; border: 1px solid #ece6ee; border-radius: 22px; box-shadow: 0 18px 40px -26px rgba(51, 5, 51, .35); background: #fff; color: #1d1320; font: 400 13px/1.5 var(--sans, 'Inter', system-ui, sans-serif) }
+html body article.bill-doc.bd2 > * { margin-left: 36px; margin-right: 36px }
+html body article.bill-doc.bd2 p { margin: 0 }
+/* header */
+html body article.bill-doc.bd2 .bd-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin: 0; padding: 34px 36px 26px; border-bottom: 1px solid #f0eaf1 }
+html body article.bill-doc.bd2 .bd-brand { min-width: 0 }
+html body article.bill-doc.bd2 .bd-name { display: flex; align-items: center; gap: 14px }
+html body article.bill-doc.bd2 .bd-name img { width: 46px; height: 46px; border-radius: 10px; object-fit: contain; flex: none }
+html body article.bill-doc.bd2 .bd-name h1 { margin: 0; font: 800 20px/1.15 var(--sans, 'Inter', system-ui, sans-serif); letter-spacing: -.01em; text-transform: uppercase; color: #140b16 }
+html body article.bill-doc.bd2 .bd-tag { margin-top: 4px; font-size: 9.5px; font-weight: 700; letter-spacing: .22em; color: #9a8f9d }
+html body article.bill-doc.bd2 .bd-addr, html body article.bill-doc.bd2 .bd-gstin { margin-top: 10px; max-width: 380px; font-size: 11.5px; color: #6f6473 }
+html body article.bill-doc.bd2 .bd-gstin { margin-top: 2px; font-weight: 600; color: #3f3542 }
+html body article.bill-doc.bd2 .bd-meta { flex: none; display: grid; justify-items: end; gap: 3px; text-align: right }
+html body article.bill-doc.bd2 .bd-meta h2 { margin: 0 0 2px; padding: 0; border: 0; background: none; font: 800 11.5px/1.3 var(--sans, 'Inter', system-ui, sans-serif); letter-spacing: .3em; color: var(--gold) }
+html body article.bill-doc.bd2 .bd-no { font: 800 14px/1.3 ui-monospace, Menlo, Consolas, monospace; color: #140b16 }
+html body article.bill-doc.bd2 .bd-dt { font-size: 11.5px; color: #6f6473 }
+/* billed to / payment */
+html body article.bill-doc.bd2 .bd-bill { display: flex; justify-content: space-between; gap: 24px; margin: 0; padding: 26px 36px; border-bottom: 1px solid #f0eaf1 }
+html body article.bill-doc.bd2 .bd-l { margin: 0 0 6px; font-size: 9.5px; font-weight: 800; letter-spacing: .2em; color: #9a8f9d }
+html body article.bill-doc.bd2 .bd-bill b { display: block; font-size: 14px; font-weight: 700; color: #140b16 }
+html body article.bill-doc.bd2 .bd-ph { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12.5px; color: #4a404d } .bd2 .bd-ph svg { color: #8a7f8d }
+html body article.bill-doc.bd2 .bd-ad { margin-top: 3px; font-size: 12px; color: #4a404d; max-width: 360px }
+html body article.bill-doc.bd2 .bd-r { text-align: right; display: grid; justify-items: end; align-content: start }
+html body article.bill-doc.bd2 .bd-pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 10px }
+html body article.bill-doc.bd2 .bd-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 7px; font-size: 10px; font-weight: 800; letter-spacing: .06em; white-space: nowrap; background: #f3f0f4; color: #4a404d; border: 1px solid transparent }
+html body article.bill-doc.bd2 .bd-pill.ok { background: #ecfbf3; color: #067647; border-color: #b7ebcf } .bd2 .bd-pill.ok i { width: 6px; height: 6px; border-radius: 50%; background: #12b76a }
+html body article.bill-doc.bd2 .bd-pill.warn { background: #fff6e6; color: #a15c07; border-color: #fbd9a5 }
+html body article.bill-doc.bd2 .bd-pill.bad { background: #fdecec; color: #b42318; border-color: #f8c9c4 }
+html body article.bill-doc.bd2 .bd-pos { margin-top: 8px; font-size: 11px; color: #8a7f8d }
+/* banners, section labels */
+html body article.bill-doc.bd2 .inv-retbanner { margin-top: 18px; border-radius: 12px }
+html body article.bill-doc.bd2 .bd-sec { margin-top: 24px; margin-bottom: 0 }
+html body article.bill-doc.bd2 .bd-none { margin-top: 10px; font-size: 12.5px; color: #4a404d }
+/* items */
+html body article.bill-doc.bd2 .bd-items, html body article.bill-doc.bd2 .bd-gst { width: calc(100% - 72px); margin-top: 16px; border-collapse: collapse }
+html body article.bill-doc.bd2 .bd-items th, html body article.bill-doc.bd2 .bd-gst th { padding: 12px 10px; background: none; border-bottom: 1px solid #ece6ee; font-size: 9.5px; font-weight: 800; letter-spacing: .14em; color: #9a8f9d }
+html body article.bill-doc.bd2 .bd-items td, html body article.bill-doc.bd2 .bd-gst td { padding: 15px 10px; border-bottom: 1px solid #f3eff4; font-size: 13px; vertical-align: top }
+html body article.bill-doc.bd2 .bd-items tr:last-child td { border-bottom: 0 }
+html body article.bill-doc.bd2 .bd-items th:first-child, html body article.bill-doc.bd2 .bd-items td:first-child { padding-left: 8px }
+html body article.bill-doc.bd2 .bd-items th:last-child, html body article.bill-doc.bd2 .bd-items td:last-child, html body article.bill-doc.bd2 .bd-gst th:last-child, html body article.bill-doc.bd2 .bd-gst td:last-child { padding-right: 0 }
+html body article.bill-doc.bd2 .bd-items .n { color: #8a7f8d; text-align: left }
+html body article.bill-doc.bd2 .bd-items .d { font-weight: 700; color: #140b16 }
+html body article.bill-doc.bd2 .bd-items .inv-msr { font-weight: 400; color: #6f6473 }
+html body article.bill-doc.bd2 .bd-items .m { font-family: inherit; color: #4a404d } html body article.bill-doc.bd2 .bd-items .m.b { font-weight: 800; color: #140b16 }
+html body article.bill-doc.bd2 .bd-gst { background: #fbf8fc; border-radius: 12px; overflow: hidden }
+html body article.bill-doc.bd2 .bd-gst th:first-child, html body article.bill-doc.bd2 .bd-gst td:first-child { padding-left: 14px } html body article.bill-doc.bd2 .bd-gst th:last-child, html body article.bill-doc.bd2 .bd-gst td:last-child { padding-right: 14px }
+/* words, terms | totals and payment */
+html body article.bill-doc.bd2 .bd-foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; margin-top: 18px; padding: 22px 0 30px; border-top: 1px solid #f0eaf1 }
+html body article.bill-doc.bd2 .bd-left { flex: 1; min-width: 0; max-width: 400px }
+html body article.bill-doc.bd2 .bd-wd { font-size: 12.5px; font-style: italic; font-weight: 700; color: #140b16 }
+html body article.bill-doc.bd2 .bd-cg { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 11px; color: #6f6473 } .bd2 .bd-cg svg { color: #12b76a; flex: none }
+html body article.bill-doc.bd2 .bd-terms { margin-top: 16px; font-size: 11px; color: #6f6473 } .bd2 .bd-terms b { font-size: 11.5px; color: #140b16 }
+html body article.bill-doc.bd2 .bd-sum { width: 300px; flex: none }
+html body article.bill-doc.bd2 .bd-sum > div { padding: 4px 0; font-size: 13px; color: #3f3542 }
+html body article.bill-doc.bd2 .bd-sum b { font: 600 13px var(--sans, 'Inter', system-ui, sans-serif); color: #140b16 }
+html body article.bill-doc.bd2 .bd-sum .bd-total { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 4px; padding: 16px 18px; border: 0; border-radius: 14px; background: var(--plum); color: #fff }
+html body article.bill-doc.bd2 .bd-total span { font-size: 11.5px; font-weight: 800; letter-spacing: .14em; color: #fff }
+html body article.bill-doc.bd2 .bd-sum .bd-total b { font-size: 21px; font-weight: 900; color: #fff }
+html body article.bill-doc.bd2 .bd-sum .bd-pay { margin-top: 8px; padding: 0; border: 0 }
+html body article.bill-doc.bd2 .bd-pay > div { padding: 3px 0; font-size: 12px } html body article.bill-doc.bd2 .bd-pay span { color: #6f6473 }
+html body article.bill-doc.bd2 .bd-pay b { font: 700 12px var(--sans, 'Inter', system-ui, sans-serif); color: #140b16 }
+html body article.bill-doc.bd2 .bd-pay .sub { padding-left: 12px } html body article.bill-doc.bd2 .bd-pay .sub b { font-weight: 500 }
+html body article.bill-doc.bd2 .bd-pay .ok b { color: #067647 } html body article.bill-doc.bd2 .bd-pay .due b { color: #b42318 }
+/* thank-you band */
+html body article.bill-doc.bd2 .bd-end { margin: 0; padding: 22px 36px 20px; border-top: 1px solid #f0eaf1; background: #fbf8f4; text-align: center; font-size: 11px; color: #6f6473 }
+html body article.bill-doc.bd2 .bd-thx { font-size: 14px; font-weight: 700; color: #140b16 }
+html body article.bill-doc.bd2 .bd-ct { margin-top: 5px; overflow-wrap: anywhere } html body article.bill-doc.bd2 .bd-ct:empty { display: none }
+html body article.bill-doc.bd2 .bd-pw { margin-top: 8px; font-size: 10px; color: #9a8f9d } html body article.bill-doc.bd2 .bd-pw b { color: var(--plum) }
+/* phones: the same card stacked to the screen width (no scaling) */
+@media screen and (max-width: 640px) {
+  html body article.bill-doc.bd2 { width: 100% !important; zoom: 1 !important; border-radius: 20px }
+  html body article.bill-doc.bd2 > * { margin-left: 18px; margin-right: 18px }
+  html body article.bill-doc.bd2 .bd-head { gap: 12px; padding: 22px 18px 18px }
+  html body article.bill-doc.bd2 .bd-name { gap: 10px } html body article.bill-doc.bd2 .bd-name img { width: 40px; height: 40px }
+  html body article.bill-doc.bd2 .bd-name h1 { font-size: 16px } html body article.bill-doc.bd2 .bd-tag { font-size: 8.5px; letter-spacing: .16em }
+  html body article.bill-doc.bd2 .bd-addr, html body article.bill-doc.bd2 .bd-gstin { font-size: 10.5px }
+  html body article.bill-doc.bd2 .bd-meta h2 { font-size: 10px; letter-spacing: .2em } html body article.bill-doc.bd2 .bd-no { font-size: 12px } html body article.bill-doc.bd2 .bd-dt { font-size: 10.5px }
+  html body article.bill-doc.bd2 .bd-bill { flex-direction: column; gap: 18px; padding: 18px }
+  html body article.bill-doc.bd2 .bd-r { text-align: left; justify-items: start } html body article.bill-doc.bd2 .bd-pills { justify-content: flex-start }
+  html body article.bill-doc.bd2 .bd-items, html body article.bill-doc.bd2 .bd-gst { width: calc(100% - 36px) }
+  html body article.bill-doc.bd2 .bd-items { display: table }
+  html body article.bill-doc.bd2 .bd-items thead { display: table-header-group } html body article.bill-doc.bd2 .bd-items tbody { display: table-row-group }
+  html body article.bill-doc.bd2 .bd-items tr { display: table-row; padding: 0; border: 0 }
+  html body article.bill-doc.bd2 .bd-items td { display: table-cell; padding: 12px 5px !important; border-bottom: 1px solid #f3eff4; font-size: 12px; width: auto }
+  html body article.bill-doc.bd2 .bd-items th { padding: 10px 5px !important; font-size: 8.5px; letter-spacing: .08em }
+  html body article.bill-doc.bd2 .bd-items td[data-l]::before { content: none }
+  html body article.bill-doc.bd2 .bd-items td.d { width: auto; min-width: 72px; white-space: normal } html body article.bill-doc.bd2 .bd-items td.n { width: 1% }
+  html body article.bill-doc.bd2 .bd-items td:first-child, html body article.bill-doc.bd2 .bd-items th:first-child { padding-left: 2px !important }
+  html body article.bill-doc.bd2 .bd-items td:last-child, html body article.bill-doc.bd2 .bd-items th:last-child { padding-right: 0 !important }
+  html body article.bill-doc.bd2 .bd-gst { display: block; overflow-x: auto }
+  html body article.bill-doc.bd2 .bd-gst th, html body article.bill-doc.bd2 .bd-gst td { padding: 9px 6px; font-size: 10.5px; white-space: nowrap }
+  html body article.bill-doc.bd2 .bd-foot { flex-direction: column; gap: 18px; padding: 16px 0 22px }
+  html body article.bill-doc.bd2 .bd-sum { order: -1; width: 100% } html body article.bill-doc.bd2 .bd-left { max-width: none; width: 100% }
+  html body article.bill-doc.bd2 .bd-sum .bd-total b { font-size: 19px }
+  html body article.bill-doc.bd2 .bd-end { padding: 18px }
+}
+@media print {
+  html body article.bill-doc.bd2 { box-shadow: none !important; border-radius: 0 !important }
+  html body article.bill-doc.bd2 .bd-end, html body article.bill-doc.bd2 .bd-total { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+}
+/* thermal: labels such as "Manual Discount @ 5%" stay on one line next to their amount */
+html body .inv-th .inv-tr:not(.sub):not(.ind) > span:first-child { max-width: none; text-wrap: auto }
+html body .inv-th.w80 .inv-tr > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+html body .inv-th .inv-tt tr.tt-name td { font-weight: 600; padding-top: 6px }
+html body article.bill-doc.bd2 .bd-sum > .bd-pay { display: block; margin-top: 10px }
+html body article.bill-doc.bd2 .bd-sum > .bd-pay > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px }
+html body article.bill-doc.bd2 .bd-sum > .bd-pay > div > b { text-align: right }
+@media screen and (max-width: 640px) {
+  html body article.bill-doc.bd2 .bd-items td { padding: 11px 3px !important; font-size: 11px }
+  html body article.bill-doc.bd2 .bd-items th { padding: 9px 3px !important; font-size: 7.5px; letter-spacing: .04em; white-space: nowrap }
+  html body article.bill-doc.bd2 .bd-items td.m, html body article.bill-doc.bd2 .bd-items td.c { white-space: nowrap }
+  html body article.bill-doc.bd2 .bd-gst { display: table; overflow: visible }
+  html body article.bill-doc.bd2 .bd-gst th, html body article.bill-doc.bd2 .bd-gst td { padding: 8px 3px; font-size: 10px; white-space: normal; letter-spacing: .02em }
+  html body article.bill-doc.bd2 .bd-gst th { font-size: 7.5px }
+  html body article.bill-doc.bd2 .bd-gst small { display: block }
+  html body article.bill-doc.bd2 .bd-gst th:first-child, html body article.bill-doc.bd2 .bd-gst td:first-child { padding-left: 8px } html body article.bill-doc.bd2 .bd-gst th:last-child, html body article.bill-doc.bd2 .bd-gst td:last-child { padding-right: 8px }
+}
+html body article.bill-doc.bd2 > p.bd-l, html body article.bill-doc.bd2 > p.bd-none { margin-left: 36px; margin-right: 36px }
+@media screen and (max-width: 640px) { html body article.bill-doc.bd2 > p.bd-l, html body article.bill-doc.bd2 > p.bd-none { margin-left: 18px; margin-right: 18px } }

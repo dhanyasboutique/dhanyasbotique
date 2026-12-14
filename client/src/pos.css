@@ -3390,3 +3390,20 @@ html body div.dpos .tb-pick > input[type="search"] { height: 42px; padding: 0 14
   html body div.dpos .dpos-mbar { position: fixed !important; bottom: 0 !important; left: 0 !important; right: 0 !important; transform: translateZ(0); will-change: transform }
   html body div.dpos:has(:is(input:not([type=checkbox]):not([type=radio]):not([type=date]), textarea, select):focus) .dpos-mbar { display: none !important }
 }
+
+/* measurements on phones: the opened details fill the full width of the sideways-scrolling table
+   (exactly the row's width, never wider), each item laid out across in one line */
+@media (max-width: 760px) {
+  html body div.dpos main.dpos-main .mse-list .mse-body { position: static !important; width: 0 !important; min-width: 100%; box-sizing: border-box; padding: 12px !important }
+  html body div.dpos main.dpos-main .mse-list .mse-item { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; padding: 12px 14px }
+  html body div.dpos main.dpos-main .mse-list .mse-ih { flex: 0 0 140px; flex-direction: column; flex-wrap: nowrap !important; align-items: flex-start; justify-content: center; gap: 4px; align-self: stretch; padding-right: 14px; border-right: 1px solid #ebe6ee }
+  html body div.dpos main.dpos-main .mse-list .mse-ih span { display: flex; flex-direction: column; gap: 2px }
+  html body div.dpos main.dpos-main .mse-list .mse-ih em { margin-left: 0 }
+  html body div.dpos main.dpos-main .mse-list .mse-infos { flex: 0 0 210px; display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px 12px }
+  html body div.dpos main.dpos-main .mse-list .mse-infos > * { min-width: 0 }
+  html body div.dpos main.dpos-main .mse-list .mse-cm { flex: 1 1 0; min-width: 0; display: grid !important; grid-template-rows: auto auto; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px }
+  html body div.dpos main.dpos-main .mse-list .mse-cm > div { min-width: 0; padding: 7px 10px }
+  html body div.dpos main.dpos-main .mse-list .mse-cm span { white-space: normal; letter-spacing: .04em; line-height: 1.25 }
+  html body div.dpos main.dpos-main .mse-list .mse-rem { flex: 0 1 90px; min-width: 0 }
+  html body div.dpos main.dpos-main .mse-list .mse-addr { position: sticky; left: 12px; width: max-content }
+}

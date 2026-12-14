@@ -678,3 +678,14 @@ h1, h2 { text-wrap: balance }
 .insta-more-btn { padding: 14px 30px; border-radius: 999px; border: 1px solid rgba(176, 138, 62, .6); background: #fffdf8; color: #330533; font-size: 12px; font-weight: 700; letter-spacing: .2em; cursor: pointer; transition: background .2s, color .2s, border-color .2s }
 .insta-more-btn span { opacity: .6; margin-left: 4px }
 .insta-more-btn:hover { background: #330533; border-color: #330533; color: #fff }
+
+/* footer: subscribe box sits under Follow Us, centred */
+html body .site-footer .foot-grid .news { width: min(440px, 100%); margin: 22px auto 0; text-align: center; justify-items: center }
+html body .site-footer .foot-grid .news .news-row { width: 100%; flex-direction: row }
+html body .site-footer .foot-grid .news .news-row input { flex: 1; min-width: 0; text-align: left }
+html body .site-footer .foot-grid .news .check { justify-content: center; text-align: left; max-width: 440px }
+html body .site-footer .foot-grid .news #nl-msg:empty { display: none }
+html body .site-footer .foot-grid .news .news-row, html body .site-footer .foot-grid .news .news-row.news-row { flex-direction: row !important; gap: 0 !important; border: 1px solid rgba(245, 240, 232, .3) !important; border-radius: 999px !important; background: rgba(255, 255, 255, .04) !important; overflow: hidden !important }
+html body .site-footer .foot-grid .news .news-row > input#nl-email { flex: 1 1 auto !important; width: auto !important; border: 0 !important; border-radius: 0 !important; background: transparent !important }
+html body .site-footer .foot-grid .news .news-row > .btn { width: auto !important; flex: none !important; margin: 4px !important; padding: 0 16px !important; border-radius: 999px !important }
+@media (max-width: 699px) { html body .site-footer .foot-grid .news { margin: 18px 0 0; justify-items: start; text-align: left } }

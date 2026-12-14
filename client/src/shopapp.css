@@ -462,6 +462,17 @@ html body .gallery .stage, html body .quick .quick-media { background: #f1e9dd !
   html body .rv-card .rv-by span { color: rgba(255, 255, 255, .8) !important; opacity: 1 !important }
   html body .rv-nav { gap: 16px }
   html body .rv-nav .icon-btn.lg { width: 46px !important; height: 46px !important; min-width: 46px }
+
+  /* reviews: same size and shape as the phone reel tiles (two across, 3:4.3, rounded 18px) */
+  html body .rv-track { gap: 12px !important; padding: 8px 18px 18px !important; scroll-padding: 0 18px }
+  html body .rv-card { flex: 0 0 calc((100vw - 48px) / 2) !important; height: auto !important; aspect-ratio: 3 / 4.3; border-radius: 18px !important; padding: 10px !important; scroll-snap-align: start !important; box-shadow: 0 10px 24px -10px rgba(51, 5, 51, .35) !important }
+  html body .rv-card .rv-top { flex-direction: column; align-items: flex-start; gap: 6px }
+  html body .rv-card .rv-stars { padding: 3px 7px }
+  html body .rv-card .rv-stars svg { width: 10px; height: 10px }
+  html body .rv-card .rv-tag { font-size: 9px; padding: 4px 8px; max-width: 100% }
+  html body .rv-card .rv-body blockquote, html body .rv-card .quote { font-size: 12.5px !important; line-height: 1.3 !important; margin: 0 0 8px !important; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden }
+  html body .rv-card .rv-by { font-size: 10.5px; letter-spacing: .06em }
+  html body .rv-card .rv-by span { font-size: 9.5px }
 }
 
 @media (max-width: 699px) {

@@ -375,3 +375,8 @@ html:has(.inv-page), html:has(.inv-page) body { background: #f6f6f7 }
 .im-foot p { margin: 0 0 6px; font-size: 10.5px; color: #7a687a; overflow-wrap: anywhere }
 .im-foot .im-thanks { margin-bottom: 10px; font-size: 13.5px; font-weight: 700; color: #2a0a2a }
 .im-foot .im-pw { margin: 8px 0 0; font-size: 9.5px } .im-foot .im-pw b { color: #330533 }
+/* phones: the scaled-down bill sits in the middle of the screen instead of leaving an empty block under it */
+@media screen and (max-width: 900px) {
+  .inv-page:not(.mob-on) { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: 12px 6px }
+  .inv-page:not(.mob-on) > .bill-doc { flex: none; margin: 0 auto }
+}

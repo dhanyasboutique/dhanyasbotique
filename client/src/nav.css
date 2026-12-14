@@ -1028,3 +1028,4 @@ html body .search.sbar .s-item { background: #fff; border-color: rgba(198, 160, 
 html body .search.sbar .s-item:hover, html body .search.sbar .s-item.on { background: #f7eef6; border-color: rgba(107, 29, 114, .35) }
 html body .search.sbar .s-item.cat { background: #fbf4e8 }
 html body .search.sbar .s-text .serif { color: #330533 }
+.settings-form .soc-set { border: 0; padding: 0; margin: 6px 0 4px; display: grid; gap: 8px } .settings-form .soc-set .muted { margin: 0 }

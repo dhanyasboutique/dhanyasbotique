@@ -669,3 +669,19 @@ html body main .catalog { padding-bottom: 56px !important }
   html body .site-footer .foot-grid > :last-child { grid-column: auto !important }
 }
 @media (min-width: 700px) { html body .site-footer .foot-grid > :only-child { grid-column: 1 / -1 !important; max-width: 560px; justify-self: center; text-align: center } }
+@media (min-width: 700px) { html body .site-footer .foot-grid > :only-child .soc { justify-content: center } }
+/* checkout on phones: the bag card always fills the width, and no footer fade band under the page (the footer itself is hidden there) */
+@media (max-width: 699px) {
+  html body .checkout.co2 .co-bag { width: 100% !important; align-self: stretch !important; box-sizing: border-box }
+  body:has(.checkout) .footer-fade, body:has(.pdp) .footer-fade { display: none !important }
+}
+/* phones: category and sort as two dropdowns side by side on one line (instead of a chip row plus a sort box) */
+@media (max-width: 699px) {
+  html body .catalog nav.cat-tabs { display: none !important }
+  html body .catalog .toolbar { padding: 4px 16px 12px !important }
+  html body .catalog .toolbar .toolbar-r { flex: 1 1 auto !important; width: 100% !important; display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px }
+  html body .catalog .toolbar .toolbar-r > .sel:only-of-type { grid-column: 1 / -1 }
+  html body .catalog .toolbar .cat-sel { display: block !important }
+  html body .catalog .toolbar .sel { width: 100% !important; min-width: 0 }
+  html body .catalog .toolbar select { width: 100% !important; min-width: 0 !important; height: 42px !important; font-size: 13.5px !important; text-overflow: ellipsis }
+}

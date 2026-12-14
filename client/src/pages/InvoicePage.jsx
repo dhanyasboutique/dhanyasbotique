@@ -337,7 +337,7 @@ export default function InvoicePage() {
     setBusy(true);
     try { await api(`/admin/pos/sales/${encodeURIComponent(sale.invoiceNo)}/void`, { method: 'POST', body: { reason } }); await load() } catch (e) { window.alert(e.message) } finally { setBusy(false) }
   };
-  const mob = window.self === window.top && fmt !== 'thermal'; // phones get the one-card layout (CSS shows it on small screens only)
+  const mob = false; // phones show the same bill as desktop, scaled down to the screen (lib/fitDocs.js); the one-card phone layout is no longer used
   return (
     <div className={`inv-page${mob ? ' mob-on' : ''}${staff ? ' is-staff' : ''}`}>
       {window.self === window.top && staff && <div className="inv-bar">

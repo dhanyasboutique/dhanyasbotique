@@ -84,8 +84,11 @@ export default function InstagramStrip() {
   const [view, setView] = useState(null); // { list, i }
   const ig = site.social?.instagram;
   const all = (ig?.posts || []).filter(p => p.video || p.image);
-  const videos = all.filter(p => p.video).slice(0, 6);
-  const photos = all.filter(p => !p.video).slice(0, 6);
+  const videos = all.filter(p => p.video);
+  const photos = all.filter(p => !p.video);
+  // Six of each at first (two rows of three); "Load more" adds the next three.
+  const [nv, setNv] = useState(6); const [np, setNp] = useState(6);
+  const more = (left, onClick, noun) => left > 0 && <div className="insta-more"><button type="button" className="btn pill insta-more-btn" onClick={onClick}>LOAD MORE {noun} <span>({left})</span></button></div>;
   return (
     <section className="insta ivory-sec" id="reels" aria-labelledby="ig-h">
       <Reveal className="insta-head">
@@ -98,7 +101,7 @@ export default function InstagramStrip() {
       {videos.length > 0 && <div className="insta-block insta-reels">
         <div className="insta-bh"><h3>Reel Gallery</h3><span>{videos.length} {videos.length === 1 ? 'REEL' : 'REELS'}</span></div>
         <ul className="insta-grid">
-          {videos.map((t, i) => {
+          {videos.slice(0, nv).map((t, i) => {
             return (
               <Reveal as="li" key={t.video + i} delay={(i % 3) * 0.1}>
                 <div className="insta-tile insta-click" onClick={() => setView({ list: videos, i })} role="button" tabIndex={0} aria-label="Play reel full screen" onKeyDown={e => { if (e.key === 'Enter') setView({ list: videos, i }) }}>
@@ -109,11 +112,12 @@ export default function InstagramStrip() {
             );
           })}
         </ul>
+        {more(videos.length - nv, () => setNv(n => n + 3), 'REELS')}
       </div>}
       {photos.length > 0 && <div className="insta-block insta-photos">
         <div className="insta-bh"><h3>Photo Gallery</h3><span>{photos.length} {photos.length === 1 ? 'PHOTO' : 'PHOTOS'}</span></div>
         <ul className="insta-grid">
-          {photos.map((t, i) => {
+          {photos.slice(0, np).map((t, i) => {
             return (
               <Reveal as="li" key={t.image + i} delay={(i % 3) * 0.1}>
                 <div className="insta-tile insta-click" onClick={() => setView({ list: photos, i })} role="button" tabIndex={0} aria-label="View photo full screen" onKeyDown={e => { if (e.key === 'Enter') setView({ list: photos, i }) }}>
@@ -124,6 +128,7 @@ export default function InstagramStrip() {
             );
           })}
         </ul>
+        {more(photos.length - np, () => setNp(n => n + 3), 'PHOTOS')}
       </div>}
       {view && <Viewer items={view.list} start={view.i} onClose={() => setView(null)} />}
     </section>

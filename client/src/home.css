@@ -672,3 +672,9 @@ h1, h2 { text-wrap: balance }
   html body .policy .policy-body ul { list-style: disc; padding-left: 22px }
   html body .policy .policy-body li { display: list-item }
 }
+
+/* Reels / Photo Gallery: "Load more" under each grid */
+.insta-more { display: flex; justify-content: center; margin-top: 26px }
+.insta-more-btn { padding: 14px 30px; border-radius: 999px; border: 1px solid rgba(176, 138, 62, .6); background: #fffdf8; color: #330533; font-size: 12px; font-weight: 700; letter-spacing: .2em; cursor: pointer; transition: background .2s, color .2s, border-color .2s }
+.insta-more-btn span { opacity: .6; margin-left: 4px }
+.insta-more-btn:hover { background: #330533; border-color: #330533; color: #fff }

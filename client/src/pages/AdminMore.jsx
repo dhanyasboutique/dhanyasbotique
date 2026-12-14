@@ -127,9 +127,10 @@ export function AdminCategories() {
 }
 
 // Three reel slots = the first three Instagram posts, which the homepage "Inside the boutique" section plays.
-const REEL_MAX = 6, PHOTO_MAX = 6;
+const REEL_MAX = 24, PHOTO_MAX = 24;
 
-// Reels & Photo Gallery: up to 6 videos (shown first on the home page) and up to 6 photos (shown after them), each in its own slots.
+// Reels & Photo Gallery: up to 24 videos (shown first on the home page) and up to 24 photos (shown after them), each in its own slots.
+// The home page shows six of each and a "Load more" button for the rest.
 export function AdminReels() {
   const gate = useGate(); const { toast, loadSite } = useApp();
   const [s, setS] = useState(null); const [busy, setBusy] = useState(null); const [err, setErr] = useState(); const input = useRef(); const target = useRef({ kind: 'video', i: 0 });
@@ -168,7 +169,7 @@ export function AdminReels() {
     const cur = lists[kind];
     return (
       <div className="dpos-reels six">
-        {Array.from({ length: max }, (_, i) => {
+        {Array.from({ length: Math.min(max, Math.max(6, cur.length + 1)) }, (_, i) => {
           const p = cur[i]; const live = !!p; const canAdd = i <= cur.length; const key = kind + i;
           return (
             <section className="dpos-reel" key={key}>
@@ -185,7 +186,7 @@ export function AdminReels() {
     );
   };
   return (
-    <AdminShell title="Reels & Photo Gallery" sub="Add up to 6 reels (videos) and up to 6 photos. On the home page the reels come first, then the photo gallery.">
+    <AdminShell title="Reels & Photo Gallery" sub="Add up to 24 reels (videos) and up to 24 photos. The home page shows 6 of each first, with a Load more button for the rest.">
       <Err>{err}</Err>
       <input ref={input} type="file" hidden onChange={e => { const f = e.target.files[0]; e.target.value = ''; if (f) upload(target.current.kind, target.current.i, f) }} />
       <div className="rl-head">

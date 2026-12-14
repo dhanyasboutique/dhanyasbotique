@@ -39,15 +39,16 @@ test('homepage picks: staff only, validated, and served with the public store se
   assert.equal((await pub('GET', '/products?slugs=dusk-silk-dress')).body.items[0].slug, 'dusk-silk-dress');
 });
 
-test('gallery and videos: up to 6 photos and 6 videos, no more', async () => {
+test('gallery and videos: up to 24 photos and 24 videos (the home page shows 6 of each, then Load more), no more', async () => {
   const owner = client(); await owner('POST', '/auth/login', { email: 'owner@test.dev', password: 'OwnerPass123!' });
   const social = (await owner('GET', '/store')).body.social;
   const photo = i => ({ image: `/api/media/${i}`, alt: 'p' }), video = i => ({ video: `https://example.com/v${i}.mp4`, alt: 'v' });
   const put = posts => owner('PUT', '/admin/settings/social', { ...social, instagram: { ...social.instagram, posts } });
-  const six = f => [1, 2, 3, 4, 5, 6].map(f);
-  assert.equal((await put([...six(photo), ...six(video)])).status, 200, '6 photos + 6 videos');
-  assert.equal((await put([...six(photo), photo(7)])).status, 400, 'a 7th photo is refused');
-  assert.equal((await put([...six(video), video(7)])).status, 400, 'a 7th video is refused');
+  const n = (k, f) => Array.from({ length: k }, (_, i) => f(i + 1));
+  assert.equal((await put([...n(24, photo), ...n(24, video)])).status, 200, '24 photos + 24 videos');
+  assert.equal((await put([...n(24, photo), photo(25)])).status, 400, 'a 25th photo is refused');
+  assert.equal((await put([...n(24, video), video(25)])).status, 400, 'a 25th video is refused');
+  assert.equal((await put([...n(6, photo), ...n(6, video)])).status, 200, 'put the shorter list back');
 });
 
 test('collection and category pieces: staff edit membership, order and description; New Arrivals is editable', async () => {

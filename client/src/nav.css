@@ -919,7 +919,7 @@ html body .overlay-root .drawer .drawer-foot .link-u { min-height: 0 !important;
   html body .catalog .cat-hero-in { display: block; padding: 0; margin: 0; max-width: none }
   html body .catalog .cat-hero .eyebrow { display: flex; align-items: center; gap: 16px; margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .3em; color: #6e5b6e }
   html body .catalog .cat-hero .eyebrow::before { content: ''; width: 30px; height: 1px; background: currentColor }
-  html body .catalog .cat-hero h1, html body .catalog .cat-hero .cat-h1 { margin: 16px 0 12px; font-family: var(--serif); font-weight: 600; font-size: clamp(46px, 4.7vw, 76px); line-height: 1.04; letter-spacing: -.015em; color: #330533; text-transform: none }
+  html body .catalog .cat-hero h1, html body .catalog .cat-hero .cat-h1 { margin: 16px 0 12px; font-family: Archivo, system-ui, sans-serif; font-weight: 800; font-size: clamp(44px, 4.4vw, 72px); line-height: 1.04; letter-spacing: -.03em; color: #330533; text-transform: none }
   html body .catalog .cat-hero h1 em, html body .catalog .cat-hero .cat-h1 em { font-style: normal; color: #b08a3e }
   html body .catalog .cat-hero .cat-intro, html body .catalog .cat-hero .ph-title { display: none }
   html body .catalog .cat-count { display: block; margin: 0; font-size: 17px; color: #3d2b3d }
@@ -941,3 +941,22 @@ html body .overlay-root .drawer .drawer-foot .link-u { min-height: 0 !important;
   html body .catalog .cat-bar .sel select { -webkit-appearance: none; appearance: none; width: 240px; height: 56px; padding: 0 46px 0 22px; border-radius: 999px; border: 1px solid rgba(176, 138, 62, .55); background: #fffdf8; color: #2a0a2a; font-size: 17px; cursor: pointer }
   html body .catalog .cat-bar .sel select:focus, html body .catalog .cat-bar .cat-search input:focus { outline: none; border-color: #b08a3e !important; box-shadow: 0 0 0 3px rgba(198, 160, 82, .18) !important }
 }
+
+/* Shop row dropdowns (desktop): themed list instead of the browser's own. Phones keep the native selects. */
+.pdrop { display: none }
+@media (min-width: 700px) {
+  html body .catalog .cat-bar .sel { display: none }
+  html body .catalog .cat-bar .pdrop { display: block; position: relative }
+  .pdrop-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 240px; height: 56px; padding: 0 22px; border-radius: 999px; border: 1px solid rgba(176, 138, 62, .55); background: #fffdf8; color: #2a0a2a; font: inherit; font-size: 17px; cursor: pointer; transition: border-color .2s, box-shadow .2s }
+  .pdrop-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .pdrop-btn svg { flex: none; color: #6e5b6e; transition: transform .25s }
+  .pdrop-btn:hover, .pdrop-btn:focus-visible, .pdrop.open .pdrop-btn { outline: none; border-color: #b08a3e; box-shadow: 0 0 0 3px rgba(198, 160, 82, .18) }
+  .pdrop.open .pdrop-btn svg { transform: rotate(180deg) }
+  .pdrop-list { position: absolute; z-index: 40; top: calc(100% + 8px); left: 0; min-width: 100%; max-height: 380px; overflow: auto; margin: 0; padding: 8px; list-style: none; background: #fffdf8; border: 1px solid rgba(176, 138, 62, .4); border-radius: 20px; box-shadow: 0 24px 48px -18px rgba(51, 5, 51, .35), 0 2px 6px rgba(51, 5, 51, .06); animation: pdrop-in .16s ease-out }
+  .pdrop-list li { position: relative; padding: 11px 38px 11px 16px; border-radius: 12px; font-size: 15.5px; color: #2a0a2a; white-space: nowrap; cursor: pointer }
+  .pdrop-list li.hi { background: #f6ecf3 }
+  .pdrop-list li.on { background: #330533; color: #fff; font-weight: 600 }
+  .pdrop-list li.on::after { content: ''; position: absolute; right: 16px; top: 50%; width: 6px; height: 11px; margin-top: -7px; border: solid #e8c888; border-width: 0 2px 2px 0; transform: rotate(45deg) }
+  .pdrop-list::-webkit-scrollbar { width: 8px } .pdrop-list::-webkit-scrollbar-thumb { background: rgba(176, 138, 62, .4); border-radius: 8px }
+}
+@keyframes pdrop-in { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: none } }

@@ -9,6 +9,38 @@ const PAGE = 12;
 const SORTS = [['featured', 'Featured'], ['newest', 'Newest'], ['price-asc', 'Price: low to high'], ['price-desc', 'Price: high to low']];
 // "The Collection" → The <em>Collection</em>: the last word of a page title is set in gold (desktop header).
 export const twoTone = t => { const w = String(t || '').trim().split(' '); return w.length < 2 ? t : <>{w.slice(0, -1).join(' ')} <em>{w[w.length - 1]}</em></> };
+// Desktop dropdown in the shop row (the browser's own list cannot be styled). Phones use the native select instead.
+function Drop({ value, options, onChange, label }) {
+  const [open, setOpen] = useState(false); const [hi, setHi] = useState(0); const box = useRef(null);
+  const cur = options.find(([v]) => v === value) || options[0];
+  useEffect(() => {
+    if (!open) return;
+    const out = e => { if (!box.current?.contains(e.target)) setOpen(false) };
+    document.addEventListener('mousedown', out); return () => document.removeEventListener('mousedown', out);
+  }, [open]);
+  const show = () => { setHi(Math.max(0, options.findIndex(([v]) => v === value))); setOpen(true) };
+  const pick = v => { setOpen(false); if (v !== value) onChange(v); box.current?.querySelector('button')?.focus() };
+  const key = e => {
+    if (!open) { if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); show() } return }
+    if (e.key === 'Escape') { e.preventDefault(); setOpen(false) }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); setHi(i => Math.min(options.length - 1, i + 1)) }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setHi(i => Math.max(0, i - 1)) }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(options[hi][0]) }
+    else if (e.key === 'Tab') setOpen(false);
+  };
+  useEffect(() => { if (open) box.current?.querySelector('.pdrop-list li.hi')?.scrollIntoView({ block: 'nearest' }) }, [hi, open]);
+  return (
+    <div className={`pdrop${open ? ' open' : ''}`} ref={box}>
+      <button type="button" className="pdrop-btn" aria-haspopup="listbox" aria-expanded={open} aria-label={`${label}: ${cur[1]}`} onClick={() => open ? setOpen(false) : show()} onKeyDown={key}>
+        <span>{cur[1]}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      {open && <ul className="pdrop-list" role="listbox" aria-label={label}>
+        {options.map(([v, l], i) => <li key={v || 'all'} role="option" aria-selected={v === value} className={`${v === value ? 'on' : ''}${i === hi ? ' hi' : ''}`} onMouseEnter={() => setHi(i)} onMouseDown={e => { e.preventDefault(); pick(v) }}>{l}</li>)}
+      </ul>}
+    </div>
+  );
+}
+
 const NO_FACETS = { categories: [], materials: [], sizes: [], colors: [], maxPrice: 0 };
 
 // Shared by /shop, /collections/:slug and /search. `base` = { collection?, q? }; filtering, sorting and
@@ -69,8 +101,10 @@ export default function Catalog({ base: given = {}, title, eyebrow, intro, empty
         <div className="toolbar-r">
           {!given.q && fx.categories.length > 0 && <label className="sel cat-sel"><span className="sr">Category</span>
             <select value={f.category[0] || ''} onChange={e => set({ category: e.target.value ? [e.target.value] : [] })} aria-label="Category"><option value="">All categories</option>{fx.categories.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>}
+          {!given.q && fx.categories.length > 0 && <Drop label="Category" value={f.category[0] || ''} options={[['', 'All categories'], ...fx.categories.map(c => [c.slug, c.name])]} onChange={v => set({ category: v ? [v] : [] })} />}
           <label className="sel"><span className="sr">Sort by</span>
             <select value={f.sort} onChange={e => set({ sort: e.target.value })} aria-label="Sort by">{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+          <Drop label="Sort by" value={f.sort} options={SORTS} onChange={v => set({ sort: v })} />
           <div className="views" role="group" aria-label="Grid density">
             {[2, 3].map(n => <button key={n} className={f.view === n ? 'on' : ''} onClick={() => set({ view: n })} aria-pressed={f.view === n} aria-label={n === 2 ? 'Large grid' : 'Compact grid'}>{Array.from({ length: n }, (_, i) => <i key={i} />)}</button>)}
           </div>

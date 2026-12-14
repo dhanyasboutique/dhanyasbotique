@@ -96,7 +96,7 @@ const LINKS = [
 ];
 
 export default function FloatingNavbar() {
-  const { entered, bagCount, wish, setBagOpen, setSearchOpen, setMenuOpen, user } = useApp();
+  const { entered, bagCount, wish, setBagOpen, searchOpen, setSearchOpen, setMenuOpen, user } = useApp();
   const { pathname, hash } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [anchor, setAnchor] = useState(null); // x of the link the open dropdown hangs from
@@ -130,7 +130,7 @@ export default function FloatingNavbar() {
           </nav>
           <div className="hdr-tools">
             <div className="tools-pill">
-              <button className="tool" onClick={() => setSearchOpen(true)} aria-label="Search" data-cursor="SEARCH"><SearchI /><span>SEARCH</span></button>
+              <button className={`tool${searchOpen ? ' on' : ''}`} onClick={() => setSearchOpen(true)} aria-label="Search" data-cursor="SEARCH"><SearchI /><span>SEARCH</span></button>
               <i className="sep hide-sm" aria-hidden="true" />
               <Link className="tool hide-sm" to={user ? '/account' : '/login'} aria-label={user ? 'Account' : 'Sign in'}><UserI /><span>PROFILE</span></Link>
               <Link className="tool hide-sm" to="/wishlist" aria-label={`Wishlist, ${wish.length} saved`}><HeartI /><span>WISHLIST</span>{wish.length > 0 && <b className="count">{wish.length}</b>}</Link>

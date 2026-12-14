@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useApp } from '../context/App';
@@ -23,6 +23,16 @@ export default function SearchOverlay() {
   const [res, setRes] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (searchOpen) { setQ(''); setCursor(-1); setRes(EMPTY); setHist(readHist()) } }, [searchOpen]);
+  // The bar drops down right under the header, as wide as it (phones: the screen less a small margin).
+  const [pos, setPos] = useState(null);
+  useLayoutEffect(() => {
+    if (!searchOpen) return;
+    const place = () => { const h = document.querySelector('.site-header .hdr')?.getBoundingClientRect(); if (!h) return setPos(null);
+      // the storefront is drawn at a CSS zoom on desktop: screen pixels -> the page's own pixels
+      const z = parseFloat(getComputedStyle(document.body).zoom) || 1;
+      const edge = h.width >= innerWidth - 2 ? 12 * z : 0; setPos({ top: Math.round((h.bottom + 10 * z) / z), left: Math.round((h.left + edge) / z), width: Math.round((h.width - edge * 2) / z) }) };
+    place(); addEventListener('resize', place); return () => removeEventListener('resize', place);
+  }, [searchOpen]);
 
   // Live suggestions from the server, debounced; stale responses are ignored.
   const term = q.trim();
@@ -60,24 +70,20 @@ export default function SearchOverlay() {
   return (
     <AnimatePresence>
       {searchOpen && (
-        <div className="overlay-root top">
+        <div className="overlay-root top sbar-root">
           <motion.div className="scrim" onClick={close} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-          <motion.div ref={ref} className="search glass" role="dialog" aria-modal="true" aria-label="Search"
-            initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+          <motion.div ref={ref} className="search glass sbar" style={pos ? { position: 'fixed', top: pos.top, left: pos.left, width: pos.width } : undefined} role="dialog" aria-modal="true" aria-label="Search"
+            initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
             <div className="search-bar">
               <svg className="sb-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
               <input data-autofocus type="search" role="combobox" aria-expanded={!!term} aria-controls="search-list" aria-activedescendant={cursor >= 0 ? 'so-' + options[cursor].key : undefined}
-                aria-label="Search DHANYA" placeholder="Search sarees, kurtas, dresses…" value={q} onChange={e => { setQ(e.target.value); setCursor(-1) }} onKeyDown={onKey} autoComplete="off" />
-              <button className="icon-btn" onClick={close} aria-label="Close search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+                aria-label="Search DHANYA" placeholder="Search sarees, lehengas, kurtas…" value={q} onChange={e => { setQ(e.target.value); setCursor(-1) }} onKeyDown={onKey} autoComplete="off" />
+              <button className="sb-x" onClick={close} aria-label="Close search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
             </div>
-            <div className="search-body" id="search-list" role="listbox" aria-label="Suggestions" aria-busy={busy}>
+            {(term || hist.length > 0) && <div className="search-body" id="search-list" role="listbox" aria-label="Suggestions" aria-busy={busy}>
               {!term && (
-                <>
-                  {hist.length > 0 ? (
-                    <section><div className="row between"><h3 className="eyebrow">Recent searches</h3><button className="link-u small" onClick={clearHist}>Clear</button></div>
-                      <div className="chips">{hist.map(h => <button key={h} className="chip" onClick={() => setQ(h)}>{h}</button>)}</div></section>
-                  ) : <p className="muted">Start typing to search the collection.</p>}
-                </>
+                <section><div className="row between"><h3 className="eyebrow">Recent searches</h3><button className="link-u small" onClick={clearHist}>Clear</button></div>
+                  <div className="chips">{hist.map(h => <button key={h} className="chip" onClick={() => setQ(h)}>{h}</button>)}</div></section>
               )}
               {term && busy && !prods.length && <p className="muted small">Searching…</p>}
               {none && <div className="empty small"><p className="serif big">Nothing found for “{term}”.</p><p className="muted">Check the spelling, or browse everything.</p></div>}
@@ -94,7 +100,7 @@ export default function SearchOverlay() {
                   <span className="s-text"><span className="serif">See all results for “{term}”</span></span><span aria-hidden="true">↵</span>
                 </button>
               )}
-            </div>
+            </div>}
           </motion.div>
         </div>
       )}

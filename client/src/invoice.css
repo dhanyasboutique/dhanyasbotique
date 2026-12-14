@@ -512,3 +512,33 @@ html body article.bill-doc.bd2 .bd-sum > .bd-pay > div > b { text-align: right }
 }
 html body article.bill-doc.bd2 > p.bd-l, html body article.bill-doc.bd2 > p.bd-none { margin-left: 36px; margin-right: 36px }
 @media screen and (max-width: 640px) { html body article.bill-doc.bd2 > p.bd-l, html body article.bill-doc.bd2 > p.bd-none { margin-left: 18px; margin-right: 18px } }
+/* closer to the reference sheet: larger item rows and summary, one "Paid via" line, gold item numbers */
+html body article.bill-doc.bd2 .bd-items td { font-size: 14px; padding-top: 14px; padding-bottom: 14px; vertical-align: middle }
+html body article.bill-doc.bd2 .bd-items .d { font-weight: 600 }
+html body article.bill-doc.bd2 .bd-items .n { color: #b08a3e }
+html body article.bill-doc.bd2 .bd-items .m { color: #6f6473 } html body article.bill-doc.bd2 .bd-items .m.b { color: #140b16 }
+html body article.bill-doc.bd2 .bd-sum > div:not(.bd-total):not(.bd-pay) { padding: 5px 0; font-size: 14px } html body article.bill-doc.bd2 .bd-sum > div:not(.bd-total):not(.bd-pay) b { font-size: 14px; font-weight: 500 }
+html body article.bill-doc.bd2 .bd-sum .bd-total { padding: 17px 18px } html body article.bill-doc.bd2 .bd-sum .bd-total b { font-size: 22px }
+html body article.bill-doc.bd2 .bd-pay > .one span { color: #6f6473; font-size: 12.5px } html body article.bill-doc.bd2 .bd-pay > .one b { font-size: 12.5px; font-weight: 700 }
+html body article.bill-doc.bd2 .bd-end .bd-ct + .bd-ct { margin-top: 2px }
+@media screen and (max-width: 640px) {
+  html body article.bill-doc.bd2 .bd-items td { font-size: 12px; padding-top: 12px !important; padding-bottom: 12px !important }
+  html body article.bill-doc.bd2 .bd-sum .bd-total b { font-size: 19px }
+}
+/* wide, evenly spaced number columns like the reference sheet */
+@media screen and (min-width: 641px), print {
+  html body article.bill-doc.bd2 .bd-items th.c, html body article.bill-doc.bd2 .bd-items td.c { width: 90px; min-width: 90px }
+  html body article.bill-doc.bd2 .bd-items th.r, html body article.bill-doc.bd2 .bd-items td.r { width: 110px; min-width: 110px }
+}
+html body article.bill-doc.bd2 .bd-items td.c { color: #3f3542 }
+@media screen and (max-width: 640px) {
+  /* plain bills on phones: # · item · qty · rate · amount spread across the width like the reference */
+  html body article.bill-doc.bd2 .bd-items:not(:has(th:nth-child(6))) { table-layout: fixed }
+  html body article.bill-doc.bd2 .bd-items:not(:has(th:nth-child(6))) th:nth-child(1) { width: 22px }
+  html body article.bill-doc.bd2 .bd-items:not(:has(th:nth-child(6))) th:nth-child(3) { width: 15% }
+  html body article.bill-doc.bd2 .bd-items:not(:has(th:nth-child(6))) th:nth-child(4), html body article.bill-doc.bd2 .bd-items:not(:has(th:nth-child(6))) th:nth-child(5) { width: 23% }
+  html body article.bill-doc.bd2 .bd-items:not(:has(th:nth-child(6))) td { font-size: 13px; white-space: normal }
+  html body article.bill-doc.bd2 .bd-items:not(:has(th:nth-child(6))) th { font-size: 8.5px; letter-spacing: .1em }
+  html body article.bill-doc.bd2 .bd-items:not(:has(th:nth-child(6))) .c { text-align: left; padding-left: 8px !important }
+  html body article.bill-doc.bd2 .bd-items:not(:has(th:nth-child(6))) td.m, html body article.bill-doc.bd2 .bd-items:not(:has(th:nth-child(6))) td.c { white-space: nowrap }
+}

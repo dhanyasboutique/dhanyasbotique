@@ -16,7 +16,9 @@ import InvoiceMobile from '../components/InvoiceMobile';
 import '../invoice.css';
 
 const phoneShown = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 10 ? `+91 ${d}` : p || '' };
-const amt = v => v < 0 ? `- ${money(-v)}` : money(v);
+// sheet invoices show whole rupees without ".00" (₹899), and paise when there are any (₹2,988.51)
+const rs = v => { const t = money(v); return Math.round(v) % 100 === 0 ? t.replace(/\.00$/, '') : t };
+const amt = v => v < 0 ? `- ${rs(-v)}` : rs(v);
 
 // The full A4 / A5 invoice. Also draws the balance invoice of an advance order that is not billed yet
 // (an advance has a deposit and no payment mode yet; see advanceAsBill).
@@ -36,7 +38,6 @@ function SheetHead({ shop, title, no, date, time, showGst, edited }) {
     <header className="bd-head">
       <div className="bd-brand">
         <div className="bd-name"><img src={shop.logo || DEFAULT_LOGO} alt="" /><div><h1>{shop.name}</h1><p className="bd-tag">{TAGLINE}</p></div></div>
-        {(shop.address || []).length > 0 && <p className="bd-addr">{(shop.address || []).join(', ')}</p>}
         {showGst && <p className="bd-gstin">GSTIN: {shop.gstin}</p>}
       </div>
       <div className="bd-meta">
@@ -51,12 +52,12 @@ function SheetHead({ shop, title, no, date, time, showGst, edited }) {
 // pills: PAID / ADVANCE / CANCELLED / VOID and IN-STORE / ONLINE / WHOLESALE
 const Pill = ({ tone, children }) => <span className={`bd-pill ${tone}`}>{tone === 'ok' && <i aria-hidden="true" />}{children}</span>;
 const cap = t => String(t || '').toLowerCase().replace(/(^|[\s+/(-])(\w)/g, (m, a, c) => a + c.toUpperCase()).replace(/\bUpi\b/g, 'UPI').replace(/\bGpay\b/g, 'GPay');
-const BilledTo = ({ name, phone, address, shop, mode, pills = [] }) => (
+const BilledTo = ({ name, phone, address, shop, mode, pills = [], gst = false }) => (
   <section className="bd-bill">
     <div><p className="bd-l">BILLED TO</p><b>{name || 'Walk-in Customer'}</b>{phone && <p className="bd-ph"><Ic d={PHONE_IC} /> {phoneShown(phone)}</p>}{address && <p className="bd-ad">{address}</p>}</div>
     <div className="bd-r"><p className="bd-l">PAYMENT</p>{mode && <b>{cap(mode)}</b>}
       {pills.length > 0 && <p className="bd-pills">{pills.map(([t, l]) => <Pill key={l} tone={t}>{l}</Pill>)}</p>}
-      {shop.state && <p className="bd-pos">Place of supply: {shop.state}</p>}
+      {gst && shop.state && <p className="bd-pos">Place of supply: {shop.state}</p>}
     </div>
   </section>
 );
@@ -64,7 +65,8 @@ const SheetFoot = ({ shop }) => (
   <footer className="bd-end">
     <p className="bd-thx">Thank you for shopping with {shop.name}!</p>
     <p className="bd-ct">{[shop.email, shop.phone && phoneShown(shop.phone)].filter(Boolean).join(' · ')}</p>
-    <p className="bd-pw">© {new Date().getFullYear()} {shop.name} · Powered by <b>{brand.credit}</b></p>
+    {(shop.address || []).length > 0 && <p className="bd-ct">{(shop.address || []).join(', ')}</p>}
+    <p className="bd-pw">Powered by <b>{brand.credit}</b></p>
   </footer>
 );
 const CompNote = () => <p className="bd-cg"><Ic d={<><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" /></>} /> Computer-generated invoice — no signature required.</p>;
@@ -75,31 +77,32 @@ const variantText = v => v?.size ? ` (${v.size}${v.color && v.color !== 'Default
 // How a bill was (or will be) paid, shown under the amount in words.
 function Paid({ sale, open }) {
   if (sale.status === 'voided') return <PayLine l="VOID — this bill was cancelled" v="" />;
-  if (open && sale.status === 'cancelled') return <PayLine l="Deposit to hand back:" v={money(sale.deposit)} />;
+  if (open && sale.status === 'cancelled') return <PayLine l="Deposit to hand back:" v={rs(sale.deposit)} />;
   const parts = split => Object.entries(split || {}).filter(([, v]) => v > 0);
   const via = (mode, split) => mode === 'split' ? parts(split).map(([k]) => MODE[k] || k).join(' + ') : (MODE[mode] || mode || '');
-  const subs = split => parts(split).length > 1 && parts(split).map(([k, v]) => <PayLine key={k} l={MODE[k] || k} v={money(v)} cls="sub" />);
+  const subs = split => parts(split).length > 1 && parts(split).map(([k, v]) => <PayLine key={k} l={MODE[k] || k} v={rs(v)} cls="sub" />);
   if (open) return <>
-    <PayLine l="Bill Total:" v={money(sale.total)} />
-    <PayLine l="Advance Paid:" v={money(sale.deposit)} />
+    <PayLine l="Bill Total:" v={rs(sale.total)} />
+    <PayLine l="Advance Paid:" v={rs(sale.deposit)} />
     <PayLine l="Advance Paid Via:" v={via(sale.depositMode, sale.depositSplit)} />{subs(sale.depositSplit)}
-    <PayLine l="Balance Due:" v={money(sale.total - sale.deposit)} cls="due" />
+    <PayLine l="Balance Due:" v={rs(sale.total - sale.deposit)} cls="due" />
     {sale.deliveryDate && <PayLine l="Delivery Date:" v={longDate(sale.deliveryDate)} />}
   </>;
   const a = sale.advance;
   if (a) return <>
-    <PayLine l={`Advance Paid (${via(null, a.depositSplit) || parts(a.depositSplit).map(([k]) => MODE[k] || k).join(' + ')}):`} v={money(a.deposit)} />{subs(a.depositSplit)}
-    <PayLine l={`Balance Paid (${parts(a.balanceSplit).map(([k]) => MODE[k] || k).join(' + ')}):`} v={money(a.balance)} />{subs(a.balanceSplit)}
-    {a.balanceChange > 0 && <><PayLine l="Cash received" v={money(a.balanceCashGiven)} cls="sub" /><PayLine l="Amount returned" v={money(a.balanceChange)} cls="sub" /></>}
-    <PayLine l="Amount Paid:" v={money(a.deposit + a.balance)} />
-    <PayLine l="Balance Due:" v={money(0)} cls="ok" />
+    <PayLine l={`Advance Paid (${via(null, a.depositSplit) || parts(a.depositSplit).map(([k]) => MODE[k] || k).join(' + ')}):`} v={rs(a.deposit)} />{subs(a.depositSplit)}
+    <PayLine l={`Balance Paid (${parts(a.balanceSplit).map(([k]) => MODE[k] || k).join(' + ')}):`} v={rs(a.balance)} />{subs(a.balanceSplit)}
+    {a.balanceChange > 0 && <><PayLine l="Cash received" v={rs(a.balanceCashGiven)} cls="sub" /><PayLine l="Amount returned" v={rs(a.balanceChange)} cls="sub" /></>}
+    <PayLine l="Amount Paid:" v={rs(a.deposit + a.balance)} />
+    <PayLine l="Balance Due:" v={rs(0)} cls="ok" />
   </>;
   const split = { cash: sale.payCash, upi: sale.payUpi, card: sale.payCard };
+  if (sale.paymentMode !== 'split' && !(sale.paymentMode === 'cash' && sale.cashTendered > sale.total)) return <PayLine l={`Paid via ${via(sale.paymentMode, split)}`} v={rs(sale.total)} cls="one" />;
   return <>
     <PayLine l="Paid Via:" v={via(sale.paymentMode, split)} />{sale.paymentMode === 'split' && subs(split)}
-    {sale.paymentMode === 'cash' && sale.cashTendered > sale.total && <><PayLine l="Cash received" v={money(sale.cashTendered)} cls="sub" /><PayLine l="Amount returned" v={money(sale.change || sale.cashTendered - sale.total)} cls="sub" /></>}
-    <PayLine l="Amount Paid:" v={money(sale.total)} />
-    <PayLine l="Balance Due:" v={money(0)} cls="ok" />
+    {sale.paymentMode === 'cash' && sale.cashTendered > sale.total && <><PayLine l="Cash received" v={rs(sale.cashTendered)} cls="sub" /><PayLine l="Amount returned" v={rs(sale.change || sale.cashTendered - sale.total)} cls="sub" /></>}
+    <PayLine l="Amount Paid:" v={rs(sale.total)} />
+    <PayLine l="Balance Due:" v={rs(0)} cls="ok" />
   </>;
 }
 
@@ -123,21 +126,21 @@ export function A4Doc({ sale, shop }) {
       {sale.status === 'voided' && <div className="inv-void" aria-hidden="true">VOID</div>}
       <SheetHead shop={shop} title={open ? 'ADVANCE RECEIPT' : sale.isGst ? 'TAX INVOICE' : 'INVOICE'} no={sale.invoiceNo} date={longDate(sale.billDate)} time={sale.createdAt ? clock(sale.createdAt) : ''} showGst={showGst} edited={sale.editedAt} />
       {sale.returns?.length > 0 && <div className="inv-retbanner" role="note"><b>{sale.items.every(i => (i.returnedQty || 0) >= i.quantity) ? 'RETURNED: every item on this bill has been returned' : 'PARTLY RETURNED: some items on this bill have been returned'}</b>
-        <span>{sale.returns.map(r => <a key={r.returnNo} href={`/invoice/${r.shareToken}`}>{r.returnNo} · {money(r.total)}</a>)}</span></div>}
+        <span>{sale.returns.map(r => <a key={r.returnNo} href={`/invoice/${r.shareToken}`}>{r.returnNo} · {rs(r.total)}</a>)}</span></div>}
       <BilledTo name={sale.customerName} phone={sale.customerPhone} address={sale.customerAddress} shop={shop} mode={mode} pills={[
         sale.status === 'voided' ? ['bad', 'VOID'] : open ? (sale.status === 'cancelled' ? ['bad', 'CANCELLED'] : ['warn', 'BALANCE DUE']) : ['ok', 'PAID'],
-        ['plain', sale.channel === 'wholesale' ? 'WHOLESALE' : sale.source === 'online' ? 'ONLINE' : 'IN-STORE']]} />
+        ['plain', sale.channel === 'wholesale' ? 'WHOLESALE' : sale.source === 'online' ? 'ONLINE' : 'IN-STORE']]} gst={!!sale.isGst} />
       <table className="bd-items">
         <thead><tr><th>#</th><th>ITEM</th>{shop.hsn && <th className="c">HSN</th>}{gst && <th className="c">GST %</th>}{gst && <th className="r">MRP (₹)</th>}<th className="c">QTY</th><th className="r">RATE</th><th className="r">AMOUNT</th></tr></thead>
         <tbody>{sale.items.map((i, n) => (
           <tr key={n}><td className="n">{n + 1}</td>
             <td className="d">{i.name}{variantText(i.variant)}{i.variant?.measure && <span className="inv-msr">{measureSummary(i.variant.measure)}</span>}</td>
-            {shop.hsn && <td className="c" data-l="HSN">{shop.hsn}</td>}{gst && <td className="c" data-l="GST">{rateOf(i)}%</td>}{gst && <td className="r m" data-l="MRP">{money(Math.round(sale.taxInclusive ? ((i.lineTotal || 0) + (i.tax || 0)) / i.quantity : i.unitPrice * (100 + rateOf(i)) / 100))}</td>}<td className="c" data-l="QTY">{i.quantity}{i.returnedQty > 0 && <small className="inv-ret">returned {i.returnedQty}</small>}</td><td className="r m" data-l="RATE">{money(i.unitPrice)}</td><td className="r m b" data-l="TOTAL">{money(i.lineTotal)}</td></tr>))}</tbody>
+            {shop.hsn && <td className="c" data-l="HSN">{shop.hsn}</td>}{gst && <td className="c" data-l="GST">{rateOf(i)}%</td>}{gst && <td className="r m" data-l="MRP">{rs(Math.round(sale.taxInclusive ? ((i.lineTotal || 0) + (i.tax || 0)) / i.quantity : i.unitPrice * (100 + rateOf(i)) / 100))}</td>}<td className="c" data-l="QTY">{i.quantity}{i.returnedQty > 0 && <small className="inv-ret">returned {i.returnedQty}</small>}</td><td className="r m" data-l="RATE">{rs(i.unitPrice)}</td><td className="r m b" data-l="TOTAL">{rs(i.lineTotal)}</td></tr>))}</tbody>
       </table>
       {gst && gstTable.length > 0 && (
         <table className="bd-gst">
           <thead><tr><th>GST RATE</th><th className="r">TAXABLE VALUE</th><th className="r">CGST</th><th className="r">SGST</th><th className="r">TOTAL TAX</th></tr></thead>
-          <tbody>{gstTable.map(g => <tr key={g.rate}><td>{g.rate}%</td><td className="r">{money(g.taxable)}</td><td className="r">{money(g.cgst)} <small>@{g.rate / 2}%</small></td><td className="r">{money(g.sgst)} <small>@{g.rate / 2}%</small></td><td className="r">{money(g.cgst + g.sgst)}</td></tr>)}</tbody>
+          <tbody>{gstTable.map(g => <tr key={g.rate}><td>{g.rate}%</td><td className="r">{rs(g.taxable)}</td><td className="r">{rs(g.cgst)} <small>@{g.rate / 2}%</small></td><td className="r">{rs(g.sgst)} <small>@{g.rate / 2}%</small></td><td className="r">{rs(g.cgst + g.sgst)}</td></tr>)}</tbody>
         </table>)}
       <section className="bd-foot">
         <div className="bd-left">
@@ -148,8 +151,7 @@ export function A4Doc({ sale, shop }) {
         </div>
         <div className="bd-sum">
           {rows.slice(0, t).map((r, n) => <SumRow key={n} r={r} />)}
-          {!gst && <div className="bd-k-muted"><span>GST</span><b>Non-GST bill</b></div>}
-          <div className="bd-total"><span>TOTAL</span><b>{money(rows[t].value)}</b></div>
+          <div className="bd-total"><span>TOTAL</span><b>{rs(rows[t].value)}</b></div>
           {after.map((r, n) => <SumRow key={n} r={r} />)}
           <div className="bd-pay"><Paid sale={sale} open={open} /></div>
         </div>
@@ -277,7 +279,7 @@ function ReturnDoc({ ret, shop }) {
   const items = (list, kept) => (
     <table className="bd-items">
       <thead><tr><th>#</th><th>ITEM</th><th className="c">QTY</th><th className="r">RATE</th><th className="r">AMOUNT</th></tr></thead>
-      <tbody>{list.map((i, n) => <tr key={n}><td className="n">{n + 1}</td><td className="d">{i.name}{variantText(i.variant)}</td><td className="c" data-l="QTY">{i.qty} of {i.sold}</td><td className="r m" data-l="RATE">{money(i.unitPrice)}</td><td className="r m b" data-l="TOTAL">{kept ? '—' : money(i.amount)}</td></tr>)}</tbody>
+      <tbody>{list.map((i, n) => <tr key={n}><td className="n">{n + 1}</td><td className="d">{i.name}{variantText(i.variant)}</td><td className="c" data-l="QTY">{i.qty} of {i.sold}</td><td className="r m" data-l="RATE">{rs(i.unitPrice)}</td><td className="r m b" data-l="TOTAL">{kept ? '—' : rs(i.amount)}</td></tr>)}</tbody>
     </table>);
   return (
     <article className="bill-doc bd2">
@@ -296,18 +298,18 @@ function ReturnDoc({ ret, shop }) {
           <div className="bd-terms"><b>Terms &amp; Notes:</b>
             {ret.reason && <p>• Reason: {ret.reason}</p>}
             {ret.approvedBy && <p>• Refund approved by {ret.approvedBy}</p>}
-            <p>• {ret.deliveryFee > 0 ? `Delivery charge of ${money(ret.deliveryFee)} is not refunded.` : 'Delivery charges are not refunded on returns.'}</p>
-            {ret.otherReturns?.map(r => <p key={r.returnNo}>• Also returned: {r.returnNo} · {money(r.total)}</p>)}
+            <p>• {ret.deliveryFee > 0 ? `Delivery charge of ${rs(ret.deliveryFee)} is not refunded.` : 'Delivery charges are not refunded on returns.'}</p>
+            {ret.otherReturns?.map(r => <p key={r.returnNo}>• Also returned: {r.returnNo} · {rs(r.total)}</p>)}
           </div>
         </div>
         <div className="bd-sum">
           {rows.slice(0, t).map((r, n) => <SumRow key={n} r={r} />)}
-          <div className="bd-total"><span>{rows[t].label}</span><b>{money(rows[t].value)}</b></div>
+          <div className="bd-total"><span>{rows[t].label}</span><b>{rs(rows[t].value)}</b></div>
           <div className="bd-pay">
             <PayLine l="Original Bill:" v={`#${ret.invoiceNo} · ${longDate(ret.billDate)}`} />
             <PayLine l="Refund Via:" v={ret.refundMode === 'split' ? split.map(([k]) => MODE[k] || k).join(' + ') : (MODE[ret.refundMode] || ret.refundMode || 'Cash')} />
-            {ret.refundMode === 'split' && split.map(([k, v]) => <PayLine key={k} l={MODE[k] || k} v={money(v)} cls="sub" />)}
-            <PayLine l="Amount Refunded:" v={money(ret.total)} cls="ok" />
+            {ret.refundMode === 'split' && split.map(([k, v]) => <PayLine key={k} l={MODE[k] || k} v={rs(v)} cls="sub" />)}
+            <PayLine l="Amount Refunded:" v={rs(ret.total)} cls="ok" />
           </div>
         </div>
       </section>

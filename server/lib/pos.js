@@ -71,7 +71,7 @@ export async function couponAccessProblem(q, c, phone) {
   return hit ? null : 'This coupon is only for the customers it was sent to';
 }
 
-// Short, easy-to-read references: INV-2026-G3AKL for bills, DEP-20261026-8207 for advance orders. Look-alike characters (0/O, 1/I) are left out.
+// Short, easy-to-read references: INV-2026-G3AKL for bills, DEP-2026-48207 for advance orders. Look-alike characters (0/O, 1/I) are left out.
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const randCode = n => Array.from(crypto.randomBytes(n), b => CODE_CHARS[b % CODE_CHARS.length]).join('');
 export const invoiceNo = async (t, channel) => {
@@ -536,7 +536,7 @@ export async function createAdvance(db, user, d) {
     const depositMode = depModes.length === 1 ? depModes[0] : depModes.sort((x, y) => dep[y] - dep[x])[0] ?? 'cash';
     let number = '';
     for (let i = 0; i < 12 && !number; i++) {
-      const c = `DEP-${istDate().replace(/-/g, '')}-${String(crypto.randomInt(0, 10000)).padStart(4, '0')}`;
+      const c = `DEP-${istDate().slice(0, 4)}-${String(crypto.randomInt(0, 100000)).padStart(5, '0')}`;
       if (!await one(t, 'SELECT 1 AS x FROM pos_advances WHERE code = $1', [c])) number = c;
     }
     if (!number) throw new HttpError(500, 'Could not create an advance order number. Please try again.');

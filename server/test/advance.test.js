@@ -27,7 +27,7 @@ test('advance orders: book with a deposit (no stock taken), then collect the bal
   assert.equal((await o('POST', '/admin/pos/advances', { ...body, items: [{ variantId: v.variantId, qty: before + 5 }] })).status, 409, 'not enough stock at booking');
   const adv = await o('POST', '/admin/pos/advances', body);
   assert.equal(adv.status, 201, JSON.stringify(adv.body)); const a = adv.body;
-  assert.match(a.code, /^DEP-\d{8}-\d{4}$/); assert.equal(a.status, 'pending'); assert.equal(a.balance, a.total - 100000); assert.equal(a.items.length, 2);
+  assert.match(a.code, /^DEP-\d{4}-\d{5}$/); assert.equal(a.status, 'pending'); assert.equal(a.balance, a.total - 100000); assert.equal(a.items.length, 2);
   assert.equal(await stockOf(v.variantId), before, 'booking does not take stock');
   assert.ok((await o('GET', '/admin/pos/advances?status=pending')).body.some(x => x.code === a.code));
   assert.equal((await o('GET', '/admin/pos/sales')).body.length, (await o('GET', '/admin/pos/sales')).body.length);

@@ -473,6 +473,14 @@ html body .gallery .stage, html body .quick .quick-media { background: #f1e9dd !
   html body .rv-card .rv-body blockquote, html body .rv-card .quote { font-size: 12.5px !important; line-height: 1.3 !important; margin: 0 0 8px !important; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden }
   html body .rv-card .rv-by { font-size: 10.5px; letter-spacing: .06em }
   html body .rv-card .rv-by span { font-size: 9.5px }
+
+  /* reviews header: smaller rating pill and Write a review button */
+  html body .rev-bar { gap: 10px !important }
+  html body .rev-pill { padding: 7px 16px !important; gap: 2px 8px !important; font-size: 10px !important; border-radius: 18px !important; box-shadow: 0 3px 14px rgba(9, 9, 13, .06) !important }
+  html body .rev-pill .stars svg { width: 11px; height: 11px }
+  html body .rev-pill strong { font-size: 11px }
+  html body .rev-pill .muted { font-size: 9px; letter-spacing: .08em }
+  html body .rev-bar .btn.solid.pill { padding: 10px 22px !important; min-height: 0 !important; height: auto !important; font-size: 10px !important; letter-spacing: .14em }
 }
 
 @media (max-width: 699px) {

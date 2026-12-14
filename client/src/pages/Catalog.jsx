@@ -79,7 +79,7 @@ export default function Catalog({ base: given = {}, title, eyebrow, intro, empty
           {eyebrow && <p className="eyebrow">{eyebrow}</p>}
           <h1 className="serif">{twoTone(title)}</h1>
           {intro && <p className="cat-intro">{intro}</p>}
-          <p className="cat-count" aria-hidden="true">{loading && !items.length ? '\u00a0' : `${total} ${total === 1 ? 'piece' : 'pieces'}`}{intro ? ` · ${intro}` : ''}</p>
+          {intro && <p className="cat-count" aria-hidden="true">{intro}</p>}
         </div>
       </header>
       {/* Desktop: search, category and sort sit in one row under the heading. Phones: display: contents keeps their own stacked layout. */}
@@ -97,7 +97,7 @@ export default function Catalog({ base: given = {}, title, eyebrow, intro, empty
           {fx.categories.map(c => <button key={c.slug} type="button" className={f.category[0] === c.slug ? 'on' : ''} aria-pressed={f.category[0] === c.slug} onClick={() => set({ category: [c.slug] })}>{c.name}</button>)}
         </nav>)}
       <div className="toolbar" role="region" aria-label="Sort and view">
-        <p className="muted small" aria-live="polite">{loading && !items.length ? 'Loading…' : `${total} ${total === 1 ? 'piece' : 'pieces'}`}</p>
+        <p className="muted small" aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{loading && !items.length ? 'Loading…' : `${total} ${total === 1 ? 'piece' : 'pieces'}`}</p>
         <div className="toolbar-r">
           {!given.q && fx.categories.length > 0 && <label className="sel cat-sel"><span className="sr">Category</span>
             <select value={f.category[0] || ''} onChange={e => set({ category: e.target.value ? [e.target.value] : [] })} aria-label="Category"><option value="">All categories</option>{fx.categories.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>}
@@ -130,7 +130,7 @@ export default function Catalog({ base: given = {}, title, eyebrow, intro, empty
         <div className="empty"><p className="serif big">{find ? `Nothing matched “${find}”.` : count ? 'No pieces match these filters.' : emptyNote || 'No pieces here yet.'}</p>
           {find ? <button className="btn" onClick={() => { setTerm(''); setFind('') }}>CLEAR SEARCH</button> : count > 0 ? <button className="btn" onClick={clear}>CLEAR FILTERS</button> : <Link className="btn" to="/shop">BROWSE ALL</Link>}</div>
       )}
-      {state.page < state.pages && <div className="center"><button className="btn dark" disabled={more} onClick={() => load(state.page + 1, true)}>{more ? 'LOADING…' : `LOAD MORE (${total - items.length})`}</button></div>}
+      {state.page < state.pages && <div className="center cat-more"><button className="btn dark" disabled={more} onClick={() => load(state.page + 1, true)}>{more ? 'LOADING…' : 'LOAD MORE'}</button></div>}
     </div>
   );
 }

@@ -19,15 +19,17 @@ export function Wishlist() {
     return () => { dead = true };
   }, [key]); // eslint-disable-line
   const shown = items?.filter(p => wish.includes(p.slug));
-  // Best sellers under the saved pieces, so a short (or empty) wishlist never looks bare. Featured pieces top it up.
-  const [picks, setPicks] = useState([]);
+  // Every best seller under the saved pieces, so a short (or empty) wishlist never looks bare. Featured pieces only stand in when there are no best sellers.
+  // Eight show at first (two rows on desktop); LOAD MORE adds eight more.
+  const [picks, setPicks] = useState([]); const [count, setCount] = useState(8);
   useEffect(() => {
     let dead = false;
-    Promise.all([api('/products?flag=best&stock=1&limit=12').catch(() => ({})), api('/products?featured=1&stock=1&limit=12').catch(() => ({}))])
-      .then(([best, feat]) => { if (dead) return; const all = [...(best.items || []), ...(feat.items || [])]; setPicks(all.filter((p, i) => all.findIndex(x => x.slug === p.slug) === i)) });
+    api('/products?flag=best&limit=48').catch(() => ({}))
+      .then(best => best.items?.length ? best : api('/products?featured=1&stock=1&limit=48').catch(() => ({})))
+      .then(d => { if (!dead) setPicks(d.items || []) });
     return () => { dead = true };
   }, []);
-  const more = picks.filter(p => !wish.includes(p.slug)).slice(0, 8);
+  const all = picks.filter(p => !wish.includes(p.slug)); const more = all.slice(0, count);
   return (
     <div className="catalog">
       <header className="cat-hero"><div className="cat-hero-in"><p className="eyebrow">WISHLIST</p><h1 className="serif">Saved for <em>later.</em></h1><p className="ph-title">My Wishlist {shown ? `(${shown.length})` : ''}</p></div></header>
@@ -38,6 +40,7 @@ export function Wishlist() {
         <section className="related wish-more" aria-labelledby="wish-more-h">
           <h2 id="wish-more-h" className="serif">{shown.length ? 'You may also love' : 'Our best sellers'}</h2>
           <div className="pgrid cols-4">{more.map(p => <ProductCard key={p.id} p={p} />)}</div>
+          {all.length > count && <div className="center wish-load"><button type="button" className="btn dark" onClick={() => setCount(c => c + 8)}>LOAD MORE</button></div>}
         </section>)}
     </div>
   );

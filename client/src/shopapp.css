@@ -638,6 +638,11 @@ html body .thumbs button { aspect-ratio: 3 / 4 !important }
    (the slanted bar next to it) so tapping Search opened the bag. Hidden on phones, and click-through everywhere. */
 html body .site-header .cart-pill::after, html body .site-header .cart-pill::before { pointer-events: none }
 @media (max-width: 699px) { html body .site-header .cart-pill::after { display: none !important } html body .site-header .cart-pill { overflow: visible } }
+/* phone: search and bag were 2px apart, so a fingertip on search often hit the bag. Space them apart and give each a 42px tap area. */
+@media (max-width: 699px) {
+  html body .site-header .hdr-tools .tools-pill { gap: 14px !important }
+  html body .site-header .hdr-tools .tool, html body .site-header .hdr .cart-pill { width: 42px !important; height: 42px !important; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+}
 
 /* Phone product page: the main photo sits inset in a rounded 3:4 frame and the other photos are a row of 3:4 thumbnails
    under it (four across, the row scrolls when there are more). The thumbnail of the photo on show is outlined; no dots. */
@@ -653,3 +658,14 @@ html body .site-header .cart-pill::after, html body .site-header .cart-pill::bef
   html body .pdp .gallery .thumbs button img, html body .pdp .gallery .thumbs button .media { width: 100%; height: 100%; object-fit: cover; border-radius: 10px }
   html body .pdp .gallery .thumbs:has(li:only-child) { display: none !important }
 }
+/* shop listing: less empty space around LOAD MORE and above the footer */
+html body .catalog .center.cat-more { padding: 26px 0 0 !important; margin: 0 !important }
+html body .catalog .related.wish-more .wish-load { padding: 0 !important; margin-top: 22px !important }
+html body main .catalog { padding-bottom: 56px !important }
+@media (max-width: 699px) { html body .catalog .center.cat-more { padding-top: 20px !important } html body main .catalog { padding-bottom: 40px !important } }
+/* footer without the Shop links: Contact Us and Follow Us side by side on wider screens, stacked on phones */
+@media (min-width: 700px) {
+  html body .site-footer .foot-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) !important; gap: clamp(30px, 6vw, 120px) !important; max-width: 1200px; margin: 0 auto }
+  html body .site-footer .foot-grid > :last-child { grid-column: auto !important }
+}
+@media (min-width: 700px) { html body .site-footer .foot-grid > :only-child { grid-column: 1 / -1 !important; max-width: 560px; justify-self: center; text-align: center } }

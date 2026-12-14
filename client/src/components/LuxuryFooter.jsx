@@ -37,10 +37,10 @@ function Newsletter() {
   );
 }
 
-// Dark footer: Shop / Visit Us / Follow Us columns, an oversized wordmark, policies. Contact details and social
+// Dark footer: Contact Us / Follow Us columns, an oversized wordmark, policies. Contact details and social
 // links come from the admin-managed store settings.
 export default function LuxuryFooter() {
-  const { catalog, site, replayIntro } = useApp();
+  const { site, replayIntro } = useApp();
   const { store, social } = site;
   const ig = social?.instagram;
   const socials = [ig?.url && { label: 'Instagram', url: ig.url }, ...(social?.links ?? [])].filter(Boolean);
@@ -50,20 +50,13 @@ export default function LuxuryFooter() {
       <div className="footer-fade" aria-hidden="true" />
       <footer className="site-footer">
         <div className="foot-grid">
-          <nav aria-label="Shop"><h2 className="foot-h">Shop</h2><ul>
-            <li><Link to="/shop">All Products</Link></li>
-            <li><Link to={catalog.collections.some(c => c.slug === 'new-arrivals') ? '/collections/new-arrivals' : '/shop?sort=newest'}>New Arrivals</Link></li>
-            <li><Link to="/wishlist">Wishlist</Link></li>
-            <li><Link to="/cart">Cart</Link></li>
-            <li><Link to="/account">My Account</Link></li>
-          </ul></nav>
-          <div><h2 className="foot-h">Contact Us</h2>
+          {(tel || store?.email || store?.hours) && <div><h2 className="foot-h">Contact Us</h2>
             {store?.hours && <p className="muted">{store.hours.label}</p>}
             <ul>
               {tel && <li><a href={tel}>{store.phone}</a></li>}
               {store?.email && <li><a href={`mailto:${store.email}`}>{store.email}</a></li>}
             </ul>
-          </div>
+          </div>}
           <div><h2 className="foot-h">Follow Us</h2>
             <p className="muted">See our latest drops and store moments across our channels.</p>
             {socials.length > 0

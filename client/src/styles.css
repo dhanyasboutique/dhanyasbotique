@@ -464,3 +464,4 @@ a.insta-tile:hover { transform: translateY(-6px) } .insta-tile img { width: 100%
 /* Wishlist suggestions: a calm heading in the brand plum (not the big section title). */
 .related.wish-more { padding-top: 56px } .related.wish-more h2 { color: #330533; font-size: clamp(24px, 2.6vw, 38px); margin-bottom: 18px }
 @media (max-width: 859px) { .related.wish-more { padding-top: 34px } .related.wish-more h2 { font-size: 22px; margin-bottom: 12px } }
+.related.wish-more .wish-load { margin-top: 26px }

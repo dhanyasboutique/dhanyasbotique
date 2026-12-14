@@ -25,7 +25,7 @@
     { "source": "/product/:slug", "destination": "/api/index" },
     { "source": "/collections/:slug", "destination": "/api/index" },
     { "source": "/", "destination": "/index.html" },
-    { "source": "/(shop|collections|about|journal|privacy|terms|shipping-returns|search|wishlist|cart|checkout|login|register|account|admin)", "destination": "/index.html" },
+    { "source": "/(shop|collections|about|gallery|reels|journal|privacy|terms|shipping-returns|search|wishlist|cart|checkout|login|register|account|admin)", "destination": "/index.html" },
     { "source": "/(admin|invoice|coupon)/(.*)", "destination": "/index.html" },
     { "source": "/(.*)", "destination": "/api/index" }
   ]

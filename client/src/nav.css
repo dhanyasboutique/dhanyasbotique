@@ -988,3 +988,8 @@ html body .search .search-body .chip:hover { background: #330533; border-color: 
   html body .insta-reels .reel-mute { top: 10px; bottom: auto; right: 10px; width: 34px; height: 34px; z-index: 3 }
   html body .insta-block .insta-open { width: 30px; height: 30px; left: 10px; top: 10px; z-index: 3 }
 }
+
+/* /gallery page */
+.gallery-page .gal-all { margin-top: 26px; padding-bottom: 72px }
+@media (min-width: 700px) { html body .catalog.gallery-page .cat-hero { max-width: 1300px; margin: 0 auto } }
+@media (max-width: 699px) { .gallery-page .gal-all { margin-top: 14px; padding-bottom: 96px } }

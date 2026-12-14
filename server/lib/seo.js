@@ -124,7 +124,7 @@ export async function sitemap(db, _req, res) {
     listCollections(db),
   ]);
   const urls = [
-    ['/', 'daily', '1.0'], ['/shop', 'daily', '0.9'], ['/collections', 'weekly', '0.8'], ['/about', 'monthly', '0.5'], ['/privacy', 'yearly', '0.2'], ['/terms', 'yearly', '0.2'],
+    ['/', 'daily', '1.0'], ['/shop', 'daily', '0.9'], ['/collections', 'weekly', '0.8'], ['/about', 'monthly', '0.5'], ['/gallery', 'weekly', '0.5'], ['/reels', 'weekly', '0.5'], ['/privacy', 'yearly', '0.2'], ['/terms', 'yearly', '0.2'],
     ...categories.map(c => [`/shop?category=${encodeURIComponent(c.slug)}`, 'weekly', '0.8']),
     ...collections.map(c => [`/collections/${encodeURIComponent(c.slug)}`, 'weekly', '0.7']),
     ...products.map(p => [`/product/${encodeURIComponent(p.slug)}`, 'weekly', '0.7', day(p.at)]),

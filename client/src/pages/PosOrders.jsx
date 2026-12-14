@@ -268,7 +268,7 @@ function EditInvoice({ sale, onClose, onSaved }) {
           {sec('Notes', <textarea rows={2} maxLength={300} value={f.notes} onChange={e => setF({ ...f, notes: e.target.value })} placeholder="Shown on the bill" />)}
           {canItems && sec('Bill total', <div className="ei-sum">
             <p><span>Subtotal</span><b>{inr(bill.subtotal)}</b></p>
-            {bill.discount > 0 && <p><span>Discount</span><b>− {inr(bill.discount)}</b></p>}
+            {bill.discount > 0 && <p><span>{sale.couponCode ? `Coupon ${sale.couponCode}` : 'Manual Discount'}{dType === 'percent' && dVal ? ` @ ${dVal}%` : ''}</span><b>− {inr(bill.discount)}</b></p>}
             {isGst && <p><span>GST</span><b>{inr(bill.tax)}</b></p>}
             {fee > 0 && <p><span>Delivery</span><b>{inr(fee)}</b></p>}
             <p className="tot"><span>Total</span><b>{inr(bill.total)}</b></p>

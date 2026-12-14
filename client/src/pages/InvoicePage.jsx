@@ -188,8 +188,14 @@ function AdvanceThermal({ sale, shop, paper }) {
 // The thermal roll receipt (58 or 80 mm).
 // Thermal receipt helpers: a dd-mm-yyyy date, a 12-hour clock, and the item table. On an 80 mm roll the item name sits in the
 // first column (wrapping between words); on a narrow 58 mm roll it gets its own line, with Qty / Rate / Amount under it.
-// short receipt labels: "Discount", "Coupon (CODE)", "CGST @ 2.5%"
-const thLabel = l => l.replace(/^Manual discount.*$/, 'Discount').replace(/^Coupon discount \(([^·)\s]+).*$/, 'Coupon ($1)').replace(/\s*\((\d+(?:\.\d+)?%)\)/, ' @ $1');
+// short receipt labels: "Coupon FEST5 @ 5%", "Manual Discount @ 5%", "CGST @ 2.5%"
+const thLabel = l => {
+  const c = l.match(/^Coupon discount( reversed)? \(([^·)\s]+)(?:\s*·\s*([\d.]+%))?\)$/);
+  if (c) return `Coupon ${c[2]}${c[1] ? ' rev.' : ''}${c[3] ? ` @ ${c[3]}` : ''}`;
+  const m = l.match(/^Manual discount( reversed)?(?: \(([\d.]+%)\))?$/);
+  if (m) return `Manual Discount${m[1] ? ' rev.' : ''}${m[2] ? ` @ ${m[2]}` : ''}`;
+  return l.replace(/\s*\((\d+(?:\.\d+)?%)\)/, ' @ $1');
+};
 const thDate = d => String(d || '').slice(0, 10).split('-').reverse().join('-');
 const thTime = t => t ? new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(t)).toUpperCase() : '';
 function ThItems({ items, paper }) {

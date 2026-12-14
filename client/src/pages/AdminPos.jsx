@@ -360,7 +360,7 @@ function Billing({ channel, shop, onSale, onAdvance }) {
             <p className="gst-hint">{gstRate === 'item' ? 'Each item uses its own GST rate (set beside the item).' : `${gstRate}% on the whole bill. Clear the box to use each item’s rate.`}{shop?.gstin ? '' : ' Add your GSTIN in Delivery & GST to print it on invoices.'}</p></div>}
           {priced.length > 0 && <div className="dpos-bsplit" aria-label="Bill split-up">
             <div><span>Subtotal {isGst ? '(excl. GST)' : ''}</span><b>{inr(bill.subtotal)}</b></div>
-            {bill.discount > 0 && <div><span>Discount</span><b>− {inr(bill.discount)}</b></div>}
+            {bill.discount > 0 && <div><span>{coupon ? `Coupon ${coupon.code}` : 'Manual Discount'}{discountType === 'percent' && discountValue ? ` @ ${discountValue}%` : ''}</span><b>− {inr(bill.discount)}</b></div>}
             {isGst && <div><span>Taxable value</span><b>{inr(bill.subtotal - bill.discount)}</b></div>}
             {isGst && bill.byRate.map(g => { const c = Math.floor(g.tax / 2); return <Fragment key={g.rate}><div className="sub"><span>CGST ({g.rate / 2}%)</span><b>{inr(c)}</b></div><div className="sub"><span>SGST ({g.rate / 2}%)</span><b>{inr(g.tax - c)}</b></div></Fragment> })}
             {isGst && <div><span>Total GST</span><b>{inr(bill.tax)}</b></div>}

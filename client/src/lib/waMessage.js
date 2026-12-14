@@ -54,7 +54,7 @@ function gstLines(b, reversed = false) {
 function discountLine(b, reversed = false) {
   if (!(b.discount > 0)) return [];
   const p = b.discountType === 'percent' && b.discountValue ? `${b.discountValue}%` : '';
-  const what = b.couponCode ? `Coupon Discount${reversed ? ' Reversed' : ''} (${[b.couponCode, p].filter(Boolean).join(' · ')})` : `Discount${reversed ? ' Reversed' : ''}${p ? ` (${p})` : ''}`;
+  const what = b.couponCode ? `Coupon Discount${reversed ? ' Reversed' : ''} (${[b.couponCode, p].filter(Boolean).join(' · ')})` : `Manual Discount${reversed ? ' Reversed' : ''}${p ? ` (${p})` : ''}`;
   return [`🏷️ ${what}: -${money(b.discount)}`];
 }
 

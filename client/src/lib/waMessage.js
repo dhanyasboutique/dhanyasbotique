@@ -53,7 +53,8 @@ function gstLines(b, reversed = false) {
 
 function discountLine(b, reversed = false) {
   if (!(b.discount > 0)) return [];
-  const p = b.discountType === 'percent' && b.discountValue ? `${b.discountValue}%` : '';
+  const base = b.taxInclusive && b.isGst ? (b.subtotal || 0) + (b.tax || 0) : b.subtotal || 0;
+  const p = b.discountType === 'percent' && b.discountValue ? `${b.discountValue}%` : base > 0 ? `${Number((b.discount * 100 / base).toFixed(2))}%` : '';
   const what = b.couponCode ? `Coupon Discount${reversed ? ' Reversed' : ''} (${[b.couponCode, p].filter(Boolean).join(' · ')})` : `Manual Discount${reversed ? ' Reversed' : ''}${p ? ` (${p})` : ''}`;
   return [`🏷️ ${what}: -${money(b.discount)}`];
 }

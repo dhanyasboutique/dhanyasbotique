@@ -542,3 +542,46 @@ html body article.bill-doc.bd2 .bd-items td.c { color: #3f3542 }
   html body article.bill-doc.bd2 .bd-items:not(:has(th:nth-child(6))) .c { text-align: left; padding-left: 8px !important }
   html body article.bill-doc.bd2 .bd-items:not(:has(th:nth-child(6))) td.m, html body article.bill-doc.bd2 .bd-items:not(:has(th:nth-child(6))) td.c { white-space: nowrap }
 }
+/* reference sizes (desktop): larger name, customer, items and totals; roomier sections */
+@media screen and (min-width: 641px) {
+  html body article.bill-doc.bd2 .bd-head { padding: 40px 40px 34px }
+  html body article.bill-doc.bd2 > * { margin-left: 40px; margin-right: 40px }
+  html body article.bill-doc.bd2 .bd-bill { padding: 40px; }
+  html body article.bill-doc.bd2 .bd-name img { width: 48px; height: 48px }
+  html body article.bill-doc.bd2 .bd-name h1 { font-size: 22px }
+  html body article.bill-doc.bd2 .bd-tag { font-size: 10.5px }
+  html body article.bill-doc.bd2 .bd-meta h2 { font-size: 12.5px } html body article.bill-doc.bd2 .bd-no { font-size: 15px } html body article.bill-doc.bd2 .bd-dt { font-size: 12px }
+  html body article.bill-doc.bd2 .bd-l { font-size: 10.5px }
+  html body article.bill-doc.bd2 .bd-bill b { font-size: 15px } html body article.bill-doc.bd2 .bd-ph { font-size: 13px }
+  html body article.bill-doc.bd2 .bd-items, html body article.bill-doc.bd2 .bd-gst { width: calc(100% - 80px); margin-top: 22px }
+  html body article.bill-doc.bd2 .bd-items th { font-size: 10.5px; letter-spacing: .08em }
+  html body article.bill-doc.bd2 .bd-items td { font-size: 15px; padding-top: 15px; padding-bottom: 15px }
+  html body article.bill-doc.bd2 .bd-foot { padding: 28px 0 36px }
+  html body article.bill-doc.bd2 .bd-sum { width: 325px }
+  html body article.bill-doc.bd2 .bd-sum > div:not(.bd-total):not(.bd-pay), html body article.bill-doc.bd2 .bd-sum > div:not(.bd-total):not(.bd-pay) b { font-size: 15px }
+  html body article.bill-doc.bd2 .bd-sum .bd-total { padding: 18px 18px } html body article.bill-doc.bd2 .bd-sum .bd-total b { font-size: 24px } html body article.bill-doc.bd2 .bd-total span { font-size: 13px }
+  html body article.bill-doc.bd2 .bd-pay > div, html body article.bill-doc.bd2 .bd-pay > .one span, html body article.bill-doc.bd2 .bd-pay > .one b { font-size: 13px }
+  html body article.bill-doc.bd2 .bd-wd { font-size: 13px } html body article.bill-doc.bd2 .bd-cg { font-size: 12px }
+  html body article.bill-doc.bd2 .bd-end { padding: 26px 40px 22px } html body article.bill-doc.bd2 .bd-thx { font-size: 15px } html body article.bill-doc.bd2 .bd-end { font-size: 12px }
+}
+html body article.bill-doc.bd2 .bd-foot { border-top: 0; margin-top: 8px }
+/* item rows: measurements on their own full-width line under the item; "returned" as a small tag beside the name */
+html body article.bill-doc.bd2 .bd-items tr.has-msr td { border-bottom: 0; padding-bottom: 4px }
+html body article.bill-doc.bd2 .bd-items tr.msr-row td { padding-top: 0 !important; padding-bottom: 14px; font-size: 12.5px; vertical-align: top }
+html body article.bill-doc.bd2 .bd-items tr.msr-row .inv-msr { display: block; margin: 0; padding: 8px 12px; border-radius: 10px; background: #fbf8fc; color: #5c5162; font-size: 12px; line-height: 1.6; white-space: normal }
+html body article.bill-doc.bd2 .bd-retag { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 6px; background: #fdecec; color: #b42318; font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; vertical-align: 2px; white-space: nowrap }
+/* GST bills: narrower number columns so the item name has room */
+@media screen and (min-width: 641px), print {
+  html body article.bill-doc.bd2 .bd-items:has(th:nth-child(6)) th.c, html body article.bill-doc.bd2 .bd-items:has(th:nth-child(6)) td.c { width: 70px; min-width: 70px }
+  html body article.bill-doc.bd2 .bd-items:has(th:nth-child(6)) th.r, html body article.bill-doc.bd2 .bd-items:has(th:nth-child(6)) td.r { width: 100px; min-width: 100px }
+}
+/* GST-by-rate box: evenly spaced columns, rate on the left, amounts on the right */
+html body article.bill-doc.bd2 .bd-gst { table-layout: fixed }
+html body article.bill-doc.bd2 .bd-gst th:first-child, html body article.bill-doc.bd2 .bd-gst td:first-child { width: 16% }
+html body article.bill-doc.bd2 .bd-gst td small { margin-left: 4px; font-size: 10.5px; color: #8a7f8d }
+html body article.bill-doc.bd2 .bd-gst td { font-size: 13.5px }
+/* payment lines sit in the left column under the amount in words */
+html body article.bill-doc.bd2 .bd-left > .bd-pay { display: block; margin-top: 16px; padding: 8px 0; border-top: 1px solid #f0eaf1; border-bottom: 1px solid #f0eaf1 }
+html body article.bill-doc.bd2 .bd-left > .bd-pay > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 0; font-size: 13px }
+html body article.bill-doc.bd2 .bd-left > .bd-pay > div > b { text-align: right; font-size: 13px }
+html body article.bill-doc.bd2 .bd-left > .bd-pay .sub { padding-left: 12px }

@@ -1,11 +1,11 @@
 // The complete split-up of a bill or advance order, used on invoices, receipts, Order History and Advance Orders:
 // Subtotal → Discount → Delivery → Taxable value → CGST / SGST / Total GST → TOTAL → how it was paid.
 // Each row: { label, value, kind } where kind is 'row' | 'muted' | 'total' | 'pay' | 'paysub' | 'strong'; value is in paise (negative = deduction).
-export const PAY_L = [['cash', 'Cash'], ['upi', 'QR / GPay'], ['card', 'Card']];
-const MODE_L = { cash: 'Cash', upi: 'QR / GPay', card: 'Card', split: 'Split' };
-const modeRows = s => PAY_L.filter(([k]) => s?.[k] > 0).map(([k, l]) => ({ label: l, value: s[k], kind: 'paysub' }));
+export const PAY_L = [['cash', 'Cash'], ['upi', 'GPay / UPI'], ['card', 'Card']];
+const MODE_L = { cash: 'Cash', upi: 'GPay / UPI', card: 'Card', split: 'Split' };
+const modeRows = s => { const r = PAY_L.filter(([k]) => s?.[k] > 0); return r.length > 1 ? r.map(([k, l]) => ({ label: l, value: s[k], kind: 'paysub' })) : [] };
 const on = t => t ? ` · ${new Date(t).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}` : '';
-const how = s => { const m = PAY_L.filter(([k]) => s?.[k] > 0).map(([, l]) => l); return m.length > 1 ? 'Split' : m[0] || '' };
+const how = s => PAY_L.filter(([k]) => s?.[k] > 0).map(([, l]) => l).join(' + ');
 const half = r => `${Number.isInteger(r / 2) ? r / 2 : (r / 2).toFixed(1)}%`;
 
 export function gstRows(b) {
@@ -36,14 +36,22 @@ export function gstRows(b) {
 }
 
 // sale = a bill from the API (may carry .advance); adv = an advance order (not yet billed, or billed with its sale passed as `sale`).
+// Order: Subtotal → Discount (manual or coupon, with its %) → Taxable value → CGST / SGST / Total GST (with rates) → Delivery charge → TOTAL.
+// GST added on top ("excl. GST") adds to the total; GST already inside the prices ("incl. GST") is shown as the part of the total that is GST.
+const pctText = v => `${Number.isInteger(v) ? v : Number(v.toFixed(2))}%`;
+export function discountLabel(b, base, reversed = false) {
+  const pct = b.discountType === 'percent' && b.discountValue ? pctText(b.discountValue) : base > 0 ? pctText(b.discount * 100 / base) : '';
+  const rev = reversed ? ' reversed' : '';
+  return b.couponCode ? `Coupon discount${rev} (${[b.couponCode, pct].filter(Boolean).join(' · ')})` : `Manual discount${rev}${pct ? ` (${pct})` : ''}`;
+}
 export function billRows(b, { sale } = {}) {
-  const rows = [{ label: 'Subtotal', note: b.isGst ? 'EXCL. GST' : '', value: b.subtotal, kind: 'row' }];
-  if (b.discount > 0) {
-    const pct = b.discountType === 'percent' && b.discountValue ? ` · ${b.discountValue}%` : '';
-    rows.push({ label: b.couponCode ? `Coupon discount (${b.couponCode}${pct})` : `Manual discount${pct ? ` (${pct.slice(3)})` : ''}`, value: -b.discount, kind: 'row' });
-  }
+  const gstOn = !!b.isGst && b.tax > 0, incl = gstOn && !!(b.taxInclusive ?? b.gstInclusive);
+  const gross = incl ? b.subtotal + b.tax : b.subtotal; // what the item prices add up to
+  const rows = [{ label: 'Subtotal', note: b.isGst ? (incl ? 'INCL. GST' : 'EXCL. GST') : '', value: gross, kind: 'row' }];
+  if (b.discount > 0) rows.push({ label: discountLabel(b, gross), value: -b.discount, kind: 'row' });
+  if (gstOn && !incl) rows.push({ label: 'TAXABLE VALUE', value: b.subtotal - (b.discount || 0), kind: 'muted' }, ...gstRows(b));
+  if (incl) rows.push({ label: 'TAXABLE VALUE', value: gross - (b.discount || 0) - b.tax, kind: 'muted' }, ...gstRows(b).map(r => ({ ...r, label: `${r.label} incl.`, kind: 'muted' })));
   if (b.deliveryFee > 0) rows.push({ label: 'Delivery charge', value: b.deliveryFee, kind: 'row' });
-  if (b.isGst && b.tax > 0) rows.push({ label: 'TAXABLE VALUE', value: b.subtotal - (b.discount || 0), kind: 'muted' }, ...gstRows(b));
   rows.push({ label: 'TOTAL', value: b.total, kind: 'total' });
   const out = rows.concat(payRows(b, { sale }));
   // Returns against the bill: what went back and what the bill is worth now.
@@ -72,7 +80,7 @@ export function payRows(b, { sale } = {}) {
     return [{ label: `Deposit Paid${on(b.createdAt)}`, note: how(dep).toUpperCase(), value: b.deposit, kind: 'pay' }, ...modeRows(dep), { label: 'Amount paid so far', value: b.deposit, kind: 'row' }, { label: 'Balance Due', value: b.total - b.deposit, kind: 'strong' }];
   }
   // a normal bill
-  if (b.paymentMode === 'split') return [{ label: 'Payment: Split', value: null, kind: 'pay' }, ...modeRows({ cash: b.payCash, upi: b.payUpi, card: b.payCard }), { label: 'Amount paid', value: b.total, kind: 'strong' }];
+  if (b.paymentMode === 'split') return [{ label: `Payment: Split (${how({ cash: b.payCash, upi: b.payUpi, card: b.payCard })})`, value: null, kind: 'pay' }, ...modeRows({ cash: b.payCash, upi: b.payUpi, card: b.payCard }), { label: 'Amount paid', value: b.total, kind: 'strong' }];
   const out = [{ label: `Payment: ${MODE_L[b.paymentMode] || b.paymentMode}`, value: null, kind: 'pay' }];
   if (b.paymentMode === 'cash' && b.cashTendered > b.total) out.push({ label: 'Cash received', value: b.cashTendered, kind: 'paysub' }, { label: 'Amount returned', value: b.change || b.cashTendered - b.total, kind: 'paysub' });
   out.push({ label: 'Amount paid', value: b.total, kind: 'strong' });
@@ -86,10 +94,7 @@ export const modeName = s => s.advance ? 'Advance order · deposit + balance' : 
 // the refund total, how the original bill was paid, how the refund was paid (split amounts) and the delivery charge that is not refunded.
 export function returnRows(ret) {
   const rows = [{ label: 'Returned items value', note: ret.isGst ? 'EXCL. GST' : '', value: ret.subtotal, kind: 'row' }];
-  if (ret.discount > 0) {
-    const pct = ret.discountType === 'percent' && ret.discountValue ? ` · ${ret.discountValue}%` : '';
-    rows.push({ label: ret.couponCode ? `Coupon discount reversed (${ret.couponCode}${pct})` : `Manual discount reversed${pct ? ` (${pct.slice(3)})` : ''}`, value: -ret.discount, kind: 'row' });
-  }
+  if (ret.discount > 0) rows.push({ label: discountLabel(ret, ret.subtotal, true), value: -ret.discount, kind: 'row' });
   if (ret.isGst && ret.tax > 0) {
     rows.push({ label: 'TAXABLE VALUE', value: ret.subtotal - (ret.discount || 0), kind: 'muted' });
     const g = gstRows({ isGst: true, tax: ret.tax, gstRate: ret.gstRate ?? null, items: (ret.returned || []).map(i => ({ lineTotal: i.amount, taxRate: i.taxRate })) });

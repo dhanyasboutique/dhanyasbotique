@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useApp } from '../context/App';
 import Modal from './Modal';
@@ -14,7 +13,7 @@ const toPaise = s => { const n = Math.round(parseFloat(String(s ?? '').replace(/
 //  - the delivery charge is never refunded;
 //  - an admin has to confirm the refund: an owner / admin ticks the box, any other staff member types the admin password.
 export default function ReturnWindow({ invoiceNo, onClose, onDone }) {
-  const { user } = useApp(); const nav = useNavigate(); const [exchange, setExchange] = useState(false);
+  const { user } = useApp();
   const admin = ['owner', 'admin'].includes(user?.role);
   const [full, setFull] = useState(null); const [qty, setQty] = useState({}); const [back, setBack] = useState({}); const [reason, setReason] = useState('');
   const [mode, setMode] = useState('cash'); const [split, setSplit] = useState({ cash: '', upi: '', card: '' });
@@ -33,7 +32,6 @@ export default function ReturnWindow({ invoiceNo, onClose, onDone }) {
         items: picked.map(([itemId, n]) => { const it = full.items.find(x => x.id === +itemId); return { itemId: +itemId, qty: n, restock: stocked(it) && back[itemId] !== false } }),
         reason, refundMode: mode, ...(mode === 'split' ? { refundSplit: { cash: toPaise(split.cash), upi: toPaise(split.upi), card: toPaise(split.card) } } : {}),
         approval: admin ? { approved: ok } : { adminPassword: pwd } } });
-      if (exchange) { try { sessionStorage.setItem('dhanya.exchange', JSON.stringify({ name: full.customerName || '', phone: full.customerPhone || '', note: `Exchange against ${r.returnNo} (bill ${invoiceNo})` })) } catch { /* ignore */ } onDone(r); nav('/admin/billing'); return }
       onDone(r);
     } catch (e) { setErr(e.message) } finally { setBusy(false) }
   };
@@ -41,15 +39,14 @@ export default function ReturnWindow({ invoiceNo, onClose, onDone }) {
   const card = (title, kids) => <section className="cm-card"><h4>{title}</h4>{kids}</section>;
   const nothing = full && !full.items.some(i => left(i) > 0);
   return (
-    <Modal title={`${exchange ? 'Exchange' : 'Return / refund'} · bill ${invoiceNo}`} wide className="cm cm-ret" onClose={onClose}
-      footer={<><button type="button" className="dpos-btn ghost" onClick={onClose}>Cancel</button><button type="button" className="dpos-btn" disabled={!canGo} onClick={go}>{busy ? 'Processing…' : exchange ? 'Confirm exchange' : `Confirm refund ${money(refund)}`}</button></>}>
+    <Modal title={`Return / refund · bill ${invoiceNo}`} wide className="cm cm-ret" onClose={onClose}
+      footer={<><button type="button" className="dpos-btn ghost" onClick={onClose}>Cancel</button><button type="button" className="dpos-btn" disabled={!canGo} onClick={go}>{busy ? 'Processing…' : `Confirm refund ${money(refund)}`}</button></>}>
       {err && <p className="dpos-err" role="alert">{err}</p>}
       {!full ? <p className="muted">Loading…</p> : (
         <>
-          <div className="cm-toggle">{[[false, 'Return / refund'], [true, 'Exchange']].map(([v, l]) => <button type="button" key={l} className={exchange === v ? 'on' : ''} aria-pressed={exchange === v} onClick={() => setExchange(v)}>{l}</button>)}</div>
           <div className="cm-cols">
             <div className="cm-col">
-              {card(exchange ? 'Items coming back' : 'Items being returned', <>
+              {card('Items being returned', <>
                 <div className="cm-items">
                   <div className="cm-row cm-th"><span>Item</span><span>Return</span><span>Stock</span></div>
                   {full.items.map(i => (
@@ -67,9 +64,8 @@ export default function ReturnWindow({ invoiceNo, onClose, onDone }) {
             <div className="cm-col">
               {card('Summary', <div className="cm-sum">
                 <p><span>Returned items</span><b>{picked.reduce((s, [, n]) => s + n, 0)}</b></p>
-                <p className="tot"><span>{exchange ? 'Credit from returned items' : 'Refund to customer'}</span><b>{money(refund)}</b></p>
+                <p className="tot"><span>Refund to customer</span><b>{money(refund)}</b></p>
                 <small>Delivery charge{full.deliveryFee > 0 ? ` (${money(full.deliveryFee)})` : ''} is never refunded.</small>
-                {exchange && <small>The new bill for the replacement item opens after you confirm.</small>}
               </div>)}
               {card('Refund paid as', <>
                 <div className="cm-pay">{pay.map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}</div>
@@ -78,7 +74,7 @@ export default function ReturnWindow({ invoiceNo, onClose, onDone }) {
               </>)}
               {card('Admin confirmation', <>
                 {admin
-                  ? <label className="cm-chk"><input type="checkbox" checked={ok} onChange={e => setOk(e.target.checked)} /> I confirm this {exchange ? 'exchange' : 'refund'} of {money(refund)} as admin.</label>
+                  ? <label className="cm-chk"><input type="checkbox" checked={ok} onChange={e => setOk(e.target.checked)} /> I confirm this refund of {money(refund)} as admin.</label>
                   : <input className="cm-field" type="password" autoComplete="off" aria-label="Admin password" value={pwd} onChange={e => setPwd(e.target.value)} placeholder="Admin password: an admin must approve this" />}
                 <p className="cm-note">The return records who approved it.</p>
               </>)}

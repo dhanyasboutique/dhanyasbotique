@@ -12,6 +12,7 @@ import { measureSummary } from '../components/MeasureModal';
 import { billRows, modeName, returnRows } from '../lib/billSummary';
 import { billMessage, returnMessage } from '../lib/waMessage';
 import Modal from '../components/Modal';
+import InvoiceMobile from '../components/InvoiceMobile';
 import '../invoice.css';
 
 const phoneShown = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 10 ? `+91 ${d}` : p || '' };
@@ -249,7 +250,7 @@ function ReturnDoc({ ret, shop }) {
           <div className="bd-terms"><b>Terms &amp; Notes:</b>
             {ret.reason && <p>• Reason: {ret.reason}</p>}
             {ret.approvedBy && <p>• Refund approved by {ret.approvedBy}</p>}
-            <p>• {ret.deliveryFee > 0 ? `Delivery charge of ${money(ret.deliveryFee)} is not refunded.` : 'Delivery charges are not refunded on returns or exchanges.'}</p>
+            <p>• {ret.deliveryFee > 0 ? `Delivery charge of ${money(ret.deliveryFee)} is not refunded.` : 'Delivery charges are not refunded on returns.'}</p>
             {ret.otherReturns?.map(r => <p key={r.returnNo}>• Also returned: {r.returnNo} · {money(r.total)}</p>)}
           </div>
         </div>
@@ -336,8 +337,9 @@ export default function InvoicePage() {
     setBusy(true);
     try { await api(`/admin/pos/sales/${encodeURIComponent(sale.invoiceNo)}/void`, { method: 'POST', body: { reason } }); await load() } catch (e) { window.alert(e.message) } finally { setBusy(false) }
   };
+  const mob = window.self === window.top && fmt !== 'thermal'; // phones get the one-card layout (CSS shows it on small screens only)
   return (
-    <div className="inv-page">
+    <div className={`inv-page${mob ? ' mob-on' : ''}${staff ? ' is-staff' : ''}`}>
       {window.self === window.top && staff && <div className="inv-bar">
         {staff ? <Link className="inv-btn" to="/admin/billing/orders">← Return to POS</Link> : <Link className="inv-btn" to="/">← {shop.name}</Link>}
         <span className="inv-grow" />
@@ -348,6 +350,7 @@ export default function InvoicePage() {
         <button className="inv-btn dark" onClick={() => setPs(true)}><PrintIcon size={15} /> Print</button>
       </div>}
       {fmt === 'thermal' ? <Thermal sale={sale} shop={shop} paper={paper} /> : <A4Doc sale={sale} shop={shop} />}
+      {mob && <InvoiceMobile sale={sale} shop={shop} />}
       {ret && <ReturnWindow invoiceNo={sale.invoiceNo} onClose={() => setRet(false)} onDone={r => { setRet(false); nav('/invoice/' + r.shareToken) }} />}
       {ps && <PrintSettings onClose={() => setPs(false)} onPrint={printNow} />}
     </div>

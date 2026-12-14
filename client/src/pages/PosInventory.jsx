@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom';
 import { beep, readAlerts } from '../components/PosSettingsParts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { api, uploadImage } from '../lib/api';
+import { RATIO, api, uploadImage } from '../lib/api';
 import { inr } from '../lib/format';
 import { useApp } from '../context/App';
 import { Icon, TitleActions } from '../components/AdminShell';
@@ -370,7 +370,7 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
       if (editing) await api(`/admin/pos/products/${id}`, { method: 'PATCH', body: body() });
       else {
         const ups = []; // upload the photos first: if one fails, nothing has been saved yet
-        for (const file of files) { try { ups.push(await uploadImage(file.file)) } catch (x) { throw new Error(`Photo “${file.file.name}” could not be uploaded: ${x.message}`) } }
+        for (const file of files) { try { ups.push(await uploadImage(file.file, RATIO.product)) } catch (x) { throw new Error(`Photo “${file.file.name}” could not be uploaded: ${x.message}`) } }
         const base = slugify(f.name) || 'product';
         const rowsOk = vars.filter(v => v.size.trim() || v.stock || v.price || v.cost);
         const list = (rowsOk.length ? rowsOk : [{ size: '', color: '', sku: '', stock: '' }]);

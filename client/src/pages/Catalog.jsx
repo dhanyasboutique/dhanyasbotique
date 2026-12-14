@@ -7,6 +7,8 @@ import ProductCard, { CardSkeletons } from '../components/ProductCard3D';
 
 const PAGE = 12;
 const SORTS = [['featured', 'Featured'], ['newest', 'Newest'], ['price-asc', 'Price: low to high'], ['price-desc', 'Price: high to low']];
+// "The Collection" → The <em>Collection</em>: the last word of a page title is set in gold (desktop header).
+export const twoTone = t => { const w = String(t || '').trim().split(' '); return w.length < 2 ? t : <>{w.slice(0, -1).join(' ')} <em>{w[w.length - 1]}</em></> };
 const NO_FACETS = { categories: [], materials: [], sizes: [], colors: [], maxPrice: 0 };
 
 // Shared by /shop, /collections/:slug and /search. `base` = { collection?, q? }; filtering, sorting and
@@ -43,10 +45,13 @@ export default function Catalog({ base: given = {}, title, eyebrow, intro, empty
       <header className="cat-hero">
         <div className="cat-hero-in">
           {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-          <h1 className="serif">{title}</h1>
+          <h1 className="serif">{twoTone(title)}</h1>
           {intro && <p className="cat-intro">{intro}</p>}
+          <p className="cat-count" aria-hidden="true">{loading && !items.length ? '\u00a0' : `${total} ${total === 1 ? 'piece' : 'pieces'}`}{intro ? ` · ${intro}` : ''}</p>
         </div>
       </header>
+      {/* Desktop: search, category and sort sit in one row under the heading. Phones: display: contents keeps their own stacked layout. */}
+      <div className="cat-bar">
 
       {!given.q && (
         <form className="cat-search" role="search" onSubmit={e => { e.preventDefault(); setFind(term.trim()) }}>
@@ -70,6 +75,7 @@ export default function Catalog({ base: given = {}, title, eyebrow, intro, empty
             {[2, 3].map(n => <button key={n} className={f.view === n ? 'on' : ''} onClick={() => set({ view: n })} aria-pressed={f.view === n} aria-label={n === 2 ? 'Large grid' : 'Compact grid'}>{Array.from({ length: n }, (_, i) => <i key={i} />)}</button>)}
           </div>
         </div>
+      </div>
       </div>
 
       <LayoutGroup>

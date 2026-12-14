@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, uploadImage } from '../lib/api';
+import { RATIO, api, uploadImage } from '../lib/api';
 import { useApp } from '../context/App';
 
 // A photo you can click: the dot marks the part that must stay visible when the site crops the photo to fit a frame.
@@ -41,7 +41,7 @@ export default function ProductPhotos({ product, onChanged, compact }) {
     if (!files.length) return; setBusy(true); setErr();
     try {
       let rows = imgs;
-      for (const f of files) { const up = await uploadImage(f); rows = await api(`/admin/products/${product.id}/images`, { method: 'POST', body: { url: up.url, alt: product.name } }) }
+      for (const f of files) { const up = await uploadImage(f, RATIO.product); rows = await api(`/admin/products/${product.id}/images`, { method: 'POST', body: { url: up.url, alt: product.name } }) }
       changed(rows); toast(`${files.length} photo${files.length > 1 ? 's' : ''} added.`);
     } catch (e) { setErr(e.message) } finally { setBusy(false) }
   };

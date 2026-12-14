@@ -316,3 +316,62 @@ html:has(.inv-page), html:has(.inv-page) body { background: #f6f6f7 }
 .inv-th .inv-tt th:nth-child(2) { width: 5ch } .inv-th .inv-tt th:nth-child(3) { width: 11ch } .inv-th .inv-tt th:nth-child(4) { width: 11ch }
 .inv-th.w58 .inv-tt th:nth-child(2) { width: 4ch } .inv-th.w58 .inv-tt th:nth-child(3) { width: 10ch } .inv-th.w58 .inv-tt th:nth-child(4) { width: 10ch }
 @media screen and (max-width: 640px) { .inv-page { padding: 8px 6px 40px } .inv-bar { margin-bottom: 8px } }
+
+/* Phone view of an invoice link: one clean card (InvoiceMobile). Screens up to 640px only; desktop and every printout keep the A4 / thermal sheet. */
+.inv-mob { display: none }
+@media screen and (max-width: 640px) {
+  .inv-page.mob-on { background: #f6efe6; padding: 14px 12px 40px }
+  html:has(.inv-page.mob-on), html:has(.inv-page.mob-on) body { background: #f6efe6 }
+  .inv-page.mob-on > .bill-doc { display: none }
+  .inv-page.mob-on .inv-mob { display: block; max-width: 520px; margin: 0 auto; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #2a0a2a }
+}
+@media print { .inv-mob { display: none !important } }
+.im-card { position: relative; overflow: hidden; background: #fff; border-radius: 24px; box-shadow: 0 10px 30px -12px rgba(51,5,51,.25), 0 0 0 1px rgba(51,5,51,.06) }
+.im-void { position: absolute; inset: 30% 0 auto; text-align: center; font-family: inherit; font-size: 84px; font-weight: 900; line-height: 1; color: rgba(200,30,30,.12); transform: rotate(-18deg); pointer-events: none }
+.im-head { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: start; padding: 22px 20px 18px; border-bottom: 1px solid #f0e6ef }
+.im-head img { width: 40px; height: 40px; border-radius: 9px; object-fit: cover; background: #330533; box-shadow: 0 0 0 1px #d9b873 }
+.im-shop h1 { margin: 0; font-family: inherit; font-size: 17px; font-weight: 800; letter-spacing: .01em; text-transform: uppercase; line-height: 1.15 }
+.im-shop p { margin: 4px 0 0; font-size: 9.5px; font-weight: 600; letter-spacing: .16em; color: #9b8a9b; text-transform: uppercase; line-height: 1.5 }
+.im-meta { text-align: right }
+.im-kind { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .28em; color: #b08a3e }
+.im-no { margin: 6px 0 0; font-size: 13px; font-weight: 800; letter-spacing: .02em; word-break: break-all }
+.im-when { margin: 5px 0 0; font-size: 10.5px; color: #8f7d8f; white-space: nowrap }
+.im-sec { padding: 18px 20px; border-bottom: 1px solid #f0e6ef }
+.im-l { margin: 0 0 6px; font-size: 9.5px; font-weight: 700; letter-spacing: .18em; color: #9b8a9b }
+.im-gap { margin-top: 18px }
+.im-name { display: block; font-size: 15px; font-weight: 700 }
+.im-ph { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 12px; color: #5c4a5c }
+.im-chips { display: flex; gap: 8px; margin-top: 9px }
+.im-chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 6px; background: #f5ecf5; color: #5c4a5c; font-size: 9.5px; font-weight: 800; letter-spacing: .08em }
+.im-chip i { display: none; width: 6px; height: 6px; border-radius: 50% }
+.im-chip.ok { background: #e7f6ee; color: #137a45 } .im-chip.ok i { display: block; background: #16a34a }
+.im-chip.due { background: #fdf3e2; color: #9a6510 } .im-chip.due i { display: block; background: #d99a1e }
+.im-chip.bad { background: #fde9e9; color: #b42323 } .im-chip.bad i { display: block; background: #dc2626 }
+.im-ret { margin: 10px 0 0; font-size: 11.5px; color: #b42323 } .im-ret a { color: inherit; margin-left: 6px }
+.im-items { padding: 18px 20px 20px }
+.im-items table { width: 100%; border-collapse: collapse; table-layout: fixed }
+.im-items th { padding: 0 0 10px; font-size: 9.5px; font-weight: 700; letter-spacing: .12em; color: #9b8a9b; text-align: left; border-bottom: 1px solid #eadfea }
+.im-items th:nth-child(1) { width: 20px } .im-items th:nth-child(3) { width: 36px } .im-items th:nth-child(4) { width: 25% } .im-items th:nth-child(5) { width: 26% }
+.im-items td { padding: 14px 0; font-size: 13px; vertical-align: middle; border-bottom: 1px solid #f0e6ef }
+.im-items tbody tr:last-child td { border-bottom: 0 }
+.im-items .c { text-align: center } .im-items .r { text-align: right }
+.im-items td.n { color: #6e5b6e } .im-items td.d { font-weight: 700; line-height: 1.35; padding-right: 6px; overflow-wrap: anywhere }
+.im-items td.d small { display: block; font-weight: 500; font-size: 10.5px; color: #b42323 }
+.im-items td.m { color: #5c4a5c } .im-items td.b { font-weight: 800 }
+.im-sum { margin-top: 8px; padding-top: 12px; border-top: 1px solid #eadfea }
+.im-sum p, .im-pay p { display: flex; justify-content: space-between; gap: 10px; margin: 0 0 10px; font-size: 13px; color: #4d3b4d }
+.im-sum b { font-weight: 500; color: #2a0a2a }
+.im-total { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 12px; padding: 16px 16px; border-radius: 14px; background: linear-gradient(135deg, #5a1560, #330533); color: #fff }
+.im-total span { font-size: 11px; font-weight: 800; letter-spacing: .12em }
+.im-total b { font-size: 21px; font-weight: 900; color: #f3d9a0 }
+.im-pay p { font-size: 11.5px; color: #6e5b6e; margin-bottom: 6px }
+.im-pay p b { font-weight: 800; color: #2a0a2a }
+.im-pay p.sub { padding-left: 10px } .im-pay p.sub b { font-weight: 600 }
+.im-pay p.strong span { color: #2a0a2a; font-weight: 700 }
+.im-words { margin: 0; font-size: 12.5px; font-weight: 700; font-style: italic; color: #330533; line-height: 1.45 }
+.im-note { margin: 10px 0 0; font-size: 11.5px; color: #6e5b6e }
+.im-cg { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; font-size: 11px; color: #6e5b6e } .im-cg svg { color: #b08a3e; flex: none }
+.im-foot { padding: 20px 18px 22px; background: #fbf6ee; border-top: 1px solid #f0e6ef; text-align: center }
+.im-foot p { margin: 0 0 6px; font-size: 10.5px; color: #7a687a; overflow-wrap: anywhere }
+.im-foot .im-thanks { margin-bottom: 10px; font-size: 13.5px; font-weight: 700; color: #2a0a2a }
+.im-foot .im-pw { margin: 8px 0 0; font-size: 9.5px } .im-foot .im-pw b { color: #330533 }

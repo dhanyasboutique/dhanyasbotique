@@ -75,14 +75,14 @@ Dhanyas Boutique is a designer clothing and tailoring boutique based in Kumbakon
 - Minor alterations after delivery are free of charge within 7 days if the garment does not match the agreed measurements. Changes to the design or measurements requested after work has started may be charged.
 - Garments ready for collection should be picked up within 30 days. We are not responsible for items left uncollected beyond 60 days.
 
-## 5. Shipping, returns and exchanges
-Delivery timelines and charges are shown at checkout. If an item arrives damaged or incorrect, please contact us within 48 hours of delivery with photos and we will make it right. Custom-stitched, altered and made-to-measure garments cannot be returned or exchanged unless they arrive damaged or differ from what was agreed.
+## 5. Shipping and returns
+Delivery timelines and charges are shown at checkout. If an item arrives damaged or incorrect, please contact us within 48 hours of delivery with photos and we will make it right. Custom-stitched, altered and made-to-measure garments cannot be returned unless they arrive damaged or differ from what was agreed.
 
 ## 6. Your account
 You are responsible for keeping your password safe and for all activity on your account. Please tell us straight away if you believe someone else has used your account.
 
 ## 7. Offers and coupons
-Coupons and offers apply only under their stated conditions, cannot be exchanged for cash, and may be withdrawn at any time. Only one coupon can be used per order unless stated otherwise.
+Coupons and offers apply only under their stated conditions, cannot be converted to cash, and may be withdrawn at any time. Only one coupon can be used per order unless stated otherwise.
 
 ## 8. Intellectual property
 All photographs, designs, logos and text on this website belong to Dhanyas Boutique and may not be copied or used without our written permission.

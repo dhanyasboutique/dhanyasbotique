@@ -21,7 +21,7 @@ export function Shop() {
     description: `Browse the full ${BRAND} collection: sarees, lehengas, salwar suits, kurtas, blouses, dupattas and festive wear, delivered across India.`,
     jsonLd: breadcrumbs([['Home', '/'], ['Shop', '/shop']]),
   });
-  return <Catalog title="The Collection" eyebrow="SHOP" intro="Every piece, in one place." banner="shop" emptyNote="The collection is being prepared." />;
+  return <Catalog title="The Collection" eyebrow="THE SHOP" intro="Every piece, in one place." banner="shop" emptyNote="The collection is being prepared." />;
 }
 
 // The Categories page: the same plain list as the desktop "Categories" menu (names only, admin's order), no photo cards.
@@ -33,6 +33,8 @@ export function Collections() {
   useSeo({ title: `Shop by Category | ${BRAND}`, path: '/collections', description: `Explore ${BRAND} by category: sarees, salwar suits, kurtas, lehengas, blouses, dupattas, couple combos and festive wear.`, jsonLd: breadcrumbs([['Home', '/'], ['Categories', '/collections']]) });
   return (
     <div className="catalog">
+      <header className="cat-hero desk-only"><div className="cat-hero-in"><p className="eyebrow">THE SHOP</p><p className="serif cat-h1" aria-hidden="true">Shop by <em>category</em></p>
+        <p className="cat-count">{rows.length ? `${rows.length} categories · sarees, lehengas, salwar suits and more` : '\u00a0'}</p></div></header>
       <section className="catlist" aria-labelledby="catlist-h">
         <h1 id="catlist-h">CATEGORIES</h1>
         {status === 'loading' && <p className="muted">Loading categories…</p>}

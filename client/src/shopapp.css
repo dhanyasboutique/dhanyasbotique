@@ -101,7 +101,7 @@
   .pdp-wrap .sticky-buy * { color: var(--app-ink) }
   .pdp-wrap .sticky-buy button, .pdp-wrap .sticky-buy .btn { margin-left: auto; height: 46px; padding: 0 22px !important; border-radius: 12px !important; border: 0 !important; background: linear-gradient(135deg, #f1d79c, #c9a05a) !important; color: var(--app-ink) !important; font-weight: 800 !important; letter-spacing: .06em !important }
   .pdp .related { padding: 24px 0 0 !important; background: none !important }
-  .pdp .related h2, .pdp .related .serif { color: var(--app-gold2) !important; padding: 0 18px }
+  .pdp .related h2, .pdp .related .serif { color: #330533 !important; padding: 0 18px }
 
   /* ---------- wishlist ---------- */
   .catalog:has(.ph-title) .empty { padding: 30px 18px !important }
@@ -515,7 +515,7 @@ html body .gallery .stage, html body .quick .quick-media { background: #f1e9dd !
   .site-footer .foot-pol { display: flex; flex-wrap: wrap; gap: 6px 18px }
   /* product page: "Complete the look" / "More from …" sit close under the details, compact heading */
   .pdp-wrap .related { padding: 18px 0 8px !important; margin: 0 !important; background: transparent !important }
-  .pdp-wrap .related h2 { font-size: 20px !important; line-height: 1.2 !important; padding: 0 18px !important; margin: 0 0 4px !important; color: var(--app-gold) !important; letter-spacing: 0 !important }
+  .pdp-wrap .related h2 { font-size: 20px !important; line-height: 1.2 !important; padding: 0 18px !important; margin: 0 0 4px !important; color: #330533 !important; letter-spacing: 0 !important }
   .pdp-wrap .related:last-of-type { padding-bottom: calc(90px + env(safe-area-inset-bottom)) !important }
 }
 @media (max-width: 699px) {

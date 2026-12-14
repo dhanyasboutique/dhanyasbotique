@@ -100,7 +100,7 @@ export function OrderHistory({ tick, manager, openInvoice, onChanged }) {
         return <div className="dpos-kpis">
           {k('Orders', (rows || []).length, `${live.length} active · ${voided} voided`)}
           {k('Sales', money(sales), live.length ? `Average bill ${money(Math.round(sales / live.length))}` : 'No bills yet')}
-          {k('With returns', returned, returned ? 'Bills with a return or exchange' : 'No returns')}
+          {k('With returns', returned, returned ? 'Bills with a return' : 'No returns')}
           {k('Online orders', (rows || []).filter(r => r.isWeb).length, 'Placed on the website')}
         </div>;
       })()}
@@ -276,7 +276,7 @@ function EditInvoice({ sale, onClose, onSaved }) {
           </div>, 'ei-totalc')}
         </div>
         {err && <p className="dpos-err" role="alert">{err}</p>}
-        <div className="ei-foot"><span className="ei-hint">Exchange? Use <b>Return</b> and choose “Exchange”.</span><button type="button" className="dpos-btn ghost" onClick={onClose}>Cancel</button><button className="dpos-btn" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button></div>
+        <div className="ei-foot"><button type="button" className="dpos-btn ghost" onClick={onClose}>Cancel</button><button className="dpos-btn" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button></div>
       </form>
     </Modal>
   );

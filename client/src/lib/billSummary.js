@@ -102,6 +102,6 @@ export function returnRows(ret) {
   if (ret.refundMode === 'split') rows.push(...modeRows(split));
   rows.push({ label: 'Amount refunded', value: ret.total, kind: 'strong' });
   if (ret.deliveryFee > 0) rows.push({ label: 'Delivery charge paid (not refunded)', value: ret.deliveryFee, kind: 'muted' });
-  rows.push({ label: 'Delivery charges are not refunded on returns or exchanges', value: null, kind: 'muted' });
+  rows.push({ label: 'Delivery charges are not refunded on returns', value: null, kind: 'muted' });
   return rows;
 }

@@ -19,12 +19,26 @@ export function Wishlist() {
     return () => { dead = true };
   }, [key]); // eslint-disable-line
   const shown = items?.filter(p => wish.includes(p.slug));
+  // Best sellers under the saved pieces, so a short (or empty) wishlist never looks bare. Featured pieces top it up.
+  const [picks, setPicks] = useState([]);
+  useEffect(() => {
+    let dead = false;
+    Promise.all([api('/products?flag=best&stock=1&limit=12').catch(() => ({})), api('/products?featured=1&stock=1&limit=12').catch(() => ({}))])
+      .then(([best, feat]) => { if (dead) return; const all = [...(best.items || []), ...(feat.items || [])]; setPicks(all.filter((p, i) => all.findIndex(x => x.slug === p.slug) === i)) });
+    return () => { dead = true };
+  }, []);
+  const more = picks.filter(p => !wish.includes(p.slug)).slice(0, 8);
   return (
     <div className="catalog">
-      <header className="cat-hero"><div className="cat-hero-in"><p className="eyebrow">WISHLIST</p><h1 className="serif">Saved for later.</h1><p className="ph-title">My Wishlist {shown ? `(${shown.length})` : ''}</p></div></header>
+      <header className="cat-hero"><div className="cat-hero-in"><p className="eyebrow">WISHLIST</p><h1 className="serif">Saved for <em>later.</em></h1><p className="ph-title">My Wishlist {shown ? `(${shown.length})` : ''}</p></div></header>
       {!shown && <p className="muted page-pad">Loading…</p>}
       {shown && !shown.length && <div className="empty"><p className="serif big">Nothing saved yet.</p><p className="muted">Tap the heart on any piece to keep it here.</p><Link className="btn" to="/shop">EXPLORE THE COLLECTION</Link></div>}
       <div className="pgrid cols-3">{shown?.map(p => <ProductCard key={p.id} p={p} />)}</div>
+      {shown && more.length > 0 && (
+        <section className="related wish-more" aria-labelledby="wish-more-h">
+          <h2 id="wish-more-h" className="serif">{shown.length ? 'You may also love' : 'Our best sellers'}</h2>
+          <div className="pgrid cols-4">{more.map(p => <ProductCard key={p.id} p={p} />)}</div>
+        </section>)}
     </div>
   );
 }

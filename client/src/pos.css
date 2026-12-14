@@ -2262,7 +2262,7 @@ html body div.dpos .ei-colL > .ei-card:last-child { flex: 1 0 auto }
 html body div.dpos .ei-colR > .ei-card:has(textarea) { flex: 1 0 auto; grid-template-rows: auto 1fr; align-content: stretch }
 html body div.dpos .ei-colR textarea { height: 100% !important; min-height: 56px !important; resize: none }
 
-/* Return, Exchange and Edit bill: one shared window (white header, section cards, pinned footer). */
+/* Return and Edit bill: one shared window (white header, section cards, pinned footer). */
 html body div.dpos-modal > div.dpos-sheet.cm.cm { width: min(1020px, 96vw) !important; max-width: none !important; max-height: 94vh; overflow-y: auto; padding: 0 16px 0 !important; border-radius: 16px; background: #fff }
 html body div.dpos-modal > div.dpos-sheet.cm > .dpos-mhead { position: sticky; top: 0; z-index: 5; margin: 0 -16px 12px !important; padding: 0 16px !important; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff !important; border-bottom: 1px solid #e8e2ea; border-radius: 0 }
 html body div.dpos-modal > div.dpos-sheet.cm > .dpos-mhead b { color: #1a1420 !important; font-size: 16px !important; font-weight: 800 }
@@ -2309,7 +2309,7 @@ html body div.dpos-modal .rrp-two > .rrp-foot button { height: 40px; min-height:
 html body div.dpos-modal .rrp-two > .rrp-foot .dpos-cta { width: auto; padding: 0 22px; box-shadow: none; font-size: 12px }
 @media (max-width: 760px) { html body div.dpos-modal .rrp.rrp-two { grid-template-columns: 1fr; gap: 8px } }
 
-/* Edit, Return, Exchange (and receive payment): the same box as Add Product. Purple header, white left panel, cream right panel. */
+/* Edit, Return (and receive payment): the same box as Add Product. Purple header, white left panel, cream right panel. */
 html body div.dpos-modal > div.dpos-sheet.cm.cm > .dpos-mhead { margin-bottom: 0 !important; padding: 14px 22px !important; min-height: 70px; background: #330533 !important; border: 0; border-radius: 16px 16px 0 0 }
 html body div.dpos-modal > div.dpos-sheet.cm.cm > .dpos-mhead b { color: #fff !important; font-size: 17px !important }
 html body div.dpos-modal > div.dpos-sheet.cm.cm > .dpos-mhead b::before { content: none }

@@ -908,3 +908,36 @@ html body .overlay-root .drawer .drawer-foot .bag-totals .bt-total { margin-top:
 .drawer .bt-mini[open] summary span:first-child::after { content: ' ▴' }
 html body .overlay-root .drawer .drawer-foot .bag-go { height: 42px !important; min-height: 0 !important; margin: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; display: grid; place-items: center }
 html body .overlay-root .drawer .drawer-foot .link-u { min-height: 0 !important; margin: 0 auto !important; padding: 2px 0 !important; font-size: 12px }
+
+/* ---- Shop, category, search, wishlist and Categories pages on desktop: compact header (eyebrow with a rule, a large
+   heading whose last word is gold, the count line) and one row of search + category + sort underneath. Phones keep their own layout. ---- */
+.cat-count, .catalog .desk-only { display: none }
+@media (max-width: 699px) { .catalog .cat-bar { display: contents } .catalog .cat-hero h1 em { font-style: inherit; color: inherit } }
+@media (min-width: 700px) {
+  html body .catalog .cat-hero, html body .catalog .cat-hero.with-banner { display: block; min-height: 0; width: auto; max-width: none; margin: 0; padding: 44px var(--pad) 0; border: 0; border-radius: 0; background: none; box-shadow: none }
+  html body .catalog .cat-hero::before, html body .catalog .cat-hero::after, html body .catalog .cat-hero-in::after { display: none }
+  html body .catalog .cat-hero-in { display: block; padding: 0; margin: 0; max-width: none }
+  html body .catalog .cat-hero .eyebrow { display: flex; align-items: center; gap: 16px; margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .3em; color: #6e5b6e }
+  html body .catalog .cat-hero .eyebrow::before { content: ''; width: 30px; height: 1px; background: currentColor }
+  html body .catalog .cat-hero h1, html body .catalog .cat-hero .cat-h1 { margin: 16px 0 12px; font-family: var(--serif); font-weight: 600; font-size: clamp(46px, 4.7vw, 76px); line-height: 1.04; letter-spacing: -.015em; color: #330533; text-transform: none }
+  html body .catalog .cat-hero h1 em, html body .catalog .cat-hero .cat-h1 em { font-style: normal; color: #b08a3e }
+  html body .catalog .cat-hero .cat-intro, html body .catalog .cat-hero .ph-title { display: none }
+  html body .catalog .cat-count { display: block; margin: 0; font-size: 17px; color: #3d2b3d }
+  html body .catalog .desk-only { display: block }
+  html body .catalog:has(.desk-only) .catlist h1 { display: none }
+  html body .catalog .catlist { padding-top: 30px }
+  html body .catalog .cat-bar { display: flex; align-items: center; gap: 16px; width: auto; max-width: none; margin: 28px 0 34px; padding: 0 var(--pad) }
+  html body .catalog .cat-bar .cat-search { flex: 1; max-width: none; margin: 0; padding: 0 }
+  html body .catalog .cat-bar .cat-search svg { left: 22px; color: #3d2b3d }
+  html body .catalog .cat-bar .cat-search input { height: 56px; padding-left: 54px !important; border: 1px solid rgba(176, 138, 62, .55) !important; background: #fffdf8 !important; font-size: 17px; box-shadow: none !important }
+  html body .catalog .cat-bar .cat-search .cs-x { right: 12px }
+  html body .catalog .cat-bar .cat-tabs { display: none }
+  html body .catalog .cat-bar .toolbar { position: static; flex: none; display: block; padding: 0; margin: 0; border: 0; background: none; backdrop-filter: none }
+  html body .catalog .cat-bar .toolbar > p { display: none }
+  html body .catalog .cat-bar .toolbar-r { display: flex; align-items: center; gap: 16px }
+  html body .catalog .cat-bar .cat-sel { display: block }
+  html body .catalog .cat-bar .sel { position: relative }
+  html body .catalog .cat-bar .sel::after { content: '▾'; position: absolute; right: 22px; top: 50%; transform: translateY(-50%); font-size: 16px; color: #3d2b3d; pointer-events: none }
+  html body .catalog .cat-bar .sel select { -webkit-appearance: none; appearance: none; width: 240px; height: 56px; padding: 0 46px 0 22px; border-radius: 999px; border: 1px solid rgba(176, 138, 62, .55); background: #fffdf8; color: #2a0a2a; font-size: 17px; cursor: pointer }
+  html body .catalog .cat-bar .sel select:focus, html body .catalog .cat-bar .cat-search input:focus { outline: none; border-color: #b08a3e !important; box-shadow: 0 0 0 3px rgba(198, 160, 82, .18) !important }
+}

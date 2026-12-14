@@ -189,7 +189,7 @@ function AdvanceThermal({ sale, shop, paper }) {
       <ThItems items={sale.items} incl={!!(sale.isGst && sale.tax > 0 && (sale.taxInclusive ?? sale.gstInclusive))} />
       <hr />
       {row(`Items: ${sale.items.length}   Qty: ${qty}`, money(rows[0].value))}
-      {extras.filter(r => r.label !== 'TAXABLE VALUE' && !/^total gst/i.test(r.label)).map((r, n) => <div key={n}>{row(thLabel(r.label), r.value < 0 ? `-${money(-r.value)}` : money(r.value))}</div>)}
+      {extras.filter(r => r.label !== 'TAXABLE VALUE' && !/^total gst/i.test(r.label)).map((r, n) => <div key={n}>{row(thLabel(r.label, paper), r.value < 0 ? `-${money(-r.value)}` : money(r.value))}</div>)}
       <hr className="dbl" />
       {row('TOTAL', money(sale.total), 'tot')}
       <hr className="dbl" />
@@ -208,7 +208,8 @@ function AdvanceThermal({ sale, shop, paper }) {
 // Thermal receipt helpers: a dd-mm-yyyy date, a 12-hour clock, and the item table. On an 80 mm roll the item name sits in the
 // first column (wrapping between words); on a narrow 58 mm roll it gets its own line, with Qty / Rate / Amount under it.
 // short receipt labels: "Coupon FEST5 @ 5%", "Manual Discount @ 5%", "CGST @ 2.5%"
-const thLabel = l => {
+const thLabel = (l, paper) => String(paper) === '58' ? thLabel0(l).replace('Manual Discount', 'Manual Disc.') : thLabel0(l);
+const thLabel0 = l => {
   const c = l.match(/^Coupon discount( reversed)? \(([^·)\s]+)(?:\s*·\s*([\d.]+%))?\)$/);
   if (c) return `Coupon ${c[2]}${c[1] ? ' rev.' : ''}${c[3] ? ` @ ${c[3]}` : ''}`;
   const m = l.match(/^Manual discount( reversed)?(?: \(([\d.]+%)\))?$/);
@@ -221,9 +222,12 @@ const thTime = t => t ? new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolka
 function ThItems({ items, incl = false }) {
   const line = i => incl ? (i.lineTotal || 0) + (i.tax || 0) : i.lineTotal, unit = i => incl ? Math.round(line(i) / (i.quantity || 1)) : i.unitPrice;
   const name = i => `${i.name}${i.variant?.size ? ` (${i.variant.size})` : ''}`;
+  // receipt style: "Item ... Amount" heading; each item's name on its own line, then "qty x rate" with the amount on the right
   return (
-    <table className="inv-tt two"><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
-      <tbody>{items.map((i, n) => <Fragment key={n}><tr className="tt-name"><td colSpan={4}>{name(i)}</td></tr><tr className="tt-nums"><td /><td>{i.quantity}</td><td>{num2(unit(i))}</td><td>{num2(line(i))}</td></tr></Fragment>)}</tbody></table>);
+    <div className="th-items">
+      <div className="inv-tr b th-ih"><span>Item</span><span>Amount</span></div>
+      {items.map((i, n) => <div key={n} className="th-it"><p className="th-nm">{name(i)}</p><div className="inv-tr th-qr"><span>{i.quantity} x {num2(unit(i))}</span><span>{num2(line(i))}</span></div></div>)}
+    </div>);
 }
 
 // The thermal roll receipt (58 or 80 mm): shop header, TAX INVOICE, bill details, an Item / Qty / Rate / Amount table,
@@ -237,7 +241,12 @@ export function Thermal({ sale, shop, paper }) {
   const qty = sale.items.reduce((n, i) => n + i.quantity, 0);
   const pre = rows.slice(0, t).filter(r => !/^sub ?total/i.test(r.label) && r.label !== 'TAXABLE VALUE' && !/^total gst/i.test(r.label));
   const post = rows.slice(t + 1).flatMap(r => {
-    if (/^Payment: /.test(r.label) && r.value == null) return { label: 'Paid Via:', value: r.label.replace('Payment: ', ''), text: true };
+    // "Paid Via: Split" (each mode and amount is listed under it)
+    if (/^Payment: /.test(r.label) && r.value == null) return { label: 'Paid Via:', value: r.label.replace('Payment: ', '').replace(/ \(.*\)$/, ''), text: true };
+    // "Less: returned" with the return number on the line under it
+    const ret = r.label.match(/^Less: returned \((.+)\)$/);
+    if (ret) return [{ ...r, label: 'Less: returned:' }, { label: ret[1], value: null, kind: 'paysub', text: true }];
+    if (r.label === 'NET AFTER RETURNS') return { ...r, label: 'Net after returns:' };
     if (r.label === 'Amount paid' || r.label === 'Amount paid so far') return { ...r, label: 'Total Paid:', kind: 'strong' };
     const [l, when] = r.label.replace('Deposit Paid', 'Advance Paid').replace('Final Balance Paid', 'Balance Paid').replace('Remaining Balance (Fully Settled)', 'Balance Due').split(/ · (?=\d{2} )/);
     const via = r.value != null && r.note ? ` (${r.note.split(' + ').map(m => /gpay|upi/i.test(m) ? 'GPay' : m.charAt(0) + m.slice(1).toLowerCase()).join(' + ')})` : '';
@@ -262,7 +271,7 @@ export function Thermal({ sale, shop, paper }) {
       <ThItems items={sale.items} incl={!!(sale.isGst && sale.tax > 0 && (sale.taxInclusive ?? sale.gstInclusive))} />
       <hr />
       {row(`Items: ${sale.items.length}   Qty: ${qty}`, money(rows[0].value))}
-      {pre.map((r, n) => <div key={n}>{row(thLabel(r.label), amt2(r.value))}</div>)}
+      {pre.map((r, n) => <div key={n}>{row(thLabel(r.label, paper), amt2(r.value))}</div>)}
       <hr className="dbl" />
       {row('TOTAL', money(sale.total), 'tot')}
       <hr className="dbl" />

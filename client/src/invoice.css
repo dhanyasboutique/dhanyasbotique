@@ -585,3 +585,13 @@ html body article.bill-doc.bd2 .bd-left > .bd-pay { display: block; margin-top: 
 html body article.bill-doc.bd2 .bd-left > .bd-pay > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 0; font-size: 13px }
 html body article.bill-doc.bd2 .bd-left > .bd-pay > div > b { text-align: right; font-size: 13px }
 html body article.bill-doc.bd2 .bd-left > .bd-pay .sub { padding-left: 12px }
+/* thermal items: name line, then "qty x rate" and the amount */
+.inv-th .th-items .th-ih { margin-bottom: 4px }
+.inv-th .th-items .th-it { padding: 3px 0 }
+.inv-th .th-items .th-nm { margin: 0; font-weight: 700; text-align: left; overflow-wrap: break-word }
+.inv-th .th-items .th-qr { margin: 1px 0 0 !important; padding-left: 2ch }
+.inv-th .th-items .th-qr > span:first-child { max-width: none !important; white-space: nowrap }
+/* thermal label/value rows: the label keeps the room it needs; long values wrap on their own side */
+html body .inv-th .inv-tr > span:first-child { flex: 1 1 auto; min-width: 0; max-width: none }
+html body .inv-th .inv-tr > span:last-child { flex: none }
+html body .inv-th.w58 .inv-tr { gap: 6px !important }

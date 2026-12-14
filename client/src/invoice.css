@@ -380,3 +380,13 @@ html:has(.inv-page), html:has(.inv-page) body { background: #f6f6f7 }
   .inv-page:not(.mob-on) { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: 12px 6px }
   .inv-page:not(.mob-on) > .bill-doc { flex: none; margin: 0 auto }
 }
+/* thermal advance receipt: each item name on its own full-width line, Qty / Rate / Amount on the line under it */
+.inv-tt tr.tt-name td { text-align: left; padding: 5px 0 0; overflow-wrap: break-word; word-break: normal; white-space: normal }
+.inv-tt tr.tt-nums td { padding-top: 0 }
+/* thermal (reference layout): a wider Item column, tight number columns, and the TOTAL line kept on one line */
+.inv-th .inv-tt th + th, .inv-th .inv-tt td + td { padding-left: .6ch }
+.inv-th .inv-tt th:nth-child(2) { width: 4ch } .inv-th .inv-tt th:nth-child(3) { width: 10ch } .inv-th .inv-tt th:nth-child(4) { width: 10.5ch }
+.inv-th .inv-tt td:first-child { overflow-wrap: break-word; word-break: normal }
+.inv-th .inv-tr.tot { flex-wrap: nowrap; gap: 8px; font-size: 15px }
+.inv-th .inv-tr.tot > span:first-child { white-space: nowrap }
+.inv-th.w58 .inv-tr.tot { font-size: 12.5px }

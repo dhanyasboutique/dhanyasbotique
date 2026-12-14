@@ -137,3 +137,21 @@ test('advance orders: split deposit and split balance show on the bill; stock is
   const pub = await client()('GET', `/invoice/${s.shareToken}`);
   assert.deepEqual(pub.body.sale.advance.balanceSplit, split);
 });
+
+test('advance orders with a coupon: the code is kept (receipt and final bill), its use is counted once, and freed on cancel', async () => {
+  const o = client(); await o('POST', '/auth/login', { email: 'owner@test.dev', password: 'OwnerPass123!' });
+  assert.equal((await o('POST', '/admin/pos/coupons', { code: 'ADV10', discountType: 'percent', discountValue: 10 })).status, 201);
+  const used = async () => (await db.query("SELECT used_count AS n FROM pos_coupons WHERE code = 'ADV10'")).rows[0].n;
+  const body = { items: [{ name: 'Lehenga stitching', price: 1000000, qty: 1 }], customerName: 'Lalith', customerPhone: '89253 06434', couponCode: 'adv10', deposit: 100000, depositMode: 'card' };
+  assert.equal((await o('POST', '/admin/pos/advances', { ...body, couponCode: 'NOPE' })).status, 400, 'an unknown coupon is refused');
+  const a = (await o('POST', '/admin/pos/advances', body)).body;
+  assert.equal(a.couponCode, 'ADV10'); assert.equal(a.discount, 100000); assert.equal(a.discountType, 'percent'); assert.equal(a.total, 900000);
+  assert.equal(await used(), 1, 'counted at booking');
+  const fin = await o('POST', `/admin/pos/advances/${a.code}/finalize`, { balanceMode: 'cash' });
+  assert.equal(fin.status, 200, JSON.stringify(fin.body));
+  assert.equal(fin.body.sale.couponCode, 'ADV10', 'the final bill shows the coupon'); assert.equal(fin.body.sale.total, 900000);
+  assert.equal(await used(), 1, 'not counted a second time when billed');
+  const b = (await o('POST', '/admin/pos/advances', body)).body; assert.equal(await used(), 2);
+  assert.equal((await o('PATCH', `/admin/pos/advances/${b.code}/status`, { status: 'cancelled' })).status, 200);
+  assert.equal(await used(), 1, 'a cancelled order frees its coupon use');
+});

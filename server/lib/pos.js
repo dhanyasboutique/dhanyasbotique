@@ -184,8 +184,8 @@ export async function createSale(db, user, d) {
     const invoice = await db.tx(async t => {
       const lines = await resolveLines(t, d.items, { trusted: !!d.trusted });
 
-      let { discountType, discountValue } = d, couponCode = null;
-      if (d.couponCode) {
+      let { discountType, discountValue } = d, couponCode = d.bookedCoupon ?? null; // bookedCoupon: an advance order's coupon, already checked and counted
+      if (d.couponCode && !couponCode) {
         const c = await one(t, 'SELECT * FROM pos_coupons WHERE upper(code) = upper($1) FOR UPDATE', [d.couponCode]);
         const problem = couponProblem(c, lines.reduce((s, l) => s + l.price * l.qty, 0));
         if (problem) throw new HttpError(400, problem, 'bad_coupon');
@@ -330,6 +330,8 @@ export async function report(db, from, to, channel = 'retail', gst = 'all', sour
   const byMethod = {};
   for (const m of ['cash', 'upi', 'card']) byMethod[m] = await one(db, `SELECT COUNT(*) FILTER (WHERE s.pay_${m} > 0)::int AS bills, COALESCE(SUM(s.pay_${m}), 0)::int AS amount FROM pos_sales s WHERE ${done} AND s.channel = $3 AND ${dayExpr} BETWEEN $1::date AND $2::date${g}${src}`, p);
   for (const m of ['cash', 'upi', 'card']) byMethod[m].refunded = retBy[m] || 0;
+  // bills paid with more than one method (their parts are already counted under each method above)
+  const splitBills = await one(db, `SELECT COUNT(*)::int AS bills, COALESCE(SUM(s.total_amount), 0)::int AS amount FROM pos_sales s WHERE ${done} AND s.channel = $3 AND s.payment_mode = 'split' AND ${dayExpr} BETWEEN $1::date AND $2::date${g}${src}`, p);
   const grossRevenue = totals.revenue;
   totals.revenue -= ret.total; totals.tax -= ret.tax; totals.cash -= retBy.cash; totals.upi -= retBy.upi; totals.card -= retBy.card;
   totals.gstSales -= retBy.gst; totals.nonGstSales -= retBy.nonGst; totals.offlineSales -= retBy.offline; totals.onlineSales -= retBy.online;
@@ -368,7 +370,7 @@ export async function report(db, from, to, channel = 'retail', gst = 'all', sour
   const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setUTCDate(mon.getUTCDate() + i); return (wk.find(r => r.day === iso(d))?.revenue ?? 0) - (retWeek.find(r => r.day === iso(d))?.revenue ?? 0) });
   const jan1 = new Date(Date.UTC(year, 0, 1)), weekNo = Math.ceil(((t - jan1) / 86400000 + ((jan1.getUTCDay() + 6) % 7) + 1) / 7);
   return { from, to, channel, gst, source, payment, ...totals, grossRevenue, returned: ret, returnedBy: retBy, units: unitsNet, expenses, expenseByCategory, costs, cogs: costs.soldCost, gross: totals.revenue - costs.soldCost, net: totals.revenue - costs.soldCost - expenses, average: totals.bills ? Math.round(totals.revenue / totals.bills) : 0,
-    topProduct: products[0]?.name ?? null, daily, products, allProducts, byMethod, coupons, discountedList, year, monthly, week, weekNo };
+    topProduct: products[0]?.name ?? null, daily, products, allProducts, byMethod, splitBills, coupons, discountedList, year, monthly, week, weekNo };
 }
 
 // ---- expenses ----
@@ -499,12 +501,34 @@ export async function shopInfo(db) {
 const advCols = `a.code, a.status, a.customer_name AS "customerName", a.customer_phone AS "customerPhone", a.customer_address AS "customerAddress",
   a.is_gst AS "isGst", a.gst_rate AS "gstRate", a.discount_type AS "discountType", a.discount_value AS "discountValue", a.delivery_fee AS "deliveryFee",
   a.subtotal, a.discount_amount AS discount, a.tax_amount AS tax, a.total_amount AS total, a.deposit, (a.total_amount - a.deposit) AS balance, a.deposit_mode AS "depositMode", to_jsonb(a) -> 'deposit_split' AS "depositSplit",
-  a.delivery_date::text AS "deliveryDate", a.notes, a.finalized_invoice AS "invoiceNo", a.created_at AS "createdAt", a.finalized_at AS "finalizedAt", a.cancelled_at AS "cancelledAt"`;
+  a.delivery_date::text AS "deliveryDate", to_jsonb(a) ->> 'coupon_code' AS "couponCode", a.notes, a.finalized_invoice AS "invoiceNo", a.created_at AS "createdAt", a.finalized_at AS "finalizedAt", a.cancelled_at AS "cancelledAt"`;
+
+// Migration 044 adds pos_advances.coupon_code; until it is applied the coupon still sets the discount, only its code is not kept.
+let advCouponKnown = false, advCouponAt = 0;
+async function hasAdvanceCoupon(q) {
+  if (advCouponKnown) return true;
+  if (Date.now() - advCouponAt < 60_000) return false;
+  advCouponAt = Date.now();
+  advCouponKnown = !!(await one(q, `SELECT 1 AS x FROM information_schema.columns WHERE table_name = 'pos_advances' AND column_name = 'coupon_code'`));
+  return advCouponKnown;
+}
 
 export async function createAdvance(db, user, d) {
   const code = await db.tx(async t => {
     const lines = await resolveLines(t, d.items, { checkStock: true });
-    const bill = computeBill(lines, { isGst: d.isGst, gstRate: d.gstRate ?? null, discountType: d.discountType, discountValue: d.discountValue, deliveryFee: d.deliveryFee, inclusive: !!d.gstInclusive });
+    // a coupon is checked and its use counted now, like on a normal bill; the order keeps its code
+    let { discountType, discountValue } = d, couponCode = null;
+    if (d.couponCode) {
+      const c = await one(t, 'SELECT * FROM pos_coupons WHERE upper(code) = upper($1) FOR UPDATE', [d.couponCode]);
+      const problem = couponProblem(c, lines.reduce((s, l) => s + l.price * l.qty, 0));
+      if (problem) throw new HttpError(400, problem, 'bad_coupon');
+      const access = await couponAccessProblem(t, c, d.customerPhone);
+      if (access) throw new HttpError(400, access, 'bad_coupon');
+      ({ discount_type: discountType, discount_value: discountValue, code: couponCode } = c);
+      await t.query('UPDATE pos_coupons SET used_count = used_count + 1 WHERE id = $1', [c.id]);
+    }
+    d = { ...d, discountType, discountValue };
+    const bill = computeBill(lines, { isGst: d.isGst, gstRate: d.gstRate ?? null, discountType, discountValue, deliveryFee: d.deliveryFee, inclusive: !!d.gstInclusive });
     if (d.deposit > bill.total) throw new HttpError(400, 'The advance cannot be more than the bill total', 'bad_deposit');
     const dep = splitOf(d.depositMode, d.deposit, d.depositSplit, 'deposit');
     const depModes = Object.keys(dep).filter(k => dep[k] > 0);
@@ -523,6 +547,7 @@ export async function createAdvance(db, user, d) {
       [number, d.customerName, d.customerPhone, d.customerAddress ?? '', d.isGst, d.isGst ? (d.gstRate ?? null) : null, d.discountType, d.discountValue, d.deliveryFee, JSON.stringify(items),
         bill.subtotal, bill.discount, bill.tax, bill.total, d.deposit, depositMode, d.deliveryDate ?? null, d.notes ?? null, user.id, !!d.gstInclusive]);
     if (depModes.length > 1) await t.query('UPDATE pos_advances SET deposit_split = $2 WHERE code = $1', [number, JSON.stringify(dep)]);
+    if (couponCode && await hasAdvanceCoupon(t)) await t.query('UPDATE pos_advances SET coupon_code = $2 WHERE code = $1', [number, couponCode]);
     const ph = normPhone(d.customerPhone);
     if (ph) await t.query(`INSERT INTO pos_customers (name, phone, dob) VALUES ($1,$2,$3) ON CONFLICT (phone) DO UPDATE SET name = COALESCE(NULLIF(EXCLUDED.name, ''), pos_customers.name), dob = COALESCE(EXCLUDED.dob, pos_customers.dob), updated_at = now()`, [d.customerName, ph, d.customerDob ?? null]);
     await audit(t, user.id, 'pos.advance.create', 'pos_advance', number, { total: bill.total, deposit: d.deposit });
@@ -549,6 +574,8 @@ export async function setAdvanceStatus(db, user, code, status) {
   if (a.status === 'completed') throw new HttpError(409, 'This advance order is already billed', 'already_completed');
   if (a.status === 'cancelled') throw new HttpError(409, 'This advance order was cancelled', 'cancelled');
   await db.query("UPDATE pos_advances SET status = $2, cancelled_at = CASE WHEN $2 = 'cancelled' THEN now() ELSE NULL END WHERE id = $1", [a.id, status]);
+  const cc = status === 'cancelled' ? (await one(db, "SELECT to_jsonb(a) ->> 'coupon_code' AS c FROM pos_advances a WHERE a.id = $1", [a.id]))?.c : null;
+  if (cc) await db.query('UPDATE pos_coupons SET used_count = GREATEST(used_count - 1, 0) WHERE upper(code) = upper($1)', [cc]);
   await audit(db, user.id, 'pos.advance.' + status, 'pos_advance', code);
   return getAdvance(db, code);
 }
@@ -569,7 +596,7 @@ export async function finalizeAdvance(db, user, code, { balanceMode, balanceSpli
     idempotencyKey: `advance-${a.id}-final`, channel: 'retail', source: 'offline', trusted: true,
     items: a.items.map(i => i.variantId ? { variantId: i.variantId, qty: i.qty, price: i.price, taxRate: i.taxRate, ...(i.measure ? { measure: i.measure } : {}) } : { name: i.name, sku: i.sku, price: i.price, qty: i.qty, taxRate: i.taxRate, ...(i.measure ? { measure: i.measure } : {}) }),
     customerName: a.customer_name, customerPhone: a.customer_phone, customerAddress: a.customer_address, isGst: a.is_gst, gstRate: a.gst_rate ?? undefined, gstInclusive: a.gst_inclusive,
-    discountType: a.discount_type, discountValue: a.discount_value, deliveryFee: a.delivery_fee, paymentMode, cashTendered: paymentMode === 'cash' ? a.total_amount : undefined,
+    discountType: a.discount_type, discountValue: a.discount_value, deliveryFee: a.delivery_fee, paymentMode, bookedCoupon: a.coupon_code ?? null, cashTendered: paymentMode === 'cash' ? a.total_amount : undefined,
     payments: { cash: b.cash, upi: b.upi, card: b.card }, paymentRef, notes: `Advance order ${code}${a.notes ? ' · ' + a.notes : ''}`,
   });
   // cash handed over for the balance and the change given back

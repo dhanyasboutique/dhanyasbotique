@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import ReturnWindow from '../components/ReturnWindow';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
@@ -150,6 +150,8 @@ function AdvanceThermal({ sale, shop, paper }) {
   const rows = billRows(sale);
   const extras = rows.slice(0, rows.findIndex(r => r.kind === 'total')).filter(r => r.value != null && !/^sub ?total/i.test(r.label));
   const qty = sale.items.reduce((n, i) => n + i.quantity, 0);
+  // stitching due date: the earliest one set on the garments of this order
+  const due = sale.items.map(i => i.variant?.measure?.dueDate || i.measure?.dueDate).filter(Boolean).sort()[0] || null;
   const via = sale.depositMode === 'split' ? Object.entries(sale.depositSplit || {}).filter(([, v]) => v > 0).map(([k, v]) => `${MODE[k] || k} ${num2(v)}`).join(' + ') : (MODE[sale.depositMode] || sale.depositMode);
   return (
     <article className={`inv-th adv w${paper}`}>
@@ -161,21 +163,21 @@ function AdvanceThermal({ sale, shop, paper }) {
       <p className="c title">ADVANCE RECEIPT</p>
       <hr />
       <p>Bill No: {sale.invoiceNo}</p>
-      {row(`Date: ${longDate(sale.billDate)}`, clock(sale.createdAt))}
+      {row(`Date: ${thDate(sale.billDate)}`, thTime(sale.createdAt))}
       <p>Name: {sale.customerName || 'Walk-in'}{sale.customerPhone ? ` · ${sale.customerPhone}` : ''}</p>
       <hr />
-      <table className="inv-tt"><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
-        <tbody>{sale.items.map((i, n) => <tr key={n}><td>{i.name}{i.variant?.size ? ` (${i.variant.size})` : ''}</td><td>{i.quantity}</td><td>{num2(i.unitPrice)}</td><td>{num2(i.lineTotal)}</td></tr>)}</tbody></table>
+      <ThItems items={sale.items} paper={paper} />
       <hr />
       {row(`Items: ${sale.items.length}   Qty: ${qty}`, money(sale.items.reduce((n, i) => n + i.lineTotal, 0)))}
-      {extras.map((r, n) => <div key={n}>{row(r.label, r.value < 0 ? `- ${num2(-r.value)}` : num2(r.value))}</div>)}
+      {extras.filter(r => r.label !== 'TAXABLE VALUE' && !/^total gst/i.test(r.label)).map((r, n) => <div key={n}>{row(thLabel(r.label), r.value < 0 ? `-${money(-r.value)}` : money(r.value))}</div>)}
       <hr className="dbl" />
       {row('TOTAL', money(sale.total), 'tot')}
       <hr className="dbl" />
       {row('Advance Paid:', money(sale.deposit), 'b')}
       {via && row('Advance Paid Via:', via)}
       {row('Balance Due:', money(sale.total - sale.deposit), 'b')}
-      {sale.deliveryDate && row('Delivery Date:', longDate(sale.deliveryDate))}
+      {sale.deliveryDate && row('Delivery Date:', longDate(sale.deliveryDate), 'b')}
+      {due && row('Due Date:', longDate(due), 'b')}
       <hr />
       <p className="c b">thank you — come again</p>
       <p className="c">* * *</p>
@@ -184,36 +186,65 @@ function AdvanceThermal({ sale, shop, paper }) {
 }
 
 // The thermal roll receipt (58 or 80 mm).
+// Thermal receipt helpers: a dd-mm-yyyy date, a 12-hour clock, and the item table. On an 80 mm roll the item name sits in the
+// first column (wrapping between words); on a narrow 58 mm roll it gets its own line, with Qty / Rate / Amount under it.
+// short receipt labels: "Discount", "Coupon (CODE)", "CGST @ 2.5%"
+const thLabel = l => l.replace(/^Manual discount.*$/, 'Discount').replace(/^Coupon discount \(([^·)\s]+).*$/, 'Coupon ($1)').replace(/\s*\((\d+(?:\.\d+)?%)\)/, ' @ $1');
+const thDate = d => String(d || '').slice(0, 10).split('-').reverse().join('-');
+const thTime = t => t ? new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(t)).toUpperCase() : '';
+function ThItems({ items, paper }) {
+  const name = i => `${i.name}${i.variant?.size ? ` (${i.variant.size})` : ''}`;
+  return (
+    <table className={`inv-tt${paper === 58 ? ' two' : ''}`}><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+      <tbody>{items.map((i, n) => paper === 58
+        ? <Fragment key={n}><tr className="tt-name"><td colSpan={4}>{name(i)}</td></tr><tr className="tt-nums"><td /><td>{i.quantity}</td><td>{num2(i.unitPrice)}</td><td>{num2(i.lineTotal)}</td></tr></Fragment>
+        : <tr key={n}><td>{name(i)}</td><td>{i.quantity}</td><td>{num2(i.unitPrice)}</td><td>{num2(i.lineTotal)}</td></tr>)}</tbody></table>);
+}
+
+// The thermal roll receipt (58 or 80 mm): shop header, TAX INVOICE, bill details, an Item / Qty / Rate / Amount table,
+// discount and GST, the total between double rules, then the bill total, how it was paid and the balance due.
 export function Thermal({ sale, shop, paper }) {
   if ('deposit' in sale && !('paymentMode' in sale) && sale.status !== 'cancelled') return <AdvanceThermal sale={sale} shop={shop} paper={paper} />;
   const showGst = shop.gstin && shop.showGst?.[sale.channel];
   const row = (l, v, cls = '') => <div className={`inv-tr ${cls}`}><span>{l}</span><span>{v}</span></div>;
+  const rows = billRows(sale); const t = rows.findIndex(r => r.kind === 'total');
+  const amt2 = v => v == null ? '' : v < 0 ? `-${money(-v)}` : money(v);
+  const qty = sale.items.reduce((n, i) => n + i.quantity, 0);
+  const pre = rows.slice(0, t).filter(r => !/^sub ?total/i.test(r.label) && r.label !== 'TAXABLE VALUE' && !/^total gst/i.test(r.label));
+  const post = rows.slice(t + 1).map(r => {
+    if (/^Payment: /.test(r.label) && r.value == null) return { label: 'Paid Via:', value: r.label.replace('Payment: ', ''), text: true };
+    if (r.label === 'Amount paid' || r.label === 'Amount paid so far') return { ...r, label: 'Total Paid:', kind: 'strong' };
+    const [l, when] = r.label.replace('Final Balance Paid', 'Balance Paid').replace('Remaining Balance (Fully Settled)', 'Balance Due').split(/ · (?=\d{2} )/);
+    return { ...r, label: `${l}${when ? ` (${when})` : ''}${r.value != null && !/:$/.test(l) ? ':' : ''}`, note: r.note };
+  });
+  const settled = !post.some(r => /^Balance Due/.test(r.label)) && sale.status !== 'voided';
   return (
     <article className={`inv-th w${paper}`}>
       {sale.status === 'voided' && <p className="inv-th-void">*** VOID ***</p>}
       <h1>{shop.name}</h1>
       <p className="c">{(shop.address || []).join(', ')}</p>
       {shop.phone && <p className="c">Ph: {phoneShown(shop.phone)}</p>}
-      {showGst && <p className="c">GSTIN: {shop.gstin}</p>}
+      {showGst && <p className="c b">GSTIN: {shop.gstin}</p>}
       <hr />
-      {row('INVOICE', `#${sale.invoiceNo}`, 'b')}
-      {row('Date:', `${longDate(sale.billDate)} ${clock(sale.createdAt)}`)}
-      {row('Customer:', sale.customerName || 'Guest', 'cb')}
+      <p className="c title">{sale.isGst ? 'TAX INVOICE' : 'INVOICE'}</p>
       <hr />
-      <div className="inv-tr b"><span>Item / Qty x Rate</span><span>Amount</span></div>
-      <hr className="soft" />
-      {sale.items.map((i, n) => (
-        <div key={n} className="inv-ti"><p>{i.name}{i.variant?.size ? ` (${i.variant.size})` : ''}</p>{row(`${i.quantity} x ${num2(i.unitPrice)}`, num2(i.lineTotal))}</div>))}
+      <p>Bill No: {sale.invoiceNo}</p>
+      {row(`Date: ${thDate(sale.billDate)}`, thTime(sale.createdAt))}
+      <p>Name: {sale.customerName || 'Walk-in'}{sale.customerPhone ? ` · ${sale.customerPhone}` : ''}</p>
       <hr />
-      {billRows(sale).map((r, n) => {
-        if (r.kind === 'total') return <div key={n}><hr className="dbl" />{row('TOTAL', money(r.value), 'tot')}<hr className="dbl" /></div>;
-        // short labels, with any date on its own small line, so the amounts stay in one straight column
-        const [label, when] = r.label.replace('Manual discount', 'Discount').replace('Coupon discount', 'Coupon').replace('Final Balance Paid', 'Balance Paid').replace('Remaining Balance (Fully Settled)', 'Balance Due').split(/ · (?=\d{2} )/);
-        return <div key={n}>{row(label, r.value == null ? '' : r.value < 0 ? `- ${num2(-r.value)}` : num2(r.value), r.kind === 'paysub' ? 'ind' : r.kind === 'pay' || r.kind === 'strong' ? 'b' : '')}{when && <p className="inv-when">{when}</p>}</div>;
-      })}
-      <hr className="soft" />
-      <p className="c words">{inWords(sale.total).toUpperCase()}</p>
-      <p className="c thanks">Thank you for your business!</p>
+      <ThItems items={sale.items} paper={paper} />
+      <hr />
+      {row(`Items: ${sale.items.length}   Qty: ${qty}`, money(sale.items.reduce((n, i) => n + i.lineTotal, 0)))}
+      {pre.map((r, n) => <div key={n}>{row(thLabel(r.label), amt2(r.value))}</div>)}
+      <hr className="dbl" />
+      {row(sale.isGst ? 'TOTAL (incl. GST)' : 'TOTAL', money(sale.total), 'tot')}
+      <hr className="dbl" />
+      {sale.status !== 'voided' && row('Bill Total:', money(sale.total))}
+      {post.map((r, n) => <div key={n}>{row(r.label, r.text ? r.value : r.value == null ? (r.note || '') : amt2(r.value), r.kind === 'paysub' ? 'ind' : r.kind === 'strong' ? 'b' : '')}</div>)}
+      {settled && row('Balance Due:', money(0), 'b')}
+      <hr />
+      <p className="c b">thank you — come again</p>
+      <p className="c">* * *</p>
     </article>
   );
 }

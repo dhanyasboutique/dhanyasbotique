@@ -259,7 +259,7 @@ function Billing({ channel, shop, onSale, onAdvance }) {
   const saveAdvance = async ({ deposit, depositMode, depositSplit, deliveryDate, notes: n }) => {
     const note = [n, notes.trim()].filter(Boolean).join(' · ');
     const adv = await api('/admin/pos/advances', { method: 'POST', body: { items: body.items, ...(body.customerDob ? { customerDob: body.customerDob } : {}), customerName: body.customerName, customerPhone: body.customerPhone, customerAddress: body.customerAddress,
-      isGst, gstInclusive: isGst && inclusive, ...(flat != null ? { gstRate: flat } : {}), discountType, discountValue, deliveryFee, deposit, depositMode, ...(depositSplit ? { depositSplit } : {}), ...(deliveryDate ? { deliveryDate } : {}), ...(note ? { notes: note } : {}) } });
+      isGst, gstInclusive: isGst && inclusive, ...(flat != null ? { gstRate: flat } : {}), ...(coupon ? { couponCode: coupon.code } : { discountType, discountValue }), deliveryFee, deposit, depositMode, ...(depositSplit ? { depositSplit } : {}), ...(deliveryDate ? { deliveryDate } : {}), ...(note ? { notes: note } : {}) } });
     setAdvOpen(false); clearOrder(); onAdvance(adv);
   };
 
@@ -612,7 +612,7 @@ function Analytics({ channel, openInvoice, tick, goExpenses }) {
         </div>
         <div className="an-pair">
             <section className="dpos-card"><h2>Payment methods</h2>
-              <p className="sub">Split bills are counted under each method they were paid with.</p>
+              <p className="sub">Split bills are added to each method they were paid with.</p>
               {(() => { const ms = [['cash', 'Cash', '#f5a524'], ['upi', 'GPay / UPI', '#3b82f6'], ['card', 'Card', '#ec4899']], mx = Math.max(1, ...ms.map(([k]) => rep.byMethod?.[k]?.amount || 0)); return <div className="dpos-bars2">{ms.map(([k, l, c]) => { const m = rep.byMethod?.[k] || {}; return <div className="an-bar" key={k}><span style={{ color: c }}>{l.toUpperCase()}</span><i><u style={{ width: `${(m.amount || 0) / mx * 100}%`, background: c }} /></i><b>{inr(m.amount || 0)}</b></div> })}</div> })()}
             </section>
             <section className="dpos-card"><h2>GST vs Non-GST sales</h2>

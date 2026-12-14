@@ -88,7 +88,7 @@ const advanceBody = z.object({
   items: z.array(item).min(1).max(100), customerDob: date.optional(),
   customerName: text(120).default(''), customerPhone: text(20).regex(/^[0-9+\-\s]*$/, 'Phone may only contain digits').default(''), customerAddress: text(300).default(''),
   isGst: z.boolean().default(false), gstRate: z.number().int().min(0).max(28).optional(), gstInclusive: z.boolean().default(false),
-  discountType: z.enum(['percent', 'fixed']).default('fixed'), discountValue: paise.default(0), deliveryFee: paise.default(0),
+  discountType: z.enum(['percent', 'fixed']).default('fixed'), discountValue: paise.default(0), deliveryFee: paise.default(0), couponCode: text(40).optional(),
   deposit: paise, depositMode: z.enum(['cash', 'upi', 'card', 'split']).default('cash'), depositSplit: z.object({ cash: paise.default(0), upi: paise.default(0), card: paise.default(0) }).optional(), deliveryDate: date.nullable().optional(), notes: text(500).optional(),
 });
 const id = z.coerce.number().int().positive();

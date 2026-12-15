@@ -387,6 +387,17 @@ const deductSql = d => {
   const modes = Object.entries(d.modes).filter(([, on]) => on).map(([m]) => `'${m.replace(/[^a-z]/g, '')}'`);
   return ` AND payment_mode IN (${modes.length ? modes.join(',') : "''"})${d.skip.length ? ` AND id NOT IN (${d.skip.map(Number).join(',')})` : ''}`;
 };
+// Money left in each payment mode, over all time: taken on bills (retail and wholesale) plus deposits on open advance orders,
+// less refunds and every expense, whether or not analytics subtracts it.
+export async function modeBalances(db) {
+  const M = ['cash', 'upi', 'card'], out = { cash: 0, upi: 0, card: 0 };
+  const add = (r, sign) => { for (const m of M) out[m] += sign * Number(r?.[m] || 0) };
+  add(await one(db, "SELECT SUM(pay_cash)::text AS cash, SUM(pay_upi)::text AS upi, SUM(pay_card)::text AS card FROM pos_sales WHERE status = 'completed'"), 1);
+  add(await one(db, "SELECT SUM(r.refund_cash)::text AS cash, SUM(r.refund_upi)::text AS upi, SUM(r.refund_card)::text AS card FROM pos_returns r JOIN pos_sales s ON s.id = r.sale_id WHERE s.status = 'completed'"), -1);
+  for (const a of await rows(db, "SELECT deposit, deposit_mode, to_jsonb(a) -> 'deposit_split' AS dsplit FROM pos_advances a WHERE status IN ('pending', 'ready')")) add(depositSplitOf(a), 1);
+  for (const x of await rows(db, 'SELECT payment_mode AS m, SUM(amount)::text AS n FROM pos_expenses GROUP BY payment_mode')) if (x.m in out) out[x.m] -= Number(x.n);
+  return out;
+}
 export const listExpenses = async (db, from, to) => { const d = await expenseDeduct(db); return (await rows(db, `SELECT id, title, category, amount, payment_mode AS "paymentMode", notes, expense_date::text AS date FROM pos_expenses WHERE expense_date BETWEEN $1::date AND $2::date ORDER BY expense_date DESC, id DESC LIMIT 500`, [from, to])).map(x => ({ ...x, subtract: d.modes[x.paymentMode] !== false && !d.skip.includes(x.id) })) };
 
 export const getSetting = async (db, key, fallback) => (await one(db, 'SELECT value FROM pos_settings WHERE key = $1', [key]))?.value ?? fallback;

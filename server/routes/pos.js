@@ -9,7 +9,7 @@ import { listMeasurements, setTailoring, removeMeasurements, stitchingOrders, st
 import { DEFAULT_RULES, loadRules } from '../lib/delivery.js';
 import { loadAccess, pagesFor, CAN, PAGES } from '../lib/staffAccess.js';
 import { syncWebInvoices } from '../lib/webInvoices.js';
-import { expenseDeduct, editSale, stockMovements, adjustStock, createAdvance, finalizeAdvance, getAdvance, listAdvances, setAdvanceStatus, shopInfo, birthdays, couponProblem, couponAccessProblem, createSale, getSale, getSetting, listCustomers, listExpenses, listProducts, listSales, normPhone, PHONE_SQL, putSetting, report, searchVariants, voidSale } from '../lib/pos.js';
+import { modeBalances, expenseDeduct, editSale, stockMovements, adjustStock, createAdvance, finalizeAdvance, getAdvance, listAdvances, setAdvanceStatus, shopInfo, birthdays, couponProblem, couponAccessProblem, createSale, getSale, getSetting, listCustomers, listExpenses, listProducts, listSales, normPhone, PHONE_SQL, putSetting, report, searchVariants, voidSale } from '../lib/pos.js';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
 const paise = z.number().int().min(0).max(100_000_000);
@@ -546,6 +546,8 @@ export default function pos({ db, auth }) {
     const { from, to } = z.object({ from: date, to: date }).parse(req.query);
     res.json(await listExpenses(db, from, to));
   }));
+  // What is left in cash / GPay / card, for the "not enough in cash" note on the expense form. Takings, so analytics access is needed.
+  r.get('/pos/mode-balances', area('/admin/billing/analytics'), wrap(async (_req, res) => res.json(await modeBalances(db))));
   r.post('/pos/expenses', area('/admin/billing/expenses'), wrap(async (req, res) => {
     const e = expenseBody.parse(req.body);
     if (e.date && e.date > today()) throw new HttpError(400, 'Expense date cannot be in the future');

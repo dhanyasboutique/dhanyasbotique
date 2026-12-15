@@ -155,3 +155,22 @@ test('advance orders with a coupon: the code is kept (receipt and final bill), i
   assert.equal((await o('PATCH', `/admin/pos/advances/${b.code}/status`, { status: 'cancelled' })).status, 200);
   assert.equal(await used(), 1, 'a cancelled order frees its coupon use');
 });
+
+test('money left per payment mode: bills and open deposits in, refunds and expenses out', async () => {
+  const o = client(); await o('POST', '/auth/login', { email: 'owner@test.dev', password: 'OwnerPass123!' });
+  const left = async () => (await o('GET', '/admin/pos/mode-balances')).body;
+  const a = await left();
+  const sale = await o('POST', '/admin/pos/sales', { idempotencyKey: 'mode-balance-1', channel: 'retail', items: [{ name: 'Saree', price: 100000, qty: 1 }], isGst: false, paymentMode: 'split', payments: { cash: 60000, upi: 40000, card: 0 } });
+  assert.equal(sale.status, 201, JSON.stringify(sale.body));
+  const adv = await o('POST', '/admin/pos/advances', { items: [{ name: 'Blouse', price: 50000, qty: 1 }], customerName: 'Asha', customerPhone: '9000033333', isGst: false, deposit: 20000, depositMode: 'card' });
+  assert.equal(adv.status, 201, JSON.stringify(adv.body));
+  assert.equal((await o('POST', '/admin/pos/expenses', { title: 'Tea', amount: 15000, paymentMode: 'cash', subtract: false })).status, 201);
+  const b = await left();
+  assert.deepEqual([b.cash - a.cash, b.upi - a.upi, b.card - a.card], [45000, 40000, 20000]);
+  const it = (await o('GET', '/admin/pos/sales/' + sale.body.invoiceNo)).body; const item = (it.sale || it).items[0];
+  const ret = await o('POST', `/admin/pos/sales/${sale.body.invoiceNo}/returns`, { items: [{ itemId: item.id, qty: 1 }], refundMode: 'cash', approval: { approved: true } });
+  assert.ok(ret.status < 300, JSON.stringify(ret.body));
+  assert.equal((await left()).cash, b.cash - 100000);
+  assert.equal((await o('POST', `/admin/pos/advances/${adv.body.code}/finalize`, { balanceMode: 'cash' })).status < 300, true);
+  const c = await left(); assert.deepEqual([c.cash, c.card], [b.cash - 100000 + 30000, b.card], 'a billed deposit is counted once');
+});

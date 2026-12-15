@@ -9,6 +9,7 @@ import { downloadCsv } from '../components/StockMovements';
 const toPaise = s => { const n = Math.round(parseFloat(String(s || '').replace(/,/g, '')) * 100); return Number.isFinite(n) && n > 0 ? n : 0 };
 const MODE = { cash: 'Cash', upi: 'UPI / GPay', card: 'Card' };
 const dmy = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+const MAX = 100000000; // ₹10,00,000: the most the server accepts for one expense
 const blank = () => ({ title: '', amount: '', date: todayStr(), category: '', mode: 'cash', notes: '', subtract: true });
 
 // Expense Tracker: record what the shop spends; analytics takes it off sales for the real net profit.
@@ -22,6 +23,7 @@ export default function PosExpenses() {
   const [form, setForm] = useState(null); const [editId, setEditId] = useState(null); const [busy, setBusy] = useState(false);
   const [manage, setManage] = useState(false); const [newCat, setNewCat] = useState('');
   const [fc, setFc] = useState('all'); const [q, setQ] = useState(''); const [sort, setSort] = useState('date-desc');
+  const [left, setLeft] = useState(null); // money left in each payment mode (null: not loaded, or staff without analytics access)
   const [from, to] = periodRange(per);
   const load = useCallback(() => {
     api(`/admin/pos/expenses?from=${from}&to=${to}`).then(r => { setRows(r); setErr() }).catch(e => setErr(e.message));
@@ -47,9 +49,14 @@ export default function PosExpenses() {
   const net = sales ? (sales.net ?? (revenue - subtracted)) : null;
   const perLabel = per.p === 'all' ? 'All time' : per.p === 'custom' ? 'Custom dates' : `This ${String(per.p).replace(/^this-?/, '')}`;
 
-  const open = (x = null) => { setEditId(x?.id ?? null); setForm(x ? { title: x.title, amount: String(x.amount / 100), date: x.date, category: x.category, mode: x.paymentMode, notes: x.notes || '', subtract: x.subtract } : { ...blank(), category: '' }); setErr() };
+  const open = (x = null) => { setEditId(x?.id ?? null); setForm(x ? { title: x.title, amount: String(x.amount / 100), date: x.date, category: x.category, mode: x.paymentMode, notes: x.notes || '', subtract: x.subtract, was: { mode: x.paymentMode, amount: x.amount } } : { ...blank(), category: '' }); setErr();
+    setLeft(null); api('/admin/pos/mode-balances').then(setLeft).catch(() => {}) };
+  // live note under the amount: over the limit (cannot be saved), or more than what is left in that payment mode (a warning only)
+  const amt = form ? toPaise(form.amount) : 0;
+  const inMode = form && left ? left[form.mode] + (form.was?.mode === form.mode ? form.was.amount : 0) : null; // editing: its own amount is free again
+  const tooHigh = amt > MAX, short = !tooHigh && inMode != null && amt > inMode;
   const save = async e => {
-    e.preventDefault(); setBusy(true); setErr();
+    e.preventDefault(); if (tooHigh) return; setBusy(true); setErr();
     try {
       const category = form.category.trim() || 'General';
       if (!cats.some(c => c.toLowerCase() === category.toLowerCase())) { try { setCats(await api('/admin/pos/expense-categories', { method: 'POST', body: { name: category } })) } catch { /* saved with the name anyway */ } }
@@ -152,10 +159,13 @@ export default function PosExpenses() {
           <div className="xp-mb">
             <label className="xp-f">WHAT FOR?<input required autoFocus maxLength={120} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="e.g. October shop rent" /></label>
             <div className="xp-g3">
-              <label className="xp-f">AMOUNT (₹)<input required inputMode="decimal" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value.replace(/[^\d.]/g, '') })} placeholder="0.00" /></label>
+              <label className={`xp-f ${tooHigh ? 'bad' : short ? 'warn' : ''}`}>AMOUNT (₹)<input required inputMode="decimal" aria-invalid={tooHigh} aria-describedby="xp-amt-note" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value.replace(/[^\d.]/g, '') })} placeholder="0.00" /></label>
               <label className="xp-f">DATE<input type="date" max={todayStr()} value={form.date} onChange={e => setForm({ ...form, date: e.target.value || todayStr() })} /></label>
               <label className="xp-f">PAID VIA<select value={form.mode} onChange={e => setForm({ ...form, mode: e.target.value })}>{Object.entries(MODE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
             </div>
+            <p id="xp-amt-note" className={`xp-amtnote ${tooHigh ? 'bad' : short ? 'warn' : ''}`} role="status">{tooHigh ? <><b>Amount is too high.</b> The most you can enter is {inr(MAX)}.</>
+              : short ? <><b>Not enough money in {MODE[form.mode]}.</b> {inMode > 0 ? <>Only {inr(inMode)} is available, {inr(amt - inMode)} short.</> : <>Nothing is available in {MODE[form.mode]}.</>} You can still save it.</>
+              : inMode != null ? <>Available in {MODE[form.mode]}: <b>{inr(Math.max(0, inMode))}</b></> : null}</p>
             <label className="xp-f">CATEGORY<input list="xp-cats" maxLength={60} value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} placeholder="Pick or type one" /></label>
             <datalist id="xp-cats">{cats.map(c => <option key={c} value={c} />)}</datalist>
             <div className="xp-chips">{cats.map(c => <button type="button" key={c} className={form.category === c ? 'on' : ''} onClick={() => setForm({ ...form, category: c })}>{c}</button>)}</div>
@@ -163,7 +173,7 @@ export default function PosExpenses() {
             <label className="xp-check"><input type="checkbox" checked={form.subtract} onChange={e => setForm({ ...form, subtract: e.target.checked })} /><span><b>Subtract in analytics</b><small>Shows on POS Analytics as a deduction from sales (net profit).</small></span></label>
             {err && <p className="dpos-err" role="alert">{err}</p>}
           </div>
-          <div className="xp-mf"><button type="button" className="dpos-btn ghost" onClick={() => setForm(null)}>Cancel</button><button className="dpos-btn" disabled={busy}><Icon n="plus" size={15} />{busy ? 'Saving…' : editId ? 'Save expense' : 'Add expense'}</button></div>
+          <div className="xp-mf"><button type="button" className="dpos-btn ghost" onClick={() => setForm(null)}>Cancel</button><button className="dpos-btn" disabled={busy || tooHigh}><Icon n="plus" size={15} />{busy ? 'Saving…' : editId ? 'Save expense' : 'Add expense'}</button></div>
         </form>
       </div>}
 

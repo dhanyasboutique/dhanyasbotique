@@ -26,7 +26,7 @@ const amt = v => v < 0 ? `- ${rs(-v)}` : rs(v);
 export const advanceAsBill = a => ({
   ...a, invoiceNo: a.code, billDate: new Date(a.createdAt).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }),
   items: (a.items || []).map(i => ({ name: i.name, variant: { size: i.size, color: i.color, measure: i.measure }, quantity: i.qty, unitPrice: i.price, lineTotal: i.price * i.qty, taxRate: i.taxRate })),
-  notes: [`Advance order ${a.code}`, a.deliveryDate && `Delivery ${a.deliveryDate.split('-').reverse().join('-')}`, a.notes].filter(Boolean).join(' · '),
+  notes: [`Advance order ${a.code}`, a.deliveryDate && `Due date ${a.deliveryDate.split('-').reverse().join('-')}`, a.notes].filter(Boolean).join(' · '),
 });
 
 // Shared pieces of the sheet (A4 / A5) documents: header (logo, name, title, number, date and time), the billed-to / payment strip and the thank-you footer.
@@ -86,7 +86,7 @@ function Paid({ sale, open }) {
     <PayLine l="Bill Total:" v={rs(sale.total)} />
     <PayLine l={`Advance Paid (${via(sale.depositMode, sale.depositSplit)})${when(sale.createdAt)}:`} v={rs(sale.deposit)} />{subs(sale.depositSplit)}
     <PayLine l="Balance Due:" v={rs(sale.total - sale.deposit)} cls="due" />
-    {sale.deliveryDate && <PayLine l="Delivery Date:" v={longDate(sale.deliveryDate)} />}
+    {sale.deliveryDate && <PayLine l="Due Date:" v={longDate(sale.deliveryDate)} />}
   </>;
   const a = sale.advance;
   if (a) return <>

@@ -81,7 +81,7 @@ function payBlock(b, sale) {
     const dep = b.depositSplit || { [b.depositMode]: b.deposit };
     const m = howPaid(dep);
     out.push(`🪙 Deposit Paid (${shortDay(b.createdAt)}${m ? ' · ' + MODE_L[m] : ''}): ${money(b.deposit)}`, ...splitLines(dep),
-      `⏳ *Balance Due: ${money(b.total - b.deposit)}*`, ...(b.deliveryDate ? [`📅 Expected Delivery: ${shortDay(b.deliveryDate)}`] : []));
+      `⏳ *Balance Due: ${money(b.total - b.deposit)}*`, ...(b.deliveryDate ? [`📅 Due Date: ${shortDay(b.deliveryDate)}`] : []));
   } else { // a normal bill
     const split = { cash: b.payCash, upi: b.payUpi, card: b.payCard };
     out.push(`${MODE_E[b.paymentMode] || '💳'} Mode: ${b.paymentMode === 'split' ? `Split (${splitOf(split).map(([, l]) => l).join(' + ')})` : MODE_L[b.paymentMode] || b.paymentMode}`);

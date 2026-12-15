@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import './friendlyErrors.js'; // readable messages for every form
 
 export class HttpError extends Error {
   constructor(status, message, code) { super(message); this.status = status; this.code = code }

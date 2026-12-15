@@ -173,7 +173,7 @@ function AddModal({ categories, onClose, onDone }) {
       try { made = await api('/admin/products', { method: 'POST', body: payload(base) }) }
       catch (x) { if (x.status !== 409) throw x; made = await api('/admin/products', { method: 'POST', body: payload(`${base}-${Math.random().toString(36).slice(2, 6)}`) }) }
       onClose(); onDone(made?.id, f.name.trim());
-    } catch (x) { setErr(x.issues?.[0] ? `${x.issues[0].path}: ${x.issues[0].message}` : x.message) } finally { setBusy(false) }
+    } catch (x) { setErr(x.issues?.[0]?.message || x.message) } finally { setBusy(false) }
   };
   return (
     <Modal title="Add product" sub="New products appear in billing and, when Active, on the website" wide onClose={onClose}>
@@ -390,7 +390,7 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
       }
       if (sugReady.current) await api(`/admin/pos/products/${id}/suggested`, { method: 'PUT', body: { ids: picked.map(p => p.id) } });
       toast(editing ? 'Product saved.' : 'Product added to the catalog.'); onDone(); onClose();
-    } catch (x) { setErr(x.issues?.[0] ? `${x.issues[0].path}: ${x.issues[0].message}` : x.message) } finally { setBusy(false) }
+    } catch (x) { setErr(x.issues?.[0]?.message || x.message) } finally { setBusy(false) }
   };
   const pickFiles = list => { const all = [...list]; const good = all.filter(x => /^image\//.test(x.type) || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(x.name)); if (all.length && !good.length) setErr('Please choose photos (JPG, PNG or WebP).'); else setErr(); setFiles(fs => [...fs, ...good.map(file => ({ file, url: URL.createObjectURL(file) }))].slice(0, 8)) };
   return (

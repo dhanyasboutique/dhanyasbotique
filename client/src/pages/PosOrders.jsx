@@ -371,7 +371,7 @@ export function AdvanceModal({ total, onClose, onSave }) {
         <label className="adv-l">DEPOSIT AMOUNT (₹) *<input autoFocus inputMode="decimal" value={dep} onChange={e => setDep(e.target.value)} placeholder="0.00" />{deposit > 0 && deposit <= total && <small className="adv-due">Balance due: {inr(total - deposit)}</small>}</label>
         <div><p className="adv-l">DEPOSIT PAYMENT MODE</p>
           <PayPicker value={pay} onChange={setPay} amount={deposit} label="Deposit payment mode" /></div>
-        <label className="adv-l">EXPECTED DELIVERY DATE<input type="date" min={todayStr()} value={date} onChange={e => setDate(e.target.value)} /></label>
+        <label className="adv-l">DUE DATE<input type="date" min={todayStr()} value={date} onChange={e => setDate(e.target.value)} /></label>
         <label className="adv-l">NOTES (OPTIONAL)<textarea rows={2} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)} placeholder="e.g. Colour preference, follow-up needed…" /></label>
         <Err>{err}</Err>
         <button className="adv-go" disabled={busy}><ClockIcon /> {busy ? 'SAVING…' : 'CONFIRM ADVANCE ORDER'}</button>
@@ -456,7 +456,7 @@ function AdvanceDetail({ code, manager, onClose, onChanged, onBilled }) {
         </div>
       ) : (
         <div style={{ display: 'grid', gap: 14 }}>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}><span className={`dpos-pill ${tone}`}>{lab}</span>{a.deliveryDate && <span className="muted small">Delivery {longDate(a.deliveryDate)}</span>}{a.isGst && <span className="dpos-pill">GST</span>}{a.invoiceNo && <button className="link-u small" onClick={() => onBilled(null, a.invoiceNo)}>Billed as {a.invoiceNo}</button>}</div>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}><span className={`dpos-pill ${tone}`}>{lab}</span>{a.deliveryDate && <span className="muted small">Due Date {longDate(a.deliveryDate)}</span>}{a.isGst && <span className="dpos-pill">GST</span>}{a.invoiceNo && <button className="link-u small" onClick={() => onBilled(null, a.invoiceNo)}>Billed as {a.invoiceNo}</button>}</div>
           <div className="dpos-tw"><table><thead><tr><th>Item</th><th className="r">Qty</th><th className="r">Price</th><th className="r">Amount</th></tr></thead>
             <tbody>{a.items.map((i, n) => <tr key={n}><td><b>{i.name}</b>{i.size ? <span className="muted small"> ({i.size}{i.color && i.color !== 'Default' ? `, ${i.color}` : ''})</span> : null}</td><td className="r">{i.qty}</td><td className="r">{inr(i.price)}</td><td className="r">{inr(i.price * i.qty)}</td></tr>)}</tbody></table></div>
           <div className="dpos-box"><BillSummary bill={a} sale={sale} /></div>
@@ -509,7 +509,7 @@ export function AdvanceOrders({ manager, tick, onBilled, initialCode }) {
     <>
       <div className="dpos-bar-tools">
         <PeriodFilter value={per} onChange={setPer} />
-        <TitleActions><ExportCsv name="advance-orders" header={['Deposit ID', 'Date', 'Customer', 'Mobile', 'Delivery date', 'Items', 'Total (₹)', 'Paid (₹)', 'Balance (₹)', 'Status']} rows={shown.map(r => [r.code, String(r.createdAt || '').slice(0, 10), r.customerName || '', r.customerPhone || '', r.deliveryDate || '', r.itemsText || r.itemCount, (r.total / 100).toFixed(2), (r.deposit / 100).toFixed(2), (r.balance / 100).toFixed(2), ADV_STATUS[r.status]?.[0] || r.status])} /></TitleActions>
+        <TitleActions><ExportCsv name="advance-orders" header={['Deposit ID', 'Date', 'Customer', 'Mobile', 'Due date', 'Items', 'Total (₹)', 'Paid (₹)', 'Balance (₹)', 'Status']} rows={shown.map(r => [r.code, String(r.createdAt || '').slice(0, 10), r.customerName || '', r.customerPhone || '', r.deliveryDate || '', r.itemsText || r.itemCount, (r.total / 100).toFixed(2), (r.deposit / 100).toFixed(2), (r.balance / 100).toFixed(2), ADV_STATUS[r.status]?.[0] || r.status])} /></TitleActions>
       </div>
       <div className="advk">
         <div className="advk-c"><div><span>OUTSTANDING BALANCE</span><b>{rows ? money(sum(openP, 'balance')) : '…'}</b></div><i className="rose"><Ico size={20}><path d="M7 5h10M7 9h10M9 5c4 0 6 2 6 4s-2 4-6 4H7l7 6" /></Ico></i></div>
@@ -525,7 +525,7 @@ export function AdvanceOrders({ manager, tick, onBilled, initialCode }) {
       <Err>{err}</Err>
       <section className="advt">
         {!rows ? <Empty>Loading…</Empty> : !shown.length ? <Empty>No advance orders here. Add items in Billing and press “Save as advance order”.</Empty> : (
-          <div className="dpos-tw"><table><thead><tr><th>Deposit ID</th><th>Date &amp; Time</th><th>Customer Name</th><th>Mobile Number</th><th>Total Due</th><th>Delivery</th><th>Status</th><th>Actions</th></tr></thead>
+          <div className="dpos-tw"><table><thead><tr><th>Deposit ID</th><th>Date &amp; Time</th><th>Customer Name</th><th>Mobile Number</th><th>Total Due</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>{shown.map(r => { const open = ['pending', 'ready'].includes(r.status); const late = r.deliveryDate && r.deliveryDate < today && open; const [lab] = ADV_STATUS[r.status]; const t = when(r.createdAt); return (
               <tr key={r.code}>
                 <td className="advt-id">{r.code}</td>
@@ -533,7 +533,7 @@ export function AdvanceOrders({ manager, tick, onBilled, initialCode }) {
                 <td><b>{r.customerName || 'Guest'}</b></td>
                 <td className="advt-ph">{r.customerPhone || '—'}</td>
                 <td className="advt-due"><b>{money(r.total)}</b><small className="ok">Paid {money(r.status === 'completed' ? r.total : r.deposit)}</small>{r.status === 'cancelled' ? <small className="bad">Hand back {money(r.deposit)}</small> : r.status !== 'completed' && <small className="bad">Balance {money(r.balance)}</small>}</td>
-                <td>{open ? <input type="date" className={`advt-date ${late ? 'late' : ''}`} value={r.deliveryDate || ''} aria-label={`Delivery date for ${r.code}`} onChange={e => setDue(r, e.target.value)} /> : <span className="muted">{r.deliveryDate ? longDate(r.deliveryDate) : '—'}</span>}</td>
+                <td>{open ? <input type="date" className={`advt-date ${late ? 'late' : ''}`} value={r.deliveryDate || ''} aria-label={`Due date for ${r.code}`} onChange={e => setDue(r, e.target.value)} /> : <span className="muted">{r.deliveryDate ? longDate(r.deliveryDate) : '—'}</span>}</td>
                 <td>
                   {open ? <select className={`advt-pill ${r.status}`} value={r.status} aria-label={`Status of ${r.code}`} onChange={e => e.target.value === 'cancelled' ? cancelAdv(r) : e.target.value === 'completed' ? setSel(r.code) : setAdvStatus(r, e.target.value)}><option value="pending">Pending</option><option value="completed">Completed</option><option value="ready">Ready</option>{manager && <option value="cancelled">Cancel order</option>}</select>
                     : <span className={`advt-pill ${r.status}`}>{lab}</span>}</td>

@@ -173,7 +173,7 @@ export function StoreSettingsForm() {
       await api('/admin/settings/social', { method: 'PUT', body: { instagram: { handle: f.igHandle || null, url: fullUrl(f.igUrl) || null, posts: f.posts }, links } });
       await api('/admin/settings/flags', { method: 'PUT', body: { demoReviews: f.demo } });
       toast('Store settings saved.'); loadSite();
-    } catch (x) { setErr(x.issues?.[0] ? `${x.issues[0].path}: ${x.issues[0].message}` : x.message) } finally { setBusy(false) }
+    } catch (x) { setErr(x.issues?.[0]?.message || x.message) } finally { setBusy(false) }
   };
   return (
     <form onSubmit={save} className="settings-form">

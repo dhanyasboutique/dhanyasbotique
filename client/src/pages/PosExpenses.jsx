@@ -7,6 +7,7 @@ import { PeriodFilter, periodRange, todayStr, usePeriod } from '../components/Pe
 import { downloadCsv } from '../components/StockMovements';
 
 const toPaise = s => { const n = Math.round(parseFloat(String(s || '').replace(/,/g, '')) * 100); return Number.isFinite(n) && n > 0 ? n : 0 };
+const signed = v => v < 0 ? `− ${inr(-v)}` : inr(v); // a mode that has been overspent shows as a minus amount
 const MODE = { cash: 'Cash', upi: 'UPI / GPay', card: 'Card' };
 const dmy = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
 const MAX = 100000000; // ₹10,00,000: the most the server accepts for one expense
@@ -164,8 +165,8 @@ export default function PosExpenses() {
               <label className="xp-f">PAID VIA<select value={form.mode} onChange={e => setForm({ ...form, mode: e.target.value })}>{Object.entries(MODE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
             </div>
             <p id="xp-amt-note" className={`xp-amtnote ${tooHigh ? 'bad' : short ? 'warn' : ''}`} role="status">{tooHigh ? <><b>Amount is too high.</b> The most you can enter is {inr(MAX)}.</>
-              : short ? <><b>Not enough money in {MODE[form.mode]}.</b> {inMode > 0 ? <>Only {inr(inMode)} is available, {inr(amt - inMode)} short.</> : <>Nothing is available in {MODE[form.mode]}.</>} You can still save it.</>
-              : inMode != null ? <>Available in {MODE[form.mode]}: <b>{inr(Math.max(0, inMode))}</b></> : null}</p>
+              : short ? <><b>Not enough money in {MODE[form.mode]}.</b> Available: {signed(inMode)}. <span className="xp-after">{MODE[form.mode]} after this expense: <b>{signed(inMode - amt)}</b></span></>
+              : inMode != null ? <>Available in {MODE[form.mode]}: <b className={inMode < 0 ? 'neg' : ''}>{signed(inMode)}</b>{amt > 0 && <> · after this expense: <b>{signed(inMode - amt)}</b></>}</> : null}</p>
             <label className="xp-f">CATEGORY<input list="xp-cats" maxLength={60} value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} placeholder="Pick or type one" /></label>
             <datalist id="xp-cats">{cats.map(c => <option key={c} value={c} />)}</datalist>
             <div className="xp-chips">{cats.map(c => <button type="button" key={c} className={form.category === c ? 'on' : ''} onClick={() => setForm({ ...form, category: c })}>{c}</button>)}</div>

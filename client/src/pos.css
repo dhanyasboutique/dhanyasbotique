@@ -730,6 +730,7 @@ div.dpos .xp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
 .dpos-modal .xp-amtnote { margin: 0; font-size: 12.5px; line-height: 1.45; color: #6b6370 } .dpos-modal .xp-amtnote:empty { display: none }
 .dpos-modal .xp-amtnote.bad, .dpos-modal .xp-amtnote.warn { padding: 9px 12px; border-radius: 10px }
 .dpos-modal .xp-amtnote.bad { background: #fdecec; color: #b42318 } .dpos-modal .xp-amtnote.warn { background: #fff4de; color: #8a4b00 }
+.dpos-modal .xp-amtnote .xp-after { display: block; margin-top: 2px } .dpos-modal .xp-amtnote .xp-after b, .dpos-modal .xp-amtnote .neg { color: #b42318; white-space: nowrap }
 .dpos-modal .xp-f.bad input { border-color: #d92d20 !important } .dpos-modal .xp-f.warn input { border-color: #e09a1a !important }
 .dpos-modal .xp-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
 .dpos-modal .xp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -4px }

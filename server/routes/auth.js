@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { one } from '../db/index.js';
 import { HttpError, wrap } from '../lib/http.js';
 import { resolveCart } from '../lib/cart.js';
+import { birthday, shareBirthday } from '../lib/customerBirthday.js';
 
 const credentials = z.object({ email: z.string().trim().email().max(254), password: z.string().min(8).max(200) });
 const registerBody = credentials.extend({ name: z.string().trim().max(80).optional() });
@@ -78,7 +79,7 @@ export default function auth(ctx) {
   const profileBody = z.object({
     name: text(80, 1),
     phone: z.string().trim().regex(/^(\+?\d[\d\s-]{6,16})?$/, 'Enter a valid phone number').default(''),
-    birthday: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(d => !isNaN(Date.parse(d)) && Date.parse(d) < Date.now() && Date.parse(d) > Date.parse('1900-01-01'), 'Enter a valid birthday').nullable().default(null),
+    birthday: birthday.nullable().default(null),
     gender: z.enum(['female', 'male', 'other']).nullable().default(null),
   });
   const addressBody = z.object({
@@ -98,7 +99,9 @@ export default function auth(ctx) {
   r.get('/profile', a.required, wrap(async (req, res) => res.json(await snapshot(req.user.id))));
   r.patch('/profile', a.required, wrap(async (req, res) => {
     const d = profileBody.parse(req.body);
+    const previous = (await snapshot(req.user.id)).profile.birthday ?? null;
     await db.query('UPDATE profiles SET full_name = $2, phone = NULLIF($3, \'\'), birthday = $4, gender = $5, updated_at = now() WHERE id = $1', [req.user.id, d.name, d.phone, d.birthday, d.gender]);
+    if (d.birthday || previous) await shareBirthday(db, { userId: req.user.id, name: d.name, phone: d.phone, dob: d.birthday, previous }).catch(e => console.error('birthday not shared', e.message));
     const s = await snapshot(req.user.id);
     res.json({ ...s, user: publicUser({ ...req.user, name: s.profile.name }) });
   }));

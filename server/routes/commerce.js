@@ -5,6 +5,7 @@ import rateLimit from 'express-rate-limit';
 import { one } from '../db/index.js';
 import { HttpError, wrap } from '../lib/http.js';
 import { resolveCart } from '../lib/cart.js';
+import { birthday, shareBirthday } from '../lib/customerBirthday.js';
 import { invoiceForOrder } from '../lib/webInvoices.js';
 import { createPendingOrder, markPaid, ordersForUser, releaseOrder, releaseExpired } from '../lib/orders.js';
 
@@ -23,11 +24,19 @@ export function commerceRoutes(ctx) {
   // Builds the order from the SERVER cart. The browser never submits prices or totals.
   // Customers must be signed in to buy: guests get 401 and are sent to sign in (their bag carries over).
   r.post('/checkout', limiter, auth.required, wrap(async (req, res) => {
-    const d = z.object({ email: z.string().trim().email().max(254), address }).parse(req.body);
+    const d = z.object({ email: z.string().trim().email().max(254), address, birthday: birthday.optional() }).parse(req.body);
     await releaseExpired(db).catch(() => {});
     const cart = await resolveCart(ctx, req, res);
     if (!cart) throw new HttpError(400, 'Your bag is empty', 'empty_cart');
     const order = await createPendingOrder(ctx, { cartId: cart.id, user: req.user, email: d.email, address: d.address });
+    // optional date of birth: kept on the account and in the shop's customer list. It must never stop an order.
+    if (d.birthday) {
+      try {
+        const previous = (await one(db, "SELECT to_char(birthday, 'YYYY-MM-DD') AS b FROM profiles WHERE id = $1", [req.user.id]))?.b ?? null;
+        await db.query('UPDATE profiles SET birthday = $2, updated_at = now() WHERE id = $1', [req.user.id, d.birthday]);
+        await shareBirthday(db, { userId: req.user.id, name: d.address.name, phone: d.address.phone, dob: d.birthday, previous });
+      } catch (e) { console.error('birthday not saved', e.message) }
+    }
     try {
       const po = await payments.createOrder({ amount: order.total_amount, currency: order.currency, receipt: order.order_number });
       await db.query(`INSERT INTO payments (order_id, provider, provider_order_id, amount, currency) VALUES ($1,$2,$3,$4,$5)`,

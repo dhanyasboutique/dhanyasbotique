@@ -118,6 +118,25 @@ test('checkout requires a signed-in customer; a guest bag carries over after sig
   const { releaseOrder } = await import('../lib/orders.js'); await releaseOrder(db, co.body.orderNumber);
 });
 
+test('date of birth: optional at checkout, saved on the account and in the shop customer list; details the shop already has are kept', async () => {
+  const c = client(); const v = await variantOf('banarasi-silk-saree', 'M'); const { releaseOrder } = await import('../lib/orders.js');
+  await c('POST', '/auth/register', { email: 'dob@test.dev', password: 'Password123!' });
+  const inShop = async phone => (await db.query('SELECT name, dob::text AS dob FROM pos_customers WHERE phone = $1', [phone])).rows[0];
+  const buy = async (phone, birthday) => { await c('POST', '/cart/items', { variantId: v }); const r = await c('POST', '/checkout', { email: 'dob@test.dev', address: { ...address, phone }, birthday }); if (r.status === 200) await releaseOrder(db, r.body.orderNumber); return r };
+  assert.equal((await buy('9777700001')).status, 200, 'not required'); assert.equal(await inShop('9777700001'), undefined);
+  for (const bad of ['2999-01-01', '1995-02-31', 'x']) assert.equal((await buy('9777700001', bad)).status, 400, bad);
+  assert.equal((await buy('+91 97777 00001', '1995-04-12')).status, 200);
+  assert.deepEqual(await inShop('9777700001'), { name: address.name, dob: '1995-04-12' });
+  assert.equal((await c('GET', '/auth/profile')).body.profile.birthday, '1995-04-12');
+  assert.equal((await db.query("SELECT count(*)::int AS n FROM orders WHERE shipping_address_snapshot::text LIKE '%1995-04-12%'")).rows[0].n, 0, 'not copied onto the order');
+  // corrected, then removed, in My Profile (no phone there: the last order's number is used)
+  await c('PATCH', '/auth/profile', { name: 'Dob', birthday: '1995-04-13' }); assert.equal((await inShop('9777700001')).dob, '1995-04-13');
+  await c('PATCH', '/auth/profile', { name: 'Dob', birthday: null }); assert.equal((await inShop('9777700001')).dob, null);
+  // a number the shop already knows keeps its own name and date
+  await db.query("INSERT INTO pos_customers (name, phone, dob) VALUES ('Known', '9777700002', '1980-01-05')");
+  assert.equal((await buy('9777700002', '1999-09-09')).status, 200); assert.deepEqual(await inShop('9777700002'), { name: 'Known', dob: '1980-01-05' });
+});
+
 test('payments: totals computed server-side; only a valid signature marks an order paid', async () => {
   const c = await shopper(); const v = await variantOf('banarasi-silk-saree', 'M');
   await c('POST', '/cart/items', { variantId: v });

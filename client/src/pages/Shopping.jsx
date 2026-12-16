@@ -96,7 +96,7 @@ function ReviewPrompt() {
 export function Checkout() {
   const { cart, cartInfo, clearCart, loadCart, bagSubtotal, user, authReady } = useApp();
   const nav = useNavigate();
-  const [f, setF] = useState({ email: user?.email || '', name: user?.name || '', phone: '', line1: '', city: '', state: '', pin: '' });
+  const [f, setF] = useState({ email: user?.email || '', name: user?.name || '', phone: '', line1: '', city: '', state: '', pin: '', birthday: '' });
   // Delivery region (like Shalistone): the customer picks it; its weight brackets set the delivery fee. The first one is preselected.
   const [regions, setRegions] = useState([]); const [region, setRegion] = useState('');
   useEffect(() => { api('/delivery-info').then(d => { const list = d?.regions || []; setRegions(list); setRegion(r => r || list[0] || '') }).catch(() => {}) }, []);
@@ -110,15 +110,15 @@ export function Checkout() {
     api('/auth/profile').then(({ profile, addresses }) => {
       const a = addresses[0];
       setF(cur => ({ ...cur, name: cur.name || a?.name || profile.name || '', phone: cur.phone || a?.phone || profile.phone || '',
-        line1: cur.line1 || a?.line1 || '', city: cur.city || a?.city || '', state: cur.state || a?.state || '', pin: cur.pin || a?.pin || '' }));
+        line1: cur.line1 || a?.line1 || '', city: cur.city || a?.city || '', state: cur.state || a?.state || '', pin: cur.pin || a?.pin || '', birthday: cur.birthday || profile.birthday || '' }));
     }).catch(() => {});
   }, [user?.id]); // eslint-disable-line
 
   async function pay(e) {
     e.preventDefault(); setErr(); setBusy(true);
     try {
-      const { email, ...address } = f;
-      const o = await api('/checkout', { method: 'POST', body: { email, address: { ...address, ...(region ? { region } : {}) } } });
+      const { email, birthday, ...address } = f;
+      const o = await api('/checkout', { method: 'POST', body: { email, ...(birthday ? { birthday } : {}), address: { ...address, ...(region ? { region } : {}) } } });
       setTest(o.testMode);
       await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = res; s.onerror = () => rej(new Error('Could not load the payment window.')); document.body.append(s) });
       new window.Razorpay({
@@ -150,6 +150,8 @@ export function Checkout() {
           <ol className="co-steps" aria-label="Steps"><li className="done">Bag</li><li className="on">Details</li><li>Payment</li></ol></div>
         {test && <p className="small gold">Test mode — no real money is moved.</p>}
         {FIELDS.map(([k, l, ac]) => <label key={k} className="field"><span>{l}</span><input required autoComplete={ac} type={k === 'email' ? 'email' : 'text'} value={f[k]} onChange={set(k)} /></label>)}
+        <label className="field co-dob"><span>Date of birth (optional)</span><input type="date" autoComplete="bday" min="1900-01-02" max={new Date().toISOString().slice(0, 10)} value={f.birthday} onChange={set('birthday')} />
+          <small className="muted">Add your date of birth and we will send you birthday offers on WhatsApp.</small></label>
         {regions.length > 0 && <label className="field co-region"><span>Delivery region</span>
           <select required value={region} onChange={e => setRegion(e.target.value)}><option value="" disabled>Select your region</option>{regions.map(r => <option key={r} value={r}>{r}</option>)}</select>
           <small className="muted">Delivery is charged by your region and the weight of your bag: {cartInfo.shipping?.amount ? inr(cartInfo.shipping.amount) : 'Complimentary'}</small></label>}

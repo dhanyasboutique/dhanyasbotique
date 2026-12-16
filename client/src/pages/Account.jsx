@@ -58,7 +58,7 @@ function ProfileTab({ data, onSaved }) {
         <Field label="Full name"><input required autoComplete="name" maxLength={80} value={f.name} onChange={set('name')} /></Field>
         <Field label="Phone number" hint="We send order and fitting updates here."><input type="tel" autoComplete="tel" inputMode="tel" placeholder="+91 98765 43210" value={f.phone} onChange={set('phone')} /></Field>
         <Field label="Email address" hint={p.hasGoogle ? 'Linked to your Google sign-in, so it cannot be changed here.' : 'Your sign-in email cannot be changed here.'}><input value={p.email} readOnly aria-readonly="true" className="ro" /></Field>
-        <Field label="Birthday" hint="We may send you a little something."><input type="date" autoComplete="bday" max={new Date().toISOString().slice(0, 10)} value={f.birthday} onChange={set('birthday')} /></Field>
+        <Field label="Birthday" hint="We will send you birthday offers on WhatsApp."><input type="date" autoComplete="bday" max={new Date().toISOString().slice(0, 10)} value={f.birthday} onChange={set('birthday')} /></Field>
         <Field label="Gender"><select value={f.gender} onChange={set('gender')}><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></Field>
         <Field label="Member since" hint="Thank you for shopping with us."><input value={p.memberSince ? since(p.memberSince) : '—'} readOnly aria-readonly="true" className="ro" /></Field>
       </div>

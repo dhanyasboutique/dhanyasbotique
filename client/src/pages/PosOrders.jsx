@@ -319,13 +319,24 @@ export function OnlineRowTools({ x, manager, onStatus, noStatus, canVoid, onChan
 // (RTN-00000001 …); every tab can be printed or saved as a PDF. "Open Full Page" goes to /invoice/<token>.
 export function InvoicePreview({ row, onClose }) {
   const nav = useNavigate();
-  const [rets, setRets] = useState([]); const [tab, setTab] = useState(row.tab || 'orig'); const frame = useRef(); const [ps, setPs] = useState(false); const [pq, setPq] = useState('');
-  useEffect(() => { api('/admin/pos/sales/' + encodeURIComponent(row.invoiceNo)).then(d => setRets((d.sale || d).returns || [])).catch(() => {}) }, [row.invoiceNo, row.tab]);
-  const cur = tab === 'orig' ? { no: row.invoiceNo, token: row.shareToken } : rets.find(r => r.returnNo === tab) ? { no: tab, token: rets.find(r => r.returnNo === tab).shareToken } : { no: row.invoiceNo, token: row.shareToken };
+  const [rets, setRets] = useState(null); const [origTok, setOrigTok] = useState(row.tab ? null : row.shareToken); const [tab, setTab] = useState(row.tab || 'orig'); const [again, setAgain] = useState(0); const frame = useRef(); const [ps, setPs] = useState(false); const [pq, setPq] = useState('');
+  useEffect(() => { api('/admin/pos/sales/' + encodeURIComponent(row.invoiceNo)).then(d => { const s = d.sale || d; setRets(s.returns || []); if (s.shareToken) setOrigTok(s.shareToken) }).catch(() => setRets(r => r || [])) }, [row.invoiceNo, row.tab]);
+  // right after a return, row.shareToken is the return's own link: the original bill's link comes from the bill itself
+  const ret = (rets || []).find(r => r.returnNo === tab);
+  const cur = ret ? { no: tab, token: ret.shareToken } : tab !== 'orig' && row.tab === tab ? { no: tab, token: row.shareToken } : { no: row.invoiceNo, token: origTok };
+  // choosing a tab always shows that invoice afresh, even if it is the tab already selected
+  const pick = t => { setTab(t); setPq(''); setAgain(n => n + 1) };
+  // links between the bill and its returns, pressed inside the preview, switch the tab as well
+  const links = useRef(); links.current = e => {
+    const tok = e.target.closest?.('a[href]')?.getAttribute('href').match(/^\/invoice\/([^/?#]+)/)?.[1]; if (!tok) return;
+    const to = tok === origTok ? 'orig' : (rets || []).find(r => r.shareToken === tok)?.returnNo; if (!to) return;
+    e.preventDefault(); e.stopPropagation(); pick(to);
+  };
   // the preview is only as tall as the bill itself, not the whole screen
   const watch = useRef();
   const fit = () => {
     const f = frame.current, doc = f?.contentDocument; if (!doc?.body) return;
+    doc.addEventListener('click', e => links.current(e), true);
     const size = () => { const el = doc.querySelector('.inv-page'); if (!el) return; if (el.style.minHeight !== '0px') el.style.minHeight = '0'; if (el.style.paddingBottom !== '22px') el.style.paddingBottom = '22px'; f.style.setProperty('height', Math.ceil(el.getBoundingClientRect().height) + 'px', 'important'); f.style.setProperty('flex', 'none', 'important'); try { f.contentWindow.scrollTo(0, 0) } catch { /* cross-origin never happens here */ }
       // plain block layout set on the element itself: iPhone Safari otherwise keeps the window at its old full height
       for (const [k, v] of [['display', 'block'], ['height', 'auto'], ['min-height', '0'], ['max-height', '90dvh'], ['overflow-y', 'auto'], ['align-self', 'center']]) f.parentElement.style.setProperty(k, v, 'important') };
@@ -341,9 +352,9 @@ export function InvoicePreview({ row, onClose }) {
     <div className="dpos-modal" role="dialog" aria-modal="true" aria-label="Invoice preview" onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <div className="dpos-sheet invprev">
         <div className="invprev-bar"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginRight: 10, verticalAlign: '-2px' }}><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z" /></svg>INVOICE PREVIEW • #{row.invoiceNo}</b><span><button type="button" onClick={print}>Print</button><button type="button" onClick={() => nav('/invoice/' + cur.token)}>Open Full Page ↗</button><button type="button" aria-label="Close" onClick={onClose}>✕</button></span></div>
-        {rets.length > 0 && <div className="invprev-tabs" role="tablist"><button type="button" role="tab" aria-selected={tab === 'orig'} className={tab === 'orig' ? 'on' : ''} onClick={() => { setTab('orig'); setPq('') }}>Original bill</button>
-          {rets.map(r => <button key={r.returnNo} type="button" role="tab" aria-selected={tab === r.returnNo} className={tab === r.returnNo ? 'on' : ''} onClick={() => { setTab(r.returnNo); setPq('') }}>{r.returnNo}</button>)}</div>}
-        <iframe ref={frame} onLoad={fit} key={cur.token + pq} title={`Invoice ${cur.no}`} src={`/invoice/${cur.token}${pq}`} />
+        {rets?.length > 0 && <div className="invprev-tabs" role="tablist"><button type="button" role="tab" aria-selected={tab === 'orig'} className={tab === 'orig' ? 'on' : ''} onClick={() => pick('orig')}>Original bill</button>
+          {rets.map(r => <button key={r.returnNo} type="button" role="tab" aria-selected={tab === r.returnNo} className={tab === r.returnNo ? 'on' : ''} onClick={() => pick(r.returnNo)}>{r.returnNo}</button>)}</div>}
+        {cur.token && <iframe ref={frame} onLoad={fit} key={cur.token + pq + again} title={`Invoice ${cur.no}`} src={`/invoice/${cur.token}${pq}`} />}
         {ps && <PrintSettings onClose={() => setPs(false)} onPrint={printAs} />}
       </div>
     </div>

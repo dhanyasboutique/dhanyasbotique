@@ -30,7 +30,7 @@ export function ReviewModal() {
   }, [reviewOpen, user]);
   const submit = async e => {
     e.preventDefault(); setErr(); setBusy(true);
-    try { await api('/reviews', { method: 'POST', body: { slug: f.slug, rating: f.rating, body: f.body } }); toast('Thank you — your review will appear once it has been approved.'); setF({ slug: '', rating: 5, body: '' }); close() }
+    try { await api('/reviews', { method: 'POST', body: { slug: f.slug, rating: f.rating, body: f.body } }); toast('Thank you — your review has been sent. It will appear in our reviews once approved.'); window.dispatchEvent(new CustomEvent('dhanya:reviewed', { detail: f.slug })); setF({ slug: '', rating: 5, body: '' }); close() }
     catch (x) { setErr(x.message) } finally { setBusy(false) }
   };
   return (
@@ -38,9 +38,10 @@ export function ReviewModal() {
       {reviewOpen && (
         <div className="overlay-root">
           <motion.div className="scrim" onClick={close} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-          <motion.div ref={ref} className="review-modal" role="dialog" aria-modal="true" aria-labelledby="rvm-h" aria-describedby="rvm-d" initial={{ opacity: 0, y: 40, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+          <motion.div ref={ref} className="review-modal rvm" role="dialog" aria-modal="true" aria-labelledby="rvm-h" aria-describedby="rvm-d" initial={{ opacity: 0, y: 40, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
             <button className="icon-btn close" onClick={close} aria-label="Close">✕</button>
             <h2 className="serif" id="rvm-h">Write a review</h2>
+            {user && eligible?.length > 0 && <p className="rvm-sub" id="rvm-d">Tell other customers how your piece was.</p>}
             {!user && <><p className="rvm-p" id="rvm-d">Please sign in with the account you ordered with to review a piece you bought.</p>
               <div className="rvm-actions"><Link className="btn solid" to="/login" onClick={close}>SIGN IN</Link><Link className="btn" to="/register" onClick={close}>CREATE AN ACCOUNT</Link><button type="button" className="btn ghost" onClick={close}>NOT NOW</button></div></>}
             {user && eligible === null && <p className="rvm-p" id="rvm-d" role="status">Checking your orders…</p>}
@@ -49,10 +50,12 @@ export function ReviewModal() {
               <div className="rvm-actions"><Link className="btn solid" to="/shop" onClick={close}>SHOP THE COLLECTION</Link><Link className="btn" to="/account" onClick={close}>MY ORDERS</Link><button type="button" className="btn ghost" onClick={close}>CLOSE</button></div></>}
             {user && eligible?.length > 0 && (
               <form onSubmit={submit} aria-describedby={err ? 'rvm-err' : undefined}>
-                <label className="field"><span>Piece</span><select value={f.slug} onChange={e => setF({ ...f, slug: e.target.value })}>{eligible.map(p => <option key={p.slug} value={p.slug}>{p.name}</option>)}</select></label>
-                <fieldset className="rate"><legend className="eyebrow">Rating</legend>
-                  <div role="radiogroup" aria-label="Rating">{[1, 2, 3, 4, 5].map(n => <button type="button" key={n} role="radio" aria-checked={f.rating === n} aria-label={`${n} star${n > 1 ? 's' : ''}`} className={f.rating >= n ? 'on' : ''} onClick={() => setF({ ...f, rating: n })}>★</button>)}</div><span className="rate-t" aria-live="polite">{['', 'Poor', 'Fair', 'Good', 'Very good', 'Loved it'][f.rating]}</span></fieldset>
-                <label className="field"><span>Your review</span><textarea rows="4" minLength="10" maxLength="600" required value={f.body} onChange={e => setF({ ...f, body: e.target.value })} placeholder="What did you love about it? Fit, fabric, finish…" /><small className="rvm-count">{f.body.length} / 600</small></label>
+                <label className="field"><span>Product</span><select value={f.slug} onChange={e => setF({ ...f, slug: e.target.value })}>{eligible.map(p => <option key={p.slug} value={p.slug}>{p.name}</option>)}</select></label>
+                <div className="rvm-rate">
+                  <p className="rvm-lh"><span id="rvm-rl">Rating</span><b aria-live="polite">{['', 'Poor', 'Fair', 'Good', 'Very good', 'Loved it'][f.rating]}</b></p>
+                  <div className="rvm-stars" role="radiogroup" aria-labelledby="rvm-rl">{[1, 2, 3, 4, 5].map(n => <button type="button" key={n} role="radio" aria-checked={f.rating === n} aria-label={`${n} star${n > 1 ? 's' : ''}`} className={f.rating >= n ? 'on' : ''} onClick={() => setF({ ...f, rating: n })}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" /></svg></button>)}</div>
+                </div>
+                <label className="field"><span className="rvm-lh"><i>Your review</i><small className="rvm-count">{f.body.length} / 600</small></span><textarea rows="4" minLength="10" maxLength="600" required value={f.body} onChange={e => setF({ ...f, body: e.target.value })} placeholder="What did you love about it? Fit, fabric, finish…" /></label>
                 {err && <p role="alert" id="rvm-err" className="err">{err}</p>}
                 <div className="rvm-actions"><button className="btn solid" disabled={busy}>{busy ? 'SENDING…' : 'SUBMIT REVIEW'}</button><button type="button" className="btn ghost" onClick={close}>CANCEL</button></div>
               </form>
@@ -76,11 +79,19 @@ export default function CustomerReviews() {
       setData(prev => (page === 1 || !prev ? d : { ...d, items: [...prev.items, ...d.items] }));
     } catch { setData(prev => prev ?? EMPTY) }
   }, []);
-  useEffect(() => { const t = 'requestIdleCallback' in window ? requestIdleCallback(() => load(1), { timeout: 3000 }) : setTimeout(() => load(1), 1500); return () => { 'cancelIdleCallback' in window ? cancelIdleCallback(t) : clearTimeout(t) } }, [load]);
+  useEffect(() => { if (location.hash === '#reviews') { load(1); return } const t = 'requestIdleCallback' in window ? requestIdleCallback(() => load(1), { timeout: 3000 }) : setTimeout(() => load(1), 1500); return () => { 'cancelIdleCallback' in window ? cancelIdleCallback(t) : clearTimeout(t) } }, [load]);
 
   // Slow, continuous drift to the left (~35px/s). It never pauses on hover or swipe; tapping (or pressing Enter on) a review stops it,
   // and tapping a review again sets it moving. At the end it eases back to the start and carries on.
   const ready = !!data?.items.length;
+  // arriving from a "See customer reviews" link: go to this section and stay there while pictures above it load, until the customer scrolls
+  const shown = !!data;
+  useEffect(() => {
+    if (!shown || location.hash !== '#reviews') return;
+    const go = () => { const el = document.getElementById('reviews'); if (el && Math.abs(el.getBoundingClientRect().top - 72) > 4) el.scrollIntoView({ block: 'start', behavior: 'instant' }) };
+    const t = setInterval(go, 150), stop = () => clearInterval(t), end = setTimeout(stop, 5000); const EV = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    EV.forEach(e => addEventListener(e, stop, { passive: true })); return () => { stop(); clearTimeout(end); EV.forEach(e => removeEventListener(e, stop)) };
+  }, [shown]);
   useEffect(() => {
     const el = track.current;
     if (!ready || !el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -108,7 +119,7 @@ export default function CustomerReviews() {
   const slide = d => track.current?.scrollBy({ left: d * Math.min(360, innerWidth * 0.8), behavior: 'smooth' });
   const viewMore = async () => { setMore(true); await load(data.page + 1); setMore(false); setTimeout(() => slide(1), 150) };
   return (
-    <section className="reviews light-sec" aria-labelledby="rev-h">
+    <section id="reviews" className="reviews light-sec" aria-labelledby="rev-h">
       <Reveal className="rev-head">
         <p className="eyebrow">OUR COMMUNITY</p>
         <h2 id="rev-h">LOVED BEYOND THE FIRST LOOK.</h2>

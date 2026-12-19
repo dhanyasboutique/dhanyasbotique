@@ -84,6 +84,7 @@ export async function markPaid(db, { provider, providerOrderId, providerPaymentI
 
 export const ordersForUser = (db, userId) => rows(db, `
   SELECT o.order_number, o.status, o.payment_status, o.total_amount AS total, o.currency, o.created_at,
-         COALESCE(json_agg(json_build_object('name', oi.product_name_snapshot, 'quantity', oi.quantity, 'variant', oi.variant_snapshot, 'lineTotal', oi.line_total) ORDER BY oi.id) FILTER (WHERE oi.id IS NOT NULL), '[]') AS items
+         COALESCE(json_agg(json_build_object('name', oi.product_name_snapshot, 'quantity', oi.quantity, 'variant', oi.variant_snapshot, 'lineTotal', oi.line_total) ORDER BY oi.id) FILTER (WHERE oi.id IS NOT NULL), '[]') AS items,
+         (SELECT s.share_token FROM pos_sales s WHERE s.web_order_id = o.id LIMIT 1) AS "invoiceToken", (SELECT s.invoice_no FROM pos_sales s WHERE s.web_order_id = o.id LIMIT 1) AS "invoiceNo"
   FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id
   WHERE o.user_id = $1 GROUP BY o.id ORDER BY o.id DESC LIMIT 100`, [userId]);

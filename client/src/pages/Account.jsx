@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/App';
+import InvoiceDownload from '../components/InvoiceDownload';
 import { api } from '../lib/api';
 import { inr } from '../lib/format';
 import '../account.css';
@@ -131,9 +132,9 @@ function AddressesTab({ data, onSaved }) {
 }
 
 /* customer-friendly order status */
-const STEPS = ['Placed', 'Confirmed', 'Packed', 'Shipped', 'Delivered'];
-const STEP_OF = { pending: 0, placed: 0, confirmed: 1, packed: 2, shipped: 3, delivered: 4 };
-const STATUS_TXT = { pending: 'Order placed', placed: 'Order placed', confirmed: 'Confirmed', packed: 'Packed', shipped: 'On its way', delivered: 'Delivered', cancelled: 'Cancelled' };
+const STEPS = ['Placed', 'Confirmed', 'Packed', 'Shipped']; // the shop tracks an order until it is shipped
+const STEP_OF = { pending: 0, placed: 0, confirmed: 1, packed: 2, shipped: 3, delivered: 3 };
+const STATUS_TXT = { pending: 'Order placed', placed: 'Order placed', confirmed: 'Confirmed', packed: 'Packed', shipped: 'Shipped', delivered: 'Shipped', cancelled: 'Cancelled' };
 const PAY_TXT = { paid: ['Paid', 'ok'], pending: ['Payment pending', 'warn'], failed: ['Payment failed', 'bad'], refunded: ['Refunded', 'mute'] };
 
 function OrdersTab({ orders, err }) {
@@ -141,7 +142,7 @@ function OrdersTab({ orders, err }) {
     <div>
       {err && <p role="alert" className="ax-err">{err}</p>}
       {!orders && !err && <p className="ax-muted">Loading your orders…</p>}
-      {orders?.length === 0 && <div className="ax-empty"><span className="ax-empty-ic"><Ic n="bag" s={26} /></span><p className="ax-empty-t">You haven't placed an order yet</p><p>When you do, you can follow it here, from confirmation to delivery.</p><Link className="ax-btn" to="/shop">Explore the collection</Link></div>}
+      {orders?.length === 0 && <div className="ax-empty"><span className="ax-empty-ic"><Ic n="bag" s={26} /></span><p className="ax-empty-t">You haven't placed an order yet</p><p>When you do, you can follow it here, from confirmation to shipping.</p><Link className="ax-btn" to="/shop">Explore the collection</Link></div>}
       {orders?.length > 0 && <ul className="ax-orders">{orders.map(o => {
         const st = String(o.status || 'pending').toLowerCase(), step = STEP_OF[st] ?? 0, cancelled = st === 'cancelled';
         const [pay, tone] = PAY_TXT[o.payment_status] || [o.payment_status, 'mute'];
@@ -153,8 +154,9 @@ function OrdersTab({ orders, err }) {
               <b className="ax-order-t">{inr(o.total)}</b>
             </div>
             {items.length > 0 && <p className="ax-order-items">{items.slice(0, 3).map(i => `${i.name}${i.quantity > 1 ? ` × ${i.quantity}` : ''}`).join(' · ')}{items.length > 3 ? ` + ${items.length - 3} more` : ''}</p>}
-            <div className="ax-tags"><span className={`ax-tag ${cancelled ? 'bad' : step === 4 ? 'ok' : 'plum'}`}>{STATUS_TXT[st] || o.status}</span><span className={`ax-tag ${tone}`}>{pay}</span></div>
+            <div className="ax-tags"><span className={`ax-tag ${cancelled ? 'bad' : step === 3 ? 'ok' : 'plum'}`}>{STATUS_TXT[st] || o.status}</span><span className={`ax-tag ${tone}`}>{pay}</span></div>
             {!cancelled && <ol className="ax-steps" aria-label={`Order progress: ${STATUS_TXT[st] || o.status}`}>{STEPS.map((s, i) => <li key={s} className={i <= step ? 'on' : ''}><i /><span>{s}</span></li>)}</ol>}
+            {o.invoiceToken && <div className="ax-inv"><InvoiceDownload token={o.invoiceToken} number={o.invoiceNo} className="ax-dl" /></div>}
           </li>
         );
       })}</ul>}

@@ -871,8 +871,6 @@ html:has(.auth2) { background: #f3e9dd }
   .account .acc-panel form.acc-form:not(.acc-card) > h3 { padding-bottom: 6px }
 }
 /* After a paid order: review prompt */
-.rv-after { max-width: 460px; margin: 22px auto 26px; padding: 22px 26px; border: 1px solid rgba(198, 160, 82, .55); border-radius: 22px; background: rgba(255, 250, 240, .9); text-align: center; box-shadow: 0 18px 50px rgba(51, 5, 51, .12) }
-.rv-after h3 { margin: 4px 0 10px; font-size: 24px } .rv-after ul { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 4px; font-weight: 600 }
 
 /* Write a review: roomy, aligned form */
 .review-modal { width: min(560px, calc(100% - 28px)); padding: 38px 40px 34px; gap: 6px }
@@ -1029,3 +1027,56 @@ html body .search.sbar .s-item:hover, html body .search.sbar .s-item.on { backgr
 html body .search.sbar .s-item.cat { background: #fbf4e8 }
 html body .search.sbar .s-text .serif { color: #330533 }
 .settings-form .soc-set { border: 0; padding: 0; margin: 6px 0 4px; display: grid; gap: 8px } .settings-form .soc-set .muted { margin: 0 }
+
+/* ===== Write a review: everything on one left edge, full-width stars and buttons ===== */
+html body .review-modal.rvm { width: min(500px, calc(100% - 28px)); padding: 30px 30px 26px; gap: 0; border-radius: 24px; text-align: left }
+html body .review-modal.rvm h2 { margin: 0 52px 0 0; font-size: 30px; line-height: 1.2; text-align: left }
+html body .review-modal.rvm .close { top: 24px; right: 22px; width: 40px; height: 40px }
+html body .review-modal.rvm .rvm-sub, html body .review-modal.rvm .rvm-p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.55; color: #6b5a68; text-align: left }
+html body .review-modal.rvm form { gap: 20px; margin-top: 22px }
+html body .review-modal.rvm .field { gap: 8px; text-align: left }
+html body .review-modal.rvm .field > span, html body .review-modal.rvm .rvm-lh > span { display: block; font-size: 13.5px; font-weight: 700; letter-spacing: 0; text-transform: none; text-align: left; color: #3a2a38 }
+html body .review-modal.rvm .rvm-lh { display: flex !important; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 }
+html body .review-modal.rvm .rvm-lh i { font-style: normal } html body .review-modal.rvm .rvm-lh > b { font-size: 14px; color: #5a1560 }
+html body .review-modal.rvm .rvm-count { font-size: 12px; font-weight: 500; letter-spacing: 0; color: #8a7a86 }
+html body .review-modal.rvm select { width: 100%; height: 50px; padding: 0 40px 0 16px; text-align: left; text-overflow: ellipsis }
+html body .review-modal.rvm textarea { display: block; min-height: 120px; resize: none }
+html body .review-modal.rvm .rvm-rate { display: grid; gap: 8px }
+html body .review-modal.rvm .rvm-stars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px }
+html body .review-modal.rvm .rvm-stars button { height: 52px; width: 100%; padding: 0; display: grid; place-items: center; border: 1px solid #e8dfe6; border-radius: 14px; background: #fff; cursor: pointer; transition: background .15s, border-color .15s }
+html body .review-modal.rvm .rvm-stars svg { width: 26px; height: 26px; fill: #ddd3da; transition: fill .15s }
+html body .review-modal.rvm .rvm-stars button.on { background: #fdf6e6; border-color: #ecd29a } html body .review-modal.rvm .rvm-stars button.on svg { fill: #d9a21b }
+@media (hover: hover) { html body .review-modal.rvm .rvm-stars button:hover { border-color: #d9a21b } }
+html body .review-modal.rvm .rvm-stars button:focus-visible { outline: 3px solid #C6A052; outline-offset: 2px }
+html body .review-modal.rvm .err { margin: 0; padding: 10px 14px; border-radius: 12px; background: #fdecec; font-size: 13.5px; text-align: left }
+html body .review-modal.rvm .rvm-actions { display: grid; gap: 4px; margin-top: 2px } html body .review-modal.rvm .rvm-p + .rvm-actions { margin-top: 20px; gap: 10px }
+html body .review-modal.rvm .rvm-actions .btn { width: 100%; min-width: 0; min-height: 50px; margin: 0; text-align: center }
+html body .review-modal.rvm .rvm-actions .btn.ghost { min-height: 44px; text-decoration: none; color: #5a1560 }
+html body .review-modal.rvm .rvm-actions .btn.ghost:hover { background: #f7eff8; color: #330533 }
+@media (max-width: 520px) {
+  html body .review-modal.rvm { padding: 24px 20px 16px } html body .review-modal.rvm h2 { font-size: 26px } html body .review-modal.rvm .close { top: 18px; right: 16px }
+  html body .review-modal.rvm form { gap: 18px; margin-top: 18px }
+}
+/* Google sign-in above the email form */
+html body .auth .g-signin { margin: 6px 0 4px } html body .auth .g-signin .g-btn { display: flex; justify-content: center; min-height: 44px }
+html body .auth .g-signin .g-or { margin: 18px 0 6px; text-align: center } html body .auth .g-signin .g-or span { background: #fff }
+
+/* ===== Order confirmed: one card, one centre line, equal-width buttons; the page fills the screen ===== */
+.od-page { min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: grid; align-items: start; justify-items: center; padding: 140px 20px 80px; background: #fff9f0; color: #211714 }
+.od-card { box-sizing: border-box; width: 100%; max-width: 460px; padding: 36px 32px 28px; display: grid; justify-items: center; text-align: center; background: #fff; border: 1px solid rgba(198, 160, 82, .45); border-radius: 24px; box-shadow: 0 18px 44px -20px rgba(51, 5, 51, .22) }
+.od-tick { width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; background: #e6f6ec; color: #1c7a4b }
+html body .od-card h1 { margin: 16px 0 0; font-size: 32px; line-height: 1.2; text-transform: none; color: #330533 }
+.od-sub { margin: 6px 0 0; font-size: 15.5px; color: #6b5a68 }
+.od-no { box-sizing: border-box; width: 100%; margin: 20px 0 0; padding: 13px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; border-radius: 14px; background: #f8f1f8; font-size: 14px } .od-no span { color: #6b5a68 } .od-no b { color: #330533; white-space: nowrap }
+.od-btns { width: 100%; margin-top: 18px; display: grid; gap: 10px }
+html body .od-btn { box-sizing: border-box; width: 100%; min-height: 50px; padding: 10px 16px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #330533; border-radius: 999px; font-size: 14.5px; font-weight: 700; color: #330533; background: #fff; text-decoration: none }
+html body .od-btn.solid { color: #fff; background: linear-gradient(135deg, #5a1560, #330533) } html body .od-btn:hover { background: #f7eff8 } html body .od-btn.solid:hover { background: #330533 }
+.od-rev { width: 100%; margin-top: 24px; padding-top: 20px; border-top: 1px solid #efe6ee }
+html body .od-rev h2 { margin: 0; font: 700 15px/1.4 var(--sans, system-ui, sans-serif); letter-spacing: 0; text-transform: none; color: #330533 }
+.od-rev ul { list-style: none; margin: 4px 0 0; padding: 0; font-size: 14px; line-height: 1.5; color: #6b5a68; overflow-wrap: anywhere }
+html body .od-link { min-height: 44px; margin-top: 6px; padding: 0 14px; border: 0; background: none; font-size: 14.5px; font-weight: 700; color: #5a1560; cursor: pointer } .od-link span { color: #d9a21b }
+.od-btn:focus-visible, .od-link:focus-visible { outline: 3px solid #C6A052; outline-offset: 2px }
+@media (max-width: 859px) { .od-page { padding: 96px 16px 100px } .od-card { padding: 30px 20px 20px } html body .od-card h1 { font-size: 28px } }
+html body .od-btn { gap: 8px; cursor: pointer } html body .od-btn:disabled { opacity: .7 } .od-btns .inv-dl-err { color: #b3261e }
+html body .od-sent { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: #2c6b3f }
+#reviews { scroll-margin-top: 72px }

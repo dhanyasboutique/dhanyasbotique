@@ -597,3 +597,6 @@ html body article.bill-doc.bd2 .bd-left > .bd-pay .sub { padding-left: 12px }
 html body .inv-th .inv-tr > span:first-child { flex: 1 1 auto; min-width: 0; max-width: none }
 html body .inv-th .inv-tr > span:last-child { flex: none }
 html body .inv-th.w58 .inv-tr { gap: 6px !important }
+/* customers: one download button above the bill */
+.inv-cust { max-width: 860px; margin: 0 auto 12px; width: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px } .inv-cust .inv-btn { min-height: 44px } .inv-dl-err { color: #b3261e; font-size: 13px }
+@media print { .inv-cust { display: none !important } }

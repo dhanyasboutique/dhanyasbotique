@@ -11,7 +11,8 @@ const loadGoogle = () => loading ||= new Promise((ok, fail) => {
 });
 
 // "Continue with Google". Hidden until the server has a GOOGLE_CLIENT_ID. `onDone(user)` runs after the server confirms the sign-in.
-export default function GoogleSignIn({ onDone, onError }) {
+// It sits above the email form; its space is kept while it loads so the form does not move under the customer's finger.
+export default function GoogleSignIn({ onDone, onError, or = 'or' }) {
   const box = useRef();
   const [id, setId] = useState();
   const cb = useRef({ onDone, onError }); cb.current = { onDone, onError };
@@ -35,11 +36,11 @@ export default function GoogleSignIn({ onDone, onError }) {
     return () => { off = true };
   }, [id]);
 
-  if (!id) return null;
+  if (id === null) return null;
   return (
     <div className="g-signin">
-      <p className="muted small center g-or"><span>or</span></p>
       <div ref={box} className="g-btn" />
+      <p className="muted small center g-or"><span>{or}</span></p>
     </div>
   );
 }

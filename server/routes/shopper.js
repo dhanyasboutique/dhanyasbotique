@@ -107,16 +107,18 @@ export function reviewRoutes(ctx) {
       demo: i.demo, verified: !i.demo })) });
   }));
 
-  r.get('/eligible', auth.required, wrap(async (req, res) => res.json(await rows(db, `
-    SELECT DISTINCT p.slug, p.name FROM orders o JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id
+  // newest purchase first, so the piece just bought is the one offered
+  r.get('/eligible', auth.required, wrap(async (req, res) => res.json((await rows(db, `
+    SELECT p.slug, p.name, (array_agg(o.order_number ORDER BY o.id DESC))[1] AS "orderNumber", MAX(o.id) AS last FROM orders o JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id
     WHERE o.user_id = $1 AND o.payment_status = 'paid'
       AND NOT EXISTS (SELECT 1 FROM product_reviews rv WHERE rv.product_id = p.id AND rv.user_id = $1)
+    GROUP BY p.id, p.slug, p.name
     UNION ALL
     -- pieces of a paid order whose product has since been deleted from the shop: still reviewable from the order
-    SELECT 'item:' || oi.id AS slug, oi.product_name_snapshot AS name FROM orders o JOIN order_items oi ON oi.order_id = o.id
+    SELECT 'item:' || oi.id AS slug, oi.product_name_snapshot AS name, o.order_number, o.id FROM orders o JOIN order_items oi ON oi.order_id = o.id
     WHERE o.user_id = $1 AND o.payment_status = 'paid' AND oi.product_id IS NULL
       AND NOT EXISTS (SELECT 1 FROM product_reviews rv WHERE rv.order_item_id = oi.id AND rv.user_id = $1)
-    ORDER BY name`, [req.user.id]))));
+    ORDER BY last DESC, name`, [req.user.id])).map(({ last, ...x }) => x))));
 
   r.post('/', auth.required, wrap(async (req, res) => {
     const d = z.object({ slug: z.string().min(1).max(120), rating: z.number().int().min(1).max(5), body: z.string().trim().min(10, 'Please write at least 10 characters').max(600) }).parse(req.body);

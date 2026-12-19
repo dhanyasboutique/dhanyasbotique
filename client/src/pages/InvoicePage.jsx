@@ -8,6 +8,8 @@ import PrintSettings, { readPrintPrefs } from '../components/PrintSettings';
 import { PrintIcon } from '../components/PrintIcon';
 import { CHANNEL, MODE, clock, inWords, longDate, money, num2 } from '../lib/invoiceFormat';
 import { brand } from '../config/content';
+import InvoiceDownload from '../components/InvoiceDownload';
+import { sheetToPdf } from '../lib/invoicePdf';
 import { measureSummary } from '../components/MeasureModal';
 import { billRows, modeName, returnRows } from '../lib/billSummary';
 import { billMessage, returnMessage } from '../lib/waMessage';
@@ -382,6 +384,13 @@ export default function InvoicePage() {
     const k = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && window.self === window.top) { e.preventDefault(); setPs(true) } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
   }, []);
+  // ?pdf=1 (hidden frame of "Download invoice"): hand the A4 sheet back as a PDF file
+  useEffect(() => {
+    if (!(d || err) || qs.get('pdf') !== '1' || window.parent === window) return;
+    const send = blob => window.parent.postMessage({ type: 'invoice-pdf', blob }, location.origin);
+    if (err) { send(null); return }
+    const t = setTimeout(() => sheetToPdf(document.querySelector('.bill-doc')).then(send).catch(() => send(null)), 250); return () => clearTimeout(t);
+  }, [d, err]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { document.title = d ? (d.kind === 'return' ? `Return ${d.ret.returnNo} · ${d.shop.name}` : `Invoice ${d.sale.invoiceNo} · ${d.shop.name}`) : 'Invoice' }, [d]);
 
   if (err) return <div className="inv-page"><p className="inv-err">{err}</p></div>;
@@ -418,6 +427,7 @@ export default function InvoicePage() {
         {manager && sale.status === 'completed' && !(sale.returns?.length) && <button className="inv-btn bad" onClick={voidIt} disabled={busy}>Void</button>}
         <button className="inv-btn dark" onClick={() => setPs(true)}><PrintIcon size={15} /> Print</button>
       </div>}
+      {window.self === window.top && !staff && <div className="inv-cust"><InvoiceDownload token={token} number={sale.invoiceNo} className="inv-btn dark" /></div>}
       {fmt === 'thermal' ? <Thermal sale={sale} shop={shop} paper={paper} /> : <A4Doc sale={sale} shop={shop} />}
       {mob && <InvoiceMobile sale={sale} shop={shop} />}
       {ret && <ReturnWindow invoiceNo={sale.invoiceNo} onClose={() => setRet(false)} onDone={r => { setRet(false); nav('/invoice/' + r.shareToken) }} />}

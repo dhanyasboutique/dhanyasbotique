@@ -179,12 +179,16 @@ test('orders and reviews are scoped to the owner and gated by purchase', async (
   await buyer('POST', '/cart/items', { variantId: v });
   assert.equal((await buyer('POST', '/reviews', { slug: 'gold-thread-co-ord', rating: 5, body: 'Lovely piece, beautifully made.' })).status, 403, 'cannot review before buying');
   const co = await buyer('POST', '/checkout', { email: 'rev@test.dev', address });
-  await buyer('POST', '/payments/verify', { razorpay_order_id: co.body.providerOrderId, razorpay_payment_id: 'pay_r', razorpay_signature: crypto.createHmac('sha256', SECRET).update(`${co.body.providerOrderId}|pay_r`).digest('hex') });
+  const paid = await buyer('POST', '/payments/verify', { razorpay_order_id: co.body.providerOrderId, razorpay_payment_id: 'pay_r', razorpay_signature: crypto.createHmac('sha256', SECRET).update(`${co.body.providerOrderId}|pay_r`).digest('hex') });
   assert.equal((await buyer('GET', '/orders')).body.length, 1);
+  { const [o] = (await buyer('GET', '/orders')).body; assert.ok(paid.body.invoiceToken && paid.body.invoiceNo, 'payment hands back the invoice'); assert.equal(o.invoiceToken, paid.body.invoiceToken);
+    // an order whose invoice step failed gets its invoice when the customer opens My Orders
+    await db.query('DELETE FROM pos_sales WHERE share_token = $1', [o.invoiceToken]);
+    const [again] = (await buyer('GET', '/orders')).body; assert.ok(again.invoiceToken && again.invoiceToken !== o.invoiceToken, 'missing invoice is made'); }
   const other = client(); await other('POST', '/auth/register', { email: 'other@test.dev', password: 'Password123!' });
   assert.equal((await other('GET', '/orders')).body.length, 0);
   assert.equal((await other('GET', `/orders/${co.body.orderNumber}`)).status, 404);
-  assert.equal((await buyer('GET', '/reviews/eligible')).body[0].slug, 'gold-thread-co-ord');
+  { const el = (await buyer('GET', '/reviews/eligible')).body[0]; assert.equal(el.slug, 'gold-thread-co-ord'); assert.ok(el.orderNumber, 'says which order it came from') }
   assert.equal((await buyer('POST', '/reviews', { slug: 'gold-thread-co-ord', rating: 5, body: 'Lovely piece, beautifully made.' })).status, 201);
   assert.equal((await buyer('POST', '/reviews', { slug: 'gold-thread-co-ord', rating: 4, body: 'Second review attempt here.' })).status, 409);
   assert.equal((await client()('GET', '/reviews')).body.count, 0, 'unmoderated reviews are not public');

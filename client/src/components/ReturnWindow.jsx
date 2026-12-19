@@ -52,7 +52,7 @@ export default function ReturnWindow({ invoiceNo, onClose, onDone }) {
                   {full.items.map(i => (
                     <div className="cm-row" key={i.id}>
                       <span className="cm-n"><b>{i.name}</b><small>Bought {i.quantity} · {money(Math.round(i.lineTotal / i.quantity))} each{i.returnedQty ? ` · already returned ${i.returnedQty}` : ''}</small></span>
-                      {left(i) > 0 ? <span className="cm-q"><input type="number" min="0" max={left(i)} value={qty[i.id] ?? ''} placeholder="0" aria-label={`Quantity of ${i.name} to return`} onChange={e => setQty(q => ({ ...q, [i.id]: Math.max(0, Math.min(left(i), +e.target.value || 0)) }))} />
+                      {left(i) > 0 ? <span className="cm-q"><input type="text" inputMode="numeric" autoComplete="off" value={qty[i.id] || ''} placeholder="0" aria-label={`Quantity of ${i.name} to return`} onFocus={e => e.target.select()} onChange={e => { const n = e.target.value.replace(/\D/g, '').slice(0, 5); setQty(q => ({ ...q, [i.id]: n ? Math.min(left(i), Number(n)) : 0 })) }} />
                         <button type="button" onClick={() => setQty(q => ({ ...q, [i.id]: left(i) }))}>of {left(i)}</button></span> : <span className="cm-done">Fully returned</span>}
                       {stocked(i) ? <label className="cm-chk"><input type="checkbox" checked={back[i.id] !== false} disabled={!(qty[i.id] > 0)} onChange={e => setBack(b => ({ ...b, [i.id]: e.target.checked }))} aria-label={`Put ${i.name} back into stock`} /> Add back to stock</label> : <span className="cm-done">Manual item (no stock)</span>}
                     </div>))}

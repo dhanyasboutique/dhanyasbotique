@@ -53,16 +53,27 @@ export function commerceRoutes(ctx) {
     const d = z.object({ razorpay_order_id: z.string(), razorpay_payment_id: z.string(), razorpay_signature: z.string() }).parse(req.body);
     if (!payments.verifySignature({ orderId: d.razorpay_order_id, paymentId: d.razorpay_payment_id, signature: d.razorpay_signature })) throw new HttpError(400, 'Payment signature could not be verified', 'bad_signature');
     const result = await markPaid(db, { provider: payments.name, providerOrderId: d.razorpay_order_id, providerPaymentId: d.razorpay_payment_id });
+    let invoice = null;
     if (result.status === 'paid') {
       const placed = await one(db, 'SELECT id FROM orders WHERE order_number = $1', [result.orderNumber]);
       if (placed) await invoiceForOrder(db, placed.id).catch(() => {}); // the order's invoice (it is also created later if this step fails)
+      if (placed) invoice = await one(db, 'SELECT share_token AS "invoiceToken", invoice_no AS "invoiceNo" FROM pos_sales WHERE web_order_id = $1', [placed.id]).catch(() => null);
       const cart = await resolveCart(ctx, req, res);
       if (cart) await db.query('DELETE FROM cart_items WHERE cart_id = $1', [cart.id]);
     }
-    res.json({ ok: result.status === 'paid', ...result });
+    res.json({ ok: result.status === 'paid', ...result, ...(invoice || {}) });
   }));
 
-  r.get('/orders', auth.required, wrap(async (req, res) => res.json(await ordersForUser(db, req.user.id))));
+  r.get('/orders', auth.required, wrap(async (req, res) => {
+    let list = await ordersForUser(db, req.user.id);
+    // a paid order whose invoice step failed gets its invoice now, so "Download invoice" is always there
+    const missing = list.filter(o => o.payment_status === 'paid' && !o.invoiceToken);
+    if (missing.length) {
+      for (const m of missing) { const o = await one(db, 'SELECT id FROM orders WHERE order_number = $1', [m.order_number]); await invoiceForOrder(db, o.id).catch(() => {}) }
+      list = await ordersForUser(db, req.user.id);
+    }
+    res.json(list);
+  }));
   r.get('/orders/:number', auth.required, wrap(async (req, res) => {
     const o = (await ordersForUser(db, req.user.id)).find(x => x.order_number === req.params.number);
     if (!o) throw new HttpError(404, 'Order not found'); // other customers' orders are indistinguishable from missing ones

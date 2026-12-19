@@ -91,7 +91,7 @@ html body .ax .ax-field input.ro { background: #f6f0e6; color: var(--ax-mute) }
 .ax .ax-order-no { font-weight: 800; font-size: 15px; color: var(--ax-ink) }
 .ax .ax-order-t { font-family: var(--serif); font-size: 22px; font-weight: 700; white-space: nowrap; color: var(--ax-ink) }
 .ax .ax-order-items { font-size: 13.5px; color: #4a3d47; line-height: 1.5 }
-.ax .ax-steps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr) }
+.ax .ax-steps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr) }
 .ax .ax-steps li { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center }
 .ax .ax-steps li::before { content: ''; position: absolute; top: 6px; right: 50%; left: -50%; height: 2px; background: #e8e0e6 }
 .ax .ax-steps li:first-child::before { display: none }
@@ -209,3 +209,6 @@ html body .ax .ax-field input.ro { background: #f6f0e6; color: var(--ax-mute) }
   html body:has(.account.ax) footer.site-footer { margin-top: 0 }
   html body .account.ax { padding-bottom: 20px }
 }
+/* invoice download on a paid order */
+.ax .ax-inv { margin-top: 4px; padding-top: 12px; border-top: 1px solid #efe6ee } .ax .ax-dl { width: 100%; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid #330533; border-radius: 999px; background: #fff; color: #330533; font-size: 13.5px; font-weight: 700; cursor: pointer } .ax .ax-dl:hover { background: #f7eff8 } .ax .ax-dl:disabled { opacity: .6 } .ax .inv-dl-err { display: block; margin-top: 6px; color: #b3261e }
+@media (min-width: 641px) { .ax .ax-dl { width: auto; padding: 0 22px } }

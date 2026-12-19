@@ -56,7 +56,7 @@ export function commerceRoutes(ctx) {
     let invoice = null;
     if (result.status === 'paid') {
       const placed = await one(db, 'SELECT id FROM orders WHERE order_number = $1', [result.orderNumber]);
-      if (placed) await invoiceForOrder(db, placed.id).catch(() => {}); // the order's invoice (it is also created later if this step fails)
+      if (placed) await invoiceForOrder(db, placed.id).catch(e => console.error('invoice for order failed', placed.id, e.message)); // the order's invoice (it is also created later if this step fails)
       if (placed) invoice = await one(db, 'SELECT share_token AS "invoiceToken", invoice_no AS "invoiceNo" FROM pos_sales WHERE web_order_id = $1', [placed.id]).catch(() => null);
       const cart = await resolveCart(ctx, req, res);
       if (cart) await db.query('DELETE FROM cart_items WHERE cart_id = $1', [cart.id]);
@@ -90,7 +90,7 @@ export function webhookRoute({ db, payments }) {
     if (ev?.type === 'captured') {
       const done = await markPaid(db, { provider: payments.name, providerOrderId: ev.providerOrderId, providerPaymentId: ev.providerPaymentId });
       const placed = done?.orderNumber && await one(db, 'SELECT id FROM orders WHERE order_number = $1', [done.orderNumber]);
-      if (placed) await invoiceForOrder(db, placed.id).catch(() => {});
+      if (placed) await invoiceForOrder(db, placed.id).catch(e => console.error('invoice for order failed', placed.id, e.message));
     }
     if (ev?.type === 'failed') {
       const o = await one(db, `SELECT o.order_number FROM payments p JOIN orders o ON o.id = p.order_id WHERE p.provider = $1 AND p.provider_order_id = $2`, [payments.name, ev.providerOrderId]);

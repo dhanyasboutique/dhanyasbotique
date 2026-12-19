@@ -31,7 +31,7 @@ export default function GoogleSignIn({ onDone, onError, or = 'or' }) {
           catch (x) { cb.current.onError?.(x.message || 'Google sign-in failed') }
         },
       });
-      g.accounts.id.renderButton(box.current, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', width: Math.min(360, box.current.clientWidth || 320) });
+      g.accounts.id.renderButton(box.current, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', width: Math.min(400, box.current.clientWidth || 320) });
     }).catch(() => cb.current.onError?.('Google could not be loaded. Please check your connection.'));
     return () => { off = true };
   }, [id]);

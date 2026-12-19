@@ -1080,3 +1080,18 @@ html body .od-link { min-height: 44px; margin-top: 6px; padding: 0 14px; border:
 html body .od-btn { gap: 8px; cursor: pointer } html body .od-btn:disabled { opacity: .7 } .od-btns .inv-dl-err { color: #b3261e }
 html body .od-sent { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: #2c6b3f }
 #reviews { scroll-margin-top: 72px }
+/* sign in / create account: compact, and everything in one 360px column the same width as the Google button */
+html body .auth.auth2 form { grid-template-columns: minmax(0, 360px); justify-content: center; padding: 44px 40px }
+html body .auth.auth2 form h1 { font-size: clamp(28px, 3vw, 36px); line-height: 1.1; margin: 0 0 16px }
+html body .auth.auth2 .g-signin { margin: 0 } html body .auth.auth2 .g-signin .g-btn { min-height: 40px; height: 40px }
+html body .auth.auth2 .g-signin .g-or { margin: 16px 0 4px; font-size: 12.5px }
+html body .auth.auth2 .field { margin: 8px 0 } html body .auth.auth2 .field > span:first-child { font-size: 12px; letter-spacing: .04em; text-transform: none; font-weight: 600; opacity: 1; color: #4d4152 }
+html body .auth.auth2 .field input { height: 44px; min-height: 0; padding: 0 14px; border-radius: 12px } html body .auth.auth2 .field .pw input { padding-right: 46px }
+html body .auth.auth2 .btn.solid.wide { width: 100%; height: 40px; min-height: 0; padding: 0 16px; margin: 12px 0 0; font-size: 12.5px; letter-spacing: .1em }
+html body .auth.auth2 form > .muted.small { margin: 16px 0 0; font-size: 13.5px }
+@media (max-width: 800px) { html body .auth.auth2 form { padding: 26px 22px 28px } }
+/* sign in and thank-you pages: only as tall as their card, with an even gap before the footer (it overlaps the page by up to 64px) */
+html body main.page:has(.od-page), html body main.page:has(.auth2) { min-height: 0 }
+html body .od-page { min-height: 0; padding-bottom: calc(40px + clamp(36px, 4.5vw, 64px)); background: var(--cream) }
+html body .auth.auth2 { margin-bottom: calc(40px + clamp(0px, 1vw, 20px)); min-height: 0 }
+@media (min-width: 801px) { html body .auth.auth2 { min-height: 600px } }

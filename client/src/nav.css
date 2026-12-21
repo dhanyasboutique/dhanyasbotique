@@ -1095,3 +1095,4 @@ html body main.page:has(.od-page), html body main.page:has(.auth2) { min-height:
 html body .od-page { min-height: 0; padding-bottom: calc(40px + clamp(36px, 4.5vw, 64px)); background: var(--cream) }
 html body .auth.auth2 { margin-bottom: calc(40px + clamp(0px, 1vw, 20px)); min-height: 0 }
 @media (min-width: 801px) { html body .auth.auth2 { min-height: 600px } }
+html body .od-mail { margin: 12px 0 0; font-size: 13.5px; line-height: 1.5; color: #6b5a6b; overflow-wrap: anywhere }

@@ -127,7 +127,7 @@ export function Checkout() {
       new window.Razorpay({
         key: o.keyId, amount: o.total, currency: o.currency, order_id: o.providerOrderId, name: 'DHANYA',
         handler: async r => {
-          try { const v = await api('/payments/verify', { method: 'POST', body: r }); if (v.ok) { await loadCart(); setDone({ no: o.orderNumber, token: v.invoiceToken, inv: v.invoiceNo }) } else setErr('Your payment needs manual review. Please contact us with order ' + o.orderNumber + '.') }
+          try { const v = await api('/payments/verify', { method: 'POST', body: r }); if (v.ok) { await loadCart(); setDone({ no: o.orderNumber, token: v.invoiceToken, inv: v.invoiceNo, email: v.emailing ? email : null }) } else setErr('Your payment needs manual review. Please contact us with order ' + o.orderNumber + '.') }
           catch (x) { setErr(x.message) } finally { setBusy(false) }
         },
         modal: { ondismiss: () => { setBusy(false); loadCart() } },
@@ -146,6 +146,7 @@ export function Checkout() {
         <h1 className="serif">Thank you!</h1>
         <p className="od-sub">Your order is confirmed.</p>
         <p className="od-no"><span>Order number</span><b>{done.no}</b></p>
+        {done.email && <p className="od-mail">We are emailing your confirmation and invoice to <b>{done.email}</b>.</p>}
         <div className="od-btns"><InvoiceDownload token={done.token} number={done.inv} className="od-btn solid">Download invoice</InvoiceDownload><Link className={`od-btn ${done.token ? '' : 'solid'}`} to="/account?tab=orders">View my orders</Link><Link className="od-btn" to="/shop">Continue shopping</Link></div>
         <ReviewPrompt order={done.no} />
       </div>

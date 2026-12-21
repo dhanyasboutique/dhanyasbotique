@@ -1,3 +1,4 @@
+import { createMailer } from './lib/orderEmail.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -21,9 +22,9 @@ import { collectionPage, notFoundPage, productPage, sitemap } from './lib/seo.js
 import { wrap } from './lib/http.js';
 
 // `payments` is injectable so tests (and future providers) can supply their own implementation.
-export function createApp({ db, cfg, payments = createRazorpayProvider(cfg) }) {
+export function createApp({ db, cfg, payments = createRazorpayProvider(cfg), mailer = createMailer(cfg) }) {
   const app = express();
-  const ctx = { db, cfg, payments, auth: makeAuth({ db, cfg }) };
+  const ctx = { db, cfg, payments, mailer, auth: makeAuth({ db, cfg }) };
   if (cfg.NODE_ENV === 'production') app.set('trust proxy', 1);
   app.disable('x-powered-by');
   // Pages for search engines and link previews (Vercel sends these URLs here, see vercel.json). They return the website's own

@@ -7,6 +7,7 @@ import { HttpError, wrap } from '../lib/http.js';
 import { resolveCart } from '../lib/cart.js';
 import { birthday, shareBirthday } from '../lib/customerBirthday.js';
 import { invoiceForOrder } from '../lib/webInvoices.js';
+import { afterReply, sendOrderEmail } from '../lib/orderEmail.js';
 import { createPendingOrder, markPaid, ordersForUser, releaseOrder, releaseExpired } from '../lib/orders.js';
 
 const address = z.object({
@@ -60,8 +61,9 @@ export function commerceRoutes(ctx) {
       if (placed) invoice = await one(db, 'SELECT share_token AS "invoiceToken", invoice_no AS "invoiceNo" FROM pos_sales WHERE web_order_id = $1', [placed.id]).catch(() => null);
       const cart = await resolveCart(ctx, req, res);
       if (cart) await db.query('DELETE FROM cart_items WHERE cart_id = $1', [cart.id]);
+      if (placed) await afterReply(sendOrderEmail(ctx, placed.id)); // confirmation email with the invoice attached
     }
-    res.json({ ok: result.status === 'paid', ...result, ...(invoice || {}) });
+    res.json({ ok: result.status === 'paid', ...result, ...(invoice || {}), emailing: result.status === 'paid' && !!ctx.mailer });
   }));
 
   r.get('/orders', auth.required, wrap(async (req, res) => {
@@ -83,14 +85,16 @@ export function commerceRoutes(ctx) {
 }
 
 // Webhook gets the raw body so the signature can be verified exactly as the provider sent it.
-export function webhookRoute({ db, payments }) {
+export function webhookRoute(ctx) {
+  const { db, payments } = ctx;
   const r = Router();
   r.post('/payments/webhook', express.raw({ type: '*/*', limit: '1mb' }), wrap(async (req, res) => {
     const ev = payments.parseWebhook(req.body, req.get('x-razorpay-signature'));
     if (ev?.type === 'captured') {
       const done = await markPaid(db, { provider: payments.name, providerOrderId: ev.providerOrderId, providerPaymentId: ev.providerPaymentId });
-      const placed = done?.orderNumber && await one(db, 'SELECT id FROM orders WHERE order_number = $1', [done.orderNumber]);
+      const placed = done?.status === 'paid' && await one(db, 'SELECT id FROM orders WHERE order_number = $1', [done.orderNumber]);
       if (placed) await invoiceForOrder(db, placed.id).catch(e => console.error('invoice for order failed', placed.id, e.message));
+      if (placed) await afterReply(sendOrderEmail(ctx, placed.id));
     }
     if (ev?.type === 'failed') {
       const o = await one(db, `SELECT o.order_number FROM payments p JOIN orders o ON o.id = p.order_id WHERE p.provider = $1 AND p.provider_order_id = $2`, [payments.name, ev.providerOrderId]);

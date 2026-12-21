@@ -15,6 +15,13 @@ const schema = z.object({
   RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
   GOOGLE_MAPS_API_KEY: z.string().optional().transform(v => v || undefined), // browser Embed API key (restrict by referrer)
   GOOGLE_CLIENT_ID: z.string().optional().transform(v => v || undefined), // OAuth 2.0 Web client ID for "Sign in with Google"; the button is hidden until set
+  // Order confirmation emails (with the invoice attached). Off until SMTP_USER and SMTP_PASS are set. For Gmail: the address and a 16-letter App password.
+  SMTP_HOST: z.string().optional().transform(v => v || 'smtp.gmail.com'),
+  SMTP_PORT: z.coerce.number().optional().transform(v => v || 465),
+  SMTP_USER: z.string().optional().transform(v => v?.trim() || undefined),
+  SMTP_PASS: z.string().optional().transform(v => v?.trim() || undefined),
+  MAIL_FROM: z.string().optional().transform(v => v?.trim() || undefined), // sender address if it differs from SMTP_USER
+  ORDER_MAIL_COPY: z.string().optional().transform(v => v?.trim() || undefined), // where the shop's copy goes (default: SMTP_USER)
   RESERVATION_MINUTES: z.coerce.number().default(30),
 });
 

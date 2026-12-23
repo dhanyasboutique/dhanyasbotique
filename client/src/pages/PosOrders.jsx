@@ -16,6 +16,7 @@ import { billMessage, billMessageFor, advanceMessageFor, openWhatsApp, shortMess
 import ReturnWindow from '../components/ReturnWindow';
 import RowActions from '../components/RowActions';
 import AdvanceInvoice from '../components/AdvanceInvoice';
+import { IOS } from '../lib/ios';
 import OrderDetailsModal from '../components/OrderDetailsModal';
 
 // "Cash ₹500 · QR / GPay ₹500" for a {cash, upi, card} split.
@@ -370,7 +371,7 @@ export function InvoicePreview({ row, onClose }) {
   useEffect(() => () => watch.current?.disconnect(), []);
   // Print asks thermal / A4 / A5 first, then reloads the invoice in that format and prints it.
   const print = () => setPs(true);
-  const printAs = ({ type, paper }) => { setPs(false); setPq(`?fmt=${type === 'thermal' ? 'thermal' : 'a4'}&size=${paper}&print=1&t=${Date.now()}`) };
+  const printAs = ({ type, paper }) => { setPs(false); const q = `?fmt=${type === 'thermal' ? 'thermal' : 'a4'}&size=${paper}&print=1`; if (IOS) { if (!window.open(`/invoice/${cur.token}${q}`, '_blank')) nav(`/invoice/${cur.token}${q}`); return } setPq(`${q}&t=${Date.now()}`) };
   return (
     <div className="dpos-modal" role="dialog" aria-modal="true" aria-label="Invoice preview" onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <div className="dpos-sheet invprev">

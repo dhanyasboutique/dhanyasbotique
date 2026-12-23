@@ -8,6 +8,8 @@ import { PeriodFilter, periodRange, usePeriod } from '../components/PeriodFilter
 import { CM_FIELDS } from '../components/MeasureModal';
 import { NECKS, OPTIONS, SLEEVE_L, SLEEVE_T, applyOptions, loadDesigns, neckDrawing, useDesigns } from './stitching/NeckPicker';
 import { loadShop } from '../lib/waMessage';
+import { IOS } from '../lib/ios';
+
 
 // Measurements, in the HM Boutique layout: period + Export Excel + Preview, four status cards, a search card,
 // then one row per bill (or open advance order) with a status menu, preview, print and delete; the row opens to the
@@ -64,15 +66,15 @@ function SheetPreview({ list, onClose }) {
   useEffect(() => { loadShop().then(setShop).catch(() => setShop({})) }, []);
   const html = useMemo(() => shop ? sheetHtml(list, paper, shop) : '', [list, paper, shop]);
   const pick = p => { setPaper(p); try { localStorage.setItem('dhanya.measurePaper', p) } catch { /* storage unavailable */ } };
-  const full = () => { const u = URL.createObjectURL(new Blob([html], { type: 'text/html' })); window.open(u, '_blank', 'noopener'); setTimeout(() => URL.revokeObjectURL(u), 60000) };
+  const full = print => { const u = URL.createObjectURL(new Blob([print === true ? html + '<script>addEventListener("load", () => setTimeout(print, 500))</script>' : html], { type: 'text/html' })); window.open(u, '_blank', 'noopener'); setTimeout(() => URL.revokeObjectURL(u), 60000) };
   return (
     <div className="mss-ov" role="dialog" aria-modal="true" aria-label="Measurement preview" onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <div className="mss">
         <div className="mss-bar">
           <b><i aria-hidden="true" />MEASUREMENT PREVIEW <span>{list.length === 1 ? `#${list[0].invoiceNo}` : `${list.length} bills`}</span></b>
           <div className="mss-papers" role="radiogroup" aria-label="Paper">{PAPERS.map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={paper === v} className={paper === v ? 'on' : ''} onClick={() => pick(v)}>{l}</button>)}</div>
-          <button type="button" className="mss-print" disabled={!html} onClick={() => { const w = frame.current?.contentWindow; w?.focus(); w?.print() }}><PrintI /> Print</button>
-          <button type="button" className="mss-full" disabled={!html} onClick={full}>Full Page ↗</button>
+          <button type="button" className="mss-print" disabled={!html} onClick={() => { if (IOS) return full(true); const w = frame.current?.contentWindow; w?.focus(); w?.print() }}><PrintI /> Print</button>
+          <button type="button" className="mss-full" disabled={!html} onClick={() => full()}>Full Page ↗</button>
           <button type="button" className="mss-x" aria-label="Close preview" onClick={onClose}>✕</button>
         </div>
         {html ? <iframe ref={frame} title="Measurement preview" srcDoc={html} /> : <p className="muted" style={{ padding: 20 }}>Loading…</p>}

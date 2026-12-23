@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // The "PERIOD: All time / Today / This week / This month / This year  +  FROM / TO" filter used by every admin list with dates.
 // A value is { p, from, to }; the effective range is periodRange(value). Dates are IST calendar days (YYYY-MM-DD).
@@ -21,12 +21,15 @@ export const inPeriod = (iso, v) => { if (!iso) return false; const d = String(i
 export const usePeriod = (initial = 'all') => useState(() => chipValue(initial));
 
 export function PeriodFilter({ value, onChange }) {
+  // On a phone the buttons slide sideways: keep the chosen one (e.g. Custom, at the end) in view.
+  const row = useRef(null);
+  useEffect(() => { const r = row.current, b = r?.querySelector('.on'); if (!r || !b || r.scrollWidth <= r.clientWidth) return; const x = b.offsetLeft - r.offsetLeft; if (x < r.scrollLeft || x + b.offsetWidth > r.scrollLeft + r.clientWidth) r.scrollLeft = x + b.offsetWidth - r.clientWidth + 8 }, [value.p]);
   return (
-    <div className="dpos-pf">
-      <div className="dpos-pg" role="radiogroup" aria-label="Period"><span className="lab">Period:</span>
+    <div className={`dpos-pf${value.p === 'custom' ? ' pf-custom' : ''}`}>
+      <div className="dpos-pg" ref={row} role="radiogroup" aria-label="Period"><span className="lab">Period:</span>
         {PERIODS.map(([p, l]) => <button key={p} role="radio" aria-checked={value.p === p} className={value.p === p ? 'on' : ''} onClick={() => onChange(chipValue(p))}>{l}</button>)}</div>
-      <div className="dpos-pg dates"><label><span className="lab">From:</span><input type="date" max={todayStr()} value={value.from} onChange={e => onChange({ ...value, p: 'custom', from: e.target.value })} aria-label="From date" /></label>
-        <label><span className="lab">To:</span><input type="date" max={todayStr()} value={value.to} onChange={e => onChange({ ...value, p: 'custom', to: e.target.value })} aria-label="To date" /></label></div>
+      {value.p === 'custom' && <div className="dpos-pg dates"><label><span className="lab">From:</span><input type="date" max={todayStr()} value={value.from} onChange={e => onChange({ ...value, p: 'custom', from: e.target.value })} aria-label="From date" /></label>
+        <label><span className="lab">To:</span><input type="date" max={todayStr()} value={value.to} onChange={e => onChange({ ...value, p: 'custom', to: e.target.value })} aria-label="To date" /></label></div>}
     </div>
   );
 }

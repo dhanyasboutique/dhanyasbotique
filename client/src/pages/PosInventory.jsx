@@ -497,10 +497,6 @@ function AlertsModal({ list, onClose, onDone, canStock, onEdit }) {
 
 export default function PosInventory({ manager, stocker }) {
   const [tab, setTab] = useState('products'); const [slot, setSlot] = useState(null);
-  const snapshot = async () => {
-    const list = await api('/admin/pos/products?q=');
-    downloadCsv('stock-snapshot.csv', ['Product', 'Category', 'Size', 'Colour', 'SKU', 'Stock', 'Price (₹)'], list.flatMap(p => p.variants.map(v => [p.name, p.category || '', v.size, v.color, v.sku, v.stock, (p.price / 100).toFixed(2)])));
-  };
   return (
     <>
       <div className="inv-headrow">
@@ -510,7 +506,7 @@ export default function PosInventory({ manager, stocker }) {
       </div>
       <div className="inv-slot" ref={setSlot} />
       </div>
-      {tab === 'products' ? <ProductsStock manager={manager} stocker={stocker} slot={slot} /> : <StockMovements onSnapshot={snapshot} />}
+      {tab === 'products' ? <ProductsStock manager={manager} stocker={stocker} slot={slot} /> : <StockMovements />}
     </>
   );
 }

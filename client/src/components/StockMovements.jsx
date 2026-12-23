@@ -18,7 +18,7 @@ export const downloadCsv = (name, header, lines) => {
 const Glyph = ({ children }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
 
 // Stock Movements: every change to stock (restocks, sales, returns, losses and counts) with the level before and after.
-export default function StockMovements({ onSnapshot }) {
+export default function StockMovements() {
   const [per, setPer] = usePeriod('all'); const [q, setQ] = useState(''); const [type, setType] = useState('all'); const [data, setData] = useState(null); const [err, setErr] = useState(); const [n, setN] = useState(0);
   const [from, to] = periodRange(per);
   useEffect(() => {
@@ -34,7 +34,6 @@ export default function StockMovements({ onSnapshot }) {
         <PeriodFilter value={per} onChange={setPer} />
         <span className="sm-sp" />
         <button type="button" className="sm-ic" aria-label="Refresh" onClick={() => setN(x => x + 1)}><Glyph><path d="M20 11a8 8 0 0 0-14-4M4 5v3h3M4 13a8 8 0 0 0 14 4M20 19v-3h-3" /></Glyph></button>
-        <button type="button" className="sm-btn green" onClick={onSnapshot}><Glyph><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></Glyph>STOCK SNAPSHOT CSV</button>
         <button type="button" className="sm-btn red" onClick={exportRows} disabled={!data?.rows.length}><Glyph><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></Glyph>MOVEMENTS CSV</button>
       </div>
       {err && <p className="dpos-err" role="alert">{err}</p>}

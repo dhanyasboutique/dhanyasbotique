@@ -3419,3 +3419,65 @@ html body div.dpos .an-bar b .an-bar-from { margin-left: 4px; font-size: 10.5px;
 /* return window: plain number box (no up/down arrows), each column lined up with its heading */
 html body div.dpos-modal .cm-q input { padding: 0 6px; flex: none; font-variant-numeric: tabular-nums }
 .cm-row { column-gap: 14px } .cm-q button, .cm-chk { line-height: 1.2 } .cm-chk { margin: 0; white-space: nowrap } html body div.dpos-modal .cm-chk input { margin: 0 }
+/* customer popup on phones: the four totals two per row with full amounts, and the bills as a compact table, one line per bill, that fits the screen */
+@media (max-width: 640px) {
+  html body div.dpos-modal div.dpos-sheet.dpos-sheet .cust-kpis { grid-template-columns: 1fr 1fr !important; gap: 8px !important }
+  html body div.dpos-modal div.dpos-sheet.dpos-sheet .cust-kpis .dpos-box { margin: 0 !important; min-width: 0 !important; padding: 10px 12px !important }
+  html body div.dpos-modal div.dpos-sheet.dpos-sheet .cust-kpis .dpos-box > * { display: block !important; white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important; max-width: none !important }
+  html body div.dpos-modal div.dpos-sheet.dpos-sheet .cust-kpis .dpos-box > div { font-size: 18px !important }
+  html body div.dpos-modal div.dpos-sheet.dpos-sheet .cust-tbl { overflow: visible !important; margin: 0 !important; width: 100% !important; box-sizing: border-box; border-radius: 10px !important }
+  html body div.dpos-modal div.dpos-sheet.dpos-sheet .cust-tbl table { width: 100% !important; min-width: 0 !important; table-layout: auto !important; border-collapse: collapse !important }
+  html body div.dpos-modal div.dpos-sheet.dpos-sheet .cust-tbl :is(th, td) { padding: 8px clamp(2px, 0.8vw, 4px) !important; font-size: clamp(8px, 2.75vw, 11.5px) !important; white-space: nowrap !important; letter-spacing: 0 !important; height: auto !important }
+  html body div.dpos-modal div.dpos-sheet.dpos-sheet .cust-tbl th { font-size: clamp(7px, 2.2vw, 9px) !important; letter-spacing: .04em !important }
+  html body div.dpos-modal div.dpos-sheet.dpos-sheet .cust-tbl :is(th, td):first-child { padding-left: 6px !important }
+  html body div.dpos-modal div.dpos-sheet.dpos-sheet .cust-tbl :is(th, td):last-child { padding-right: 6px !important; text-align: center !important }
+  html body div.dpos-modal div.dpos-sheet.dpos-sheet .cust-tbl td.oid { font-weight: 800 !important }
+  html body div.dpos-modal div.dpos-sheet.dpos-sheet .cust-inv .dpos-pill { font-size: 0 !important; padding: 0 !important; width: 20px; height: 20px; display: inline-grid !important; place-items: center; border-radius: 50% !important; min-width: 0 !important }
+  html body div.dpos-modal div.dpos-sheet.dpos-sheet .cust-inv .dpos-pill::before { content: '✓'; font-size: 11px; font-weight: 800 }
+  html body div.dpos-modal div.dpos-sheet.dpos-sheet .cust-inv .dpos-pill.bad::before { content: '✕' }
+  html body div.dpos-modal div.dpos-sheet.dpos-sheet .cust-adv td:nth-child(2) { text-transform: capitalize }
+}
+/* period filter on phones: the period buttons stay on one line, and after "Custom" the From / To dates open right under them in the same box (they used to land off-screen to the right) */
+@media (max-width: 640px) {
+  html body div.dpos main.dpos-main .dpos-pf.dpos-pf.dpos-pf, html body div.dpos main.dpos-main .dpos-bar-tools > .dpos-pf.dpos-pf.dpos-pf { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 0 !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box; padding: 6px !important; background: #fff !important; border: 1px solid #ece6ee !important; border-radius: 16px !important }
+  html body div.dpos main.dpos-main .dpos-pf.dpos-pf.dpos-pf > .dpos-pg.dates { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; width: 100% !important; height: auto !important; margin: 6px 0 0 !important; padding: 8px 4px 2px !important; border: 0 !important; border-top: 1px solid #f0ebf1 !important; border-radius: 0 !important; background: none !important; box-sizing: border-box }
+  html body div.dpos main.dpos-main .dpos-pf.dpos-pf.dpos-pf > .dpos-pg.dates > label { display: grid !important; grid-template-columns: 1fr !important; gap: 3px !important; height: auto !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important }
+  html body div.dpos main.dpos-main .dpos-pf.dpos-pf.dpos-pf > .dpos-pg.dates > label > .lab { display: block !important; position: static !important; transform: none !important; margin: 0 0 0 2px !important; padding: 0 !important; font-size: 10px !important; line-height: 1.2 !important; font-weight: 800; letter-spacing: .1em; color: #6b6170 !important }
+  html body div.dpos main.dpos-main .dpos-pf.dpos-pf.dpos-pf > .dpos-pg.dates > label > input { width: 100% !important; min-width: 0 !important; height: 38px !important; padding: 0 8px !important; border: 1px solid #e3dde6 !important; border-radius: 10px !important; background: #faf8fb !important; font-size: 13px !important; box-sizing: border-box }
+}
+/* phones: the admin footer ends exactly at the bottom of the visible screen on short pages (no strip of empty space under it) */
+@media (max-width: 899px) {
+  html body div.dpos:not(:has(.dpos-mbar)) { padding-bottom: 0 !important; min-height: 100dvh !important }
+  html body div.dpos:not(:has(.dpos-mbar)) > .dpos-main { min-height: calc(100dvh - 12px) !important; padding-bottom: 0 !important }
+  html body div.dpos:not(:has(.dpos-mbar)) > .dpos-main > .dpos-foot { margin-top: auto !important; padding-bottom: calc(14px + env(safe-area-inset-bottom)) !important }
+}
+/* popup headers: a long title or note wraps onto more lines instead of running under the close (✕) button, which keeps its own corner */
+html body div.dpos-modal .dpos-sheet > .dpos-mhead.dpos-mhead { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; align-items: start !important; column-gap: 12px !important }
+html body div.dpos-modal .dpos-sheet > .dpos-mhead.dpos-mhead > div { min-width: 0 !important; overflow: visible !important }
+html body div.dpos-modal .dpos-sheet > .dpos-mhead.dpos-mhead > div > :is(b, small) { display: block; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; max-width: 100% !important }
+html body div.dpos-modal .dpos-sheet > .dpos-mhead.dpos-mhead > div > small { margin-top: 4px; line-height: 1.35 }
+html body div.dpos-modal .dpos-sheet > .dpos-mhead.dpos-mhead > button { position: static !important; flex: none !important; transform: none !important; margin: 0 !important }
+/* computer: the search box gives up some width so the From / To dates fit beside the period buttons on the same line */
+@media (min-width: 641px) {
+  html body div.dpos main.dpos-main .dpos-bar-tools:has(.pf-custom) > input[type=search] { flex: 1 1 180px !important; min-width: 160px !important; width: auto !important }
+  html body div.dpos main.dpos-main .dpos-bar-tools:has(.pf-custom) { flex-wrap: wrap !important }
+}
+/* edit bill on phones: each product's name gets its own full line, with GST % / qty / price / total in columns under it (the name was squashed under the GST box) */
+@media (max-width: 640px) {
+  html body div.dpos-modal .ei-items .ei-row.ei-row { grid-template-columns: repeat(3, minmax(0, 1fr)) auto !important; column-gap: 6px !important; row-gap: 6px !important; align-items: center !important }
+  html body div.dpos-modal .ei-items .ei-row.ei-row.g { grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.3fr) auto !important }
+  html body div.dpos-modal .ei-items .ei-row.ei-row:not(.g) { grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr) auto !important }
+  html body div.dpos-modal .ei-items .ei-row.ei-row > .ei-n { grid-column: 1 / -1 !important; min-width: 0; white-space: normal !important; overflow-wrap: anywhere; margin-top: 6px }
+  html body div.dpos-modal .ei-items .ei-row.ei-head > span:first-child { display: none !important }
+  html body div.dpos-modal .ei-items .ei-row.ei-row > input { width: 100% !important; min-width: 0 !important; box-sizing: border-box; padding: 0 6px !important; text-align: center; font-size: 14px !important; -moz-appearance: textfield }
+  html body div.dpos-modal .ei-items .ei-row.ei-row > input::-webkit-inner-spin-button, html body div.dpos-modal .ei-items .ei-row.ei-row > input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0 }
+  html body div.dpos-modal .ei-items .ei-row.ei-row > .ei-t { gap: 6px !important; font-size: 13px }
+  html body div.dpos-modal .ei-items .ei-row.ei-row > .ei-t { display: flex !important; justify-self: end; min-width: 0 }
+  html body div.dpos-modal .ei-items .ei-row.ei-head > span:last-child { text-align: right }
+}
+@media (max-width: 340px) {
+  html body div.dpos-modal .ei-items .ei-row.ei-row.g { grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.4fr) !important }
+  html body div.dpos-modal .ei-items .ei-row.ei-row:not(.g) { grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr) !important }
+  html body div.dpos-modal .ei-items .ei-row.ei-row > .ei-t { grid-column: 1 / -1 !important }
+  html body div.dpos-modal .ei-items .ei-row.ei-head > span:last-child { display: none !important }
+}

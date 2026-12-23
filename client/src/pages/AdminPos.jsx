@@ -671,9 +671,9 @@ function CustomerHistory({ id, onClose }) {
           {[['Bills', d.totals.bills], ['Total spent', inr(d.totals.spent)], ['Advance orders', d.totals.advances], ['Stitching bills', d.stitching.length]].map(([l, v]) => <div key={l} className="dpos-box"><span className="muted small">{l}</span><div style={{ fontWeight: 800, fontSize: 20 }}>{v}</div></div>)}
         </div>
         <h3 className="adm-h3">Invoices</h3>
-        {!d.invoices.length ? <Empty>No bills yet.</Empty> : <div className="dpos-tw"><table><thead><tr><th>Invoice</th><th>Date</th><th>Payment</th><th className="r">Total</th><th>Status</th></tr></thead>
+        {!d.invoices.length ? <Empty>No bills yet.</Empty> : <div className="dpos-tw cust-tbl cust-inv"><table><thead><tr><th>Invoice</th><th>Date</th><th>Payment</th><th className="r">Total</th><th>Status</th></tr></thead>
           <tbody>{d.invoices.map(i => <tr key={i.invoiceNo} className="click" onClick={() => setPrev({ invoiceNo: i.invoiceNo, shareToken: i.shareToken })}><td className="oid">{i.invoiceNo}{i.stitching ? ' ✂' : ''}</td><td>{dmy(i.billDate)}</td><td>{MODE_LABEL[i.paymentMode]}</td><td className="r">{inr(i.total)}</td><td><span className={`dpos-pill ${i.status === 'voided' ? 'bad' : 'ok'}`}>{i.status === 'voided' ? 'Void' : 'Completed'}</span></td></tr>)}</tbody></table></div>}
-        {d.advances.length > 0 && <><h3 className="adm-h3" style={{ marginTop: 16 }}>Advance orders</h3><div className="dpos-tw"><table><thead><tr><th>Code</th><th>Status</th><th>Delivery</th><th className="r">Deposit</th><th className="r">Total</th></tr></thead>
+        {d.advances.length > 0 && <><h3 className="adm-h3" style={{ marginTop: 16 }}>Advance orders</h3><div className="dpos-tw cust-tbl cust-adv"><table><thead><tr><th>Code</th><th>Status</th><th>Delivery</th><th className="r">Deposit</th><th className="r">Total</th></tr></thead>
           <tbody>{d.advances.map(a => <tr key={a.code}><td className="oid">{a.code}</td><td>{a.status}</td><td>{a.deliveryDate ? dmy(a.deliveryDate) : '—'}</td><td className="r">{inr(a.deposit)}</td><td className="r">{inr(a.total)}</td></tr>)}</tbody></table></div></>}
       </>}
       {prev && <InvoicePreview row={prev} onClose={() => setPrev(null)} />}

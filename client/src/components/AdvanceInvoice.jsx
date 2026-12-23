@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api } from '../lib/api';
 import PrintSettings from './PrintSettings';
-import { A4Doc, Thermal, PAGE, FIT, SHEET_CSS, advanceAsBill } from '../pages/InvoicePage';
+import { A4Doc, Thermal, PAGE, FIT, IOS_FIT, SHEET_CSS, advanceAsBill } from '../pages/InvoicePage';
 import '../invoice.css';
 
 // Balance invoice for an advance order that has not been collected yet. It uses the same layout as a finished bill:
@@ -19,7 +19,7 @@ export default function AdvanceInvoice({ code, onClose, autoPrint = false }) {
   useEffect(() => {
     if (!paper || !ready) return;
     const st = document.createElement('style');
-    st.textContent = `@page { size: ${PAGE[paper]} } @media print { body.advinv-printing > *:not(.advinv-print) { display: none !important } }` + (FIT[paper] ? SHEET_CSS(FIT[paper]) : '');
+    st.textContent = `@page { size: ${PAGE[paper]} } @media print { body.advinv-printing > *:not(.advinv-print) { display: none !important } }` + (FIT[paper] ? SHEET_CSS(FIT[paper], IOS_FIT[paper]) : '');
     document.head.appendChild(st); document.body.classList.add('advinv-printing');
     const done = () => { setPaper(null); if (autoPrint) onClose() };
     addEventListener('afterprint', done);

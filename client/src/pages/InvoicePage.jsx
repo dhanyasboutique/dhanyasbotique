@@ -365,7 +365,11 @@ function ReturnThermal({ ret, shop, paper }) {
 export const PAGE = { a4: 'A4; margin: 10mm', a5: 'A5; margin: 8mm', 80: '80mm auto; margin: 2mm', 58: '58mm auto; margin: 2mm' };
 // A4 / A5 print the invoice exactly as it looks on screen (860 px wide), scaled down to the printable width.
 export const FIT = { a4: 190 / 860, a5: 132 / 860 };
-export const SHEET_CSS = z => `@media print { .bill-doc { width: 860px !important; max-width: none !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; zoom: ${(z * 96 / 25.4).toFixed(4)} } }`;
+// iPhone / iPad print with their own ~18 mm margins: A4 leaves ~174 mm, A5 ~112 mm.
+export const IOS_FIT = { a4: 172 / 860, a5: 110 / 860 };
+// iPhone / iPad ignore the margins set here and print A4 with their own ~18 mm margins (about 174 mm usable), so there the sheet is fitted to 172 mm.
+export const SHEET_CSS = (z, iz = z) => `@media print { .bill-doc { width: 860px !important; max-width: none !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; zoom: ${(z * 96 / 25.4).toFixed(4)} } }`
+  + `@supports (-webkit-touch-callout: none) { @media print { .bill-doc { zoom: ${(Math.min(z, iz) * 96 / 25.4).toFixed(4)} !important } } }`;
 
 export default function InvoicePage() {
   const { token } = useParams(); const [qs] = useSearchParams(); const { user } = useApp();
@@ -377,13 +381,8 @@ export default function InvoicePage() {
   useEffect(() => { load() }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // the paper the browser prints on
     let el = document.getElementById('inv-page-size'); if (!el) { el = document.createElement('style'); el.id = 'inv-page-size'; document.head.appendChild(el) }
-    el.textContent = `@page { size: ${PAGE[paper] || PAGE.a4} }` + (FIT[paper] || !PAGE[paper] ? SHEET_CSS(FIT[paper] || FIT.a4) : '');
+    el.textContent = `@page { size: ${PAGE[paper] || PAGE.a4} }` + (FIT[paper] || !PAGE[paper] ? SHEET_CSS(FIT[paper] || FIT.a4, IOS_FIT[paper] || IOS_FIT.a4) : '');
   }, [paper]);
-  useEffect(() => { // a phone prints at its own screen width (iPhone): shrink the A4 sheet to fit, so it prints whole like on a computer
-    const fit = () => document.documentElement.style.setProperty('--print-fit', String(Math.min(1, Math.max(0.3, window.innerWidth / 800))));
-    fit(); window.addEventListener('resize', fit); window.addEventListener('beforeprint', fit);
-    return () => { window.removeEventListener('resize', fit); window.removeEventListener('beforeprint', fit); document.documentElement.style.removeProperty('--print-fit') };
-  }, []);
   useEffect(() => { if (d && qs.get('print') === '1') { if (!qs.get('size')) { setPs(true); return } const t = setTimeout(() => window.print(), 700); return () => clearTimeout(t) } }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // Ctrl+P / Cmd+P asks the paper first too
     const k = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && window.self === window.top) { e.preventDefault(); setPs(true) } };

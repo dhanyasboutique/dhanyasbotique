@@ -12,7 +12,9 @@ const toPaise = s => { const n = Math.round(parseFloat(String(s ?? '').replace(/
 //  - how the refund is paid (cash, GPay / UPI, card or a split);
 //  - the delivery charge is never refunded;
 //  - an admin has to confirm the refund: an owner / admin ticks the box, any other staff member types the admin password.
-export default function ReturnWindow({ invoiceNo, onClose, onDone }) {
+// kind = 'return' (items come back and go back into stock) or 'refund' (money back; items stay out of stock unless ticked, e.g. damaged).
+export default function ReturnWindow({ invoiceNo, onClose, onDone, kind = 'return' }) {
+  const isRefund = kind === 'refund';
   const { user } = useApp();
   const admin = ['owner', 'admin'].includes(user?.role);
   const [full, setFull] = useState(null); const [qty, setQty] = useState({}); const [back, setBack] = useState({}); const [reason, setReason] = useState('');
@@ -29,7 +31,7 @@ export default function ReturnWindow({ invoiceNo, onClose, onDone }) {
     setBusy(true); setErr();
     try {
       const r = await api(`/admin/pos/sales/${encodeURIComponent(invoiceNo)}/returns`, { method: 'POST', body: {
-        items: picked.map(([itemId, n]) => { const it = full.items.find(x => x.id === +itemId); return { itemId: +itemId, qty: n, restock: stocked(it) && back[itemId] !== false } }),
+        items: picked.map(([itemId, n]) => { const it = full.items.find(x => x.id === +itemId); return { itemId: +itemId, qty: n, restock: stocked(it) && (isRefund ? back[itemId] === true : back[itemId] !== false) } }),
         reason, refundMode: mode, ...(mode === 'split' ? { refundSplit: { cash: toPaise(split.cash), upi: toPaise(split.upi), card: toPaise(split.card) } } : {}),
         approval: admin ? { approved: ok } : { adminPassword: pwd } } });
       onDone(r);
@@ -39,14 +41,14 @@ export default function ReturnWindow({ invoiceNo, onClose, onDone }) {
   const card = (title, kids) => <section className="cm-card"><h4>{title}</h4>{kids}</section>;
   const nothing = full && !full.items.some(i => left(i) > 0);
   return (
-    <Modal title={`Return / refund · bill ${invoiceNo}`} wide className="cm cm-ret" onClose={onClose}
-      footer={<><button type="button" className="dpos-btn ghost" onClick={onClose}>Cancel</button><button type="button" className="dpos-btn" disabled={!canGo} onClick={go}>{busy ? 'Processing…' : `Confirm refund ${money(refund)}`}</button></>}>
+    <Modal title={`${isRefund ? 'Refund' : 'Return items'} · bill ${invoiceNo}`} sub={isRefund ? 'Money back to the customer. Items stay out of stock unless you tick them.' : 'Items come back into stock and the customer is refunded.'} wide className="cm cm-ret" onClose={onClose}
+      footer={<><button type="button" className="dpos-btn ghost" onClick={onClose}>Cancel</button><button type="button" className="dpos-btn" disabled={!canGo} onClick={go}>{busy ? 'Processing…' : `${isRefund ? 'Confirm refund' : 'Confirm return'} ${money(refund)}`}</button></>}>
       {err && <p className="dpos-err" role="alert">{err}</p>}
       {!full ? <p className="muted">Loading…</p> : (
         <>
           <div className="cm-cols">
             <div className="cm-col">
-              {card('Items being returned', <>
+              {card(isRefund ? 'Items being refunded' : 'Items being returned', <>
                 <div className="cm-items">
                   <div className="cm-row cm-th"><span>Item</span><span>Return</span><span>Stock</span></div>
                   {full.items.map(i => (
@@ -54,10 +56,10 @@ export default function ReturnWindow({ invoiceNo, onClose, onDone }) {
                       <span className="cm-n"><b>{i.name}</b><small>Bought {i.quantity} · {money(Math.round(i.lineTotal / i.quantity))} each{i.returnedQty ? ` · already returned ${i.returnedQty}` : ''}</small></span>
                       {left(i) > 0 ? <span className="cm-q"><input type="text" inputMode="numeric" autoComplete="off" value={qty[i.id] || ''} placeholder="0" aria-label={`Quantity of ${i.name} to return`} onFocus={e => e.target.select()} onChange={e => { const n = e.target.value.replace(/\D/g, '').slice(0, 5); setQty(q => ({ ...q, [i.id]: n ? Math.min(left(i), Number(n)) : 0 })) }} />
                         <button type="button" onClick={() => setQty(q => ({ ...q, [i.id]: left(i) }))}>of {left(i)}</button></span> : <span className="cm-done">Fully returned</span>}
-                      {stocked(i) ? <label className="cm-chk"><input type="checkbox" checked={back[i.id] !== false} disabled={!(qty[i.id] > 0)} onChange={e => setBack(b => ({ ...b, [i.id]: e.target.checked }))} aria-label={`Put ${i.name} back into stock`} /> Add back to stock</label> : <span className="cm-done">Manual item (no stock)</span>}
+                      {stocked(i) ? <label className="cm-chk"><input type="checkbox" checked={isRefund ? back[i.id] === true : back[i.id] !== false} disabled={!(qty[i.id] > 0)} onChange={e => setBack(b => ({ ...b, [i.id]: e.target.checked }))} aria-label={`Put ${i.name} back into stock`} /> Add back to stock</label> : <span className="cm-done">Manual item (no stock)</span>}
                     </div>))}
                 </div>
-                <p className="cm-note">{nothing ? 'Everything on this bill has already been returned.' : 'Untick “Add back to stock” for damaged items that cannot be sold again.'}</p>
+                <p className="cm-note">{nothing ? 'Everything on this bill has already been returned.' : isRefund ? 'Tick “Add back to stock” only for items that can be sold again.' : 'Untick “Add back to stock” for damaged items that cannot be sold again.'}</p>
               </>)}
               {card('Reason (optional)', <input className="cm-field" aria-label="Reason" value={reason} maxLength={300} onChange={e => setReason(e.target.value)} placeholder="e.g. wrong size, damaged, customer changed mind" />)}
             </div>

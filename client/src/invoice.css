@@ -600,16 +600,16 @@ html body .inv-th.w58 .inv-tr { gap: 6px !important }
 /* customers: one download button above the bill */
 .inv-cust { max-width: 860px; margin: 0 auto 12px; width: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px } .inv-cust .inv-btn { min-height: 44px } .inv-dl-err { color: #b3261e; font-size: 13px }
 @media print { .inv-cust { display: none !important } }
-/* phones (and phones with large text): the item table and the GST box keep their rows and columns, but text and spacing shrink with the
-   screen width so every column fits; amounts never break or overlap, headings may wrap onto two lines. Figures are unchanged. */
+/* invoice tables: on computers and paper the wrapper changes nothing; on phones the tables keep roomy columns and slide sideways when the screen is too narrow */
+.bd-tw { display: contents }
 @media screen and (max-width: 640px) {
-  html body article.bill-doc.bd2 .bd-items, html body article.bill-doc.bd2 .bd-gst { width: calc(100% - 36px) !important; table-layout: auto !important }
-  html body article.bill-doc.bd2 .bd-items th, html body article.bill-doc.bd2 .bd-gst th { padding: 8px clamp(2px, 1vw, 5px) !important; font-size: clamp(7.5px, 2.5vw, 9.5px) !important; letter-spacing: .02em !important; white-space: normal !important; line-height: 1.25 !important; vertical-align: bottom !important }
-  html body article.bill-doc.bd2 .bd-items td, html body article.bill-doc.bd2 .bd-gst td { padding: 10px clamp(2px, 1vw, 5px) !important; font-size: clamp(9px, 3.3vw, 12.5px) !important; white-space: nowrap !important }
-  html body article.bill-doc.bd2 .bd-items td.d { white-space: normal !important; overflow-wrap: anywhere; min-width: 0 }
-  html body article.bill-doc.bd2 .bd-items :is(th, td):first-child { padding-left: clamp(2px, 1.2vw, 8px) !important }
-  html body article.bill-doc.bd2 .bd-gst :is(th, td):first-child { padding-left: clamp(6px, 2.5vw, 14px) !important }
-  html body article.bill-doc.bd2 .bd-gst :is(th, td):last-child { padding-right: clamp(6px, 2.5vw, 14px) !important }
-  html body article.bill-doc.bd2 .bd-gst td small { display: block; font-size: clamp(8px, 2.6vw, 10.5px) !important }
+  html body article.bill-doc.bd2 .bd-tw { display: block; margin: 16px 18px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: thin }
+  html body article.bill-doc.bd2 .bd-tw > table.bd-items.bd-items, html body article.bill-doc.bd2 .bd-tw > table.bd-gst.bd-gst { display: table !important; width: max-content !important; min-width: 100% !important; margin: 0 !important; table-layout: auto !important }
+  html body article.bill-doc.bd2 .bd-tw > table :is(th, td) { width: auto !important }
+  html body article.bill-doc.bd2 .bd-tw :is(th, td) { white-space: nowrap !important; padding-left: 10px !important; padding-right: 10px !important }
+  html body article.bill-doc.bd2 .bd-tw .bd-items td { font-size: 12.5px !important }
+  html body article.bill-doc.bd2 .bd-tw .bd-items :is(td, th):nth-child(2) { white-space: normal !important; min-width: 110px !important; max-width: 170px !important }
+  html body article.bill-doc.bd2 .bd-tw .bd-items :is(td, th):first-child { padding-left: 4px !important; padding-right: 4px !important }
+  html body article.bill-doc.bd2 .bd-tw .bd-gst td small { display: block }
   html body article.bill-doc.bd2 .bd-pos { white-space: normal !important; overflow: visible !important; text-overflow: clip !important }
 }

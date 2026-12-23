@@ -133,19 +133,19 @@ export function A4Doc({ sale, shop }) {
       <BilledTo name={sale.customerName} phone={sale.customerPhone} address={sale.customerAddress} shop={shop} mode={mode} pills={[
         sale.status === 'voided' ? ['bad', 'VOID'] : open ? (sale.status === 'cancelled' ? ['bad', 'CANCELLED'] : ['warn', 'BALANCE DUE']) : ['ok', 'PAID'],
         ['plain', sale.channel === 'wholesale' ? 'WHOLESALE' : sale.source === 'online' ? 'ONLINE' : 'IN-STORE']]} gst={!!sale.isGst} />
-      <table className="bd-items">
+      <div className="bd-tw"><table className="bd-items">
         <thead><tr><th>#</th><th>ITEM</th>{shop.hsn && <th className="c">HSN</th>}{gst && <th className="c">GST %</th>}{gst && <th className="r">MRP (₹)</th>}<th className="c">QTY</th><th className="r">RATE</th><th className="r">AMOUNT</th></tr></thead>
         <tbody>{sale.items.map((i, n) => (
           <Fragment key={n}><tr className={i.variant?.measure ? 'has-msr' : ''}><td className="n">{n + 1}</td>
             <td className="d">{i.name}{variantText(i.variant)}{i.returnedQty > 0 && <em className="bd-retag">{i.returnedQty === i.quantity ? 'RETURNED' : `${i.returnedQty} RETURNED`}</em>}</td>
             {shop.hsn && <td className="c" data-l="HSN">{shop.hsn}</td>}{gst && <td className="c" data-l="GST">{rateOf(i)}%</td>}{gst && <td className="r m" data-l="MRP">{rs(Math.round(sale.taxInclusive ? ((i.lineTotal || 0) + (i.tax || 0)) / i.quantity : i.unitPrice * (100 + rateOf(i)) / 100))}</td>}<td className="c" data-l="QTY">{i.quantity}</td><td className="r m" data-l="RATE">{rs(incl ? Math.round(((i.lineTotal || 0) + (i.tax || 0)) / (i.quantity || 1)) : i.unitPrice)}</td><td className="r m b" data-l="TOTAL">{rs(incl ? (i.lineTotal || 0) + (i.tax || 0) : i.lineTotal)}</td></tr>
             {i.variant?.measure && <tr className="msr-row"><td /><td colSpan={4 + (shop.hsn ? 1 : 0) + (gst ? 2 : 0)}><span className="inv-msr">{measureSummary(i.variant.measure)}</span></td></tr>}</Fragment>))}</tbody>
-      </table>
+      </table></div>
       {gst && gstTable.length > 0 && (
-        <table className="bd-gst">
+        <div className="bd-tw"><table className="bd-gst">
           <thead><tr><th>GST RATE</th><th className="r">TAXABLE VALUE</th><th className="r">CGST</th><th className="r">SGST</th><th className="r">TOTAL TAX</th></tr></thead>
           <tbody>{gstTable.map(g => <tr key={g.rate}><td>{g.rate}%</td><td className="r">{rs(g.taxable)}</td><td className="r">{rs(g.cgst)} <small>@{g.rate / 2}%</small></td><td className="r">{rs(g.sgst)} <small>@{g.rate / 2}%</small></td><td className="r">{rs(g.cgst + g.sgst)}</td></tr>)}</tbody>
-        </table>)}
+        </table></div>)}
       <section className="bd-foot">
         <div className="bd-left">
           <p className="bd-l">AMOUNT IN WORDS</p>
@@ -294,10 +294,10 @@ function ReturnDoc({ ret, shop }) {
   const t = rows.findIndex(r => r.kind === 'total');
   const split = [['cash', ret.refundCash], ['upi', ret.refundUpi], ['card', ret.refundCard]].filter(([, v]) => v > 0);
   const items = (list, kept) => (
-    <table className="bd-items">
+    <div className="bd-tw"><table className="bd-items">
       <thead><tr><th>#</th><th>ITEM</th><th className="c">QTY</th><th className="r">RATE</th><th className="r">AMOUNT</th></tr></thead>
       <tbody>{list.map((i, n) => <tr key={n}><td className="n">{n + 1}</td><td className="d">{i.name}{variantText(i.variant)}</td><td className="c" data-l="QTY">{i.qty} of {i.sold}</td><td className="r m" data-l="RATE">{rs(i.unitPrice)}</td><td className="r m b" data-l="TOTAL">{kept ? '—' : rs(i.amount)}</td></tr>)}</tbody>
-    </table>);
+    </table></div>);
   return (
     <article className="bill-doc bd2">
       <div className="inv-retbanner" role="note"><b>RETURN INVOICE for bill #{ret.invoiceNo}</b>{ret.origToken && <span><a href={`/invoice/${ret.origToken}`}>View the original bill #{ret.invoiceNo}</a>{ret.otherReturns?.map(o => <i key={o.returnNo}> · {o.returnNo}</i>)}</span>}</div>

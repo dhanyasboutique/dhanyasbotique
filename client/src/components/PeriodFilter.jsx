@@ -28,8 +28,10 @@ export function PeriodFilter({ value, onChange }) {
     <div className={`dpos-pf${value.p === 'custom' ? ' pf-custom' : ''}`}>
       <div className="dpos-pg" ref={row} role="radiogroup" aria-label="Period"><span className="lab">Period:</span>
         {PERIODS.map(([p, l]) => <button key={p} role="radio" aria-checked={value.p === p} className={value.p === p ? 'on' : ''} onClick={() => onChange(chipValue(p))}>{l}</button>)}</div>
-      {value.p === 'custom' && <div className="dpos-pg dates"><label><span className="lab">From:</span><input type="date" max={todayStr()} value={value.from} onChange={e => onChange({ ...value, p: 'custom', from: e.target.value })} aria-label="From date" /></label>
-        <label><span className="lab">To:</span><input type="date" max={todayStr()} value={value.to} onChange={e => onChange({ ...value, p: 'custom', to: e.target.value })} aria-label="To date" /></label></div>}
+      {value.p === 'custom' && <div className="dpos-pg dates">{[['from', 'From:', 'From date'], ['to', 'To:', 'To date']].map(([k, l, aria]) => (
+        <label key={k}><span className="lab">{l}</span><span className="pf-in">{!value[k] && <span className="pf-ph" aria-hidden="true">dd-mm-yyyy</span>}
+          <input type="date" max={todayStr()} value={value[k]} onChange={e => onChange({ ...value, p: 'custom', [k]: e.target.value })} aria-label={aria} />
+          <svg className="pf-cal" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></svg></span></label>))}</div>}
     </div>
   );
 }

@@ -395,6 +395,7 @@ html:has(.inv-page), html:has(.inv-page) body { background: #f6f6f7 }
    clean item table, words on the left and the plum TOTAL bar with the payment lines on the right, thank-you band ===== */
 html body article.bill-doc.bd2 { --plum: #330533; --gold: #b08a3e; max-width: 860px; padding: 0; border: 1px solid #ece6ee; border-radius: 22px; box-shadow: 0 18px 40px -26px rgba(51, 5, 51, .35); background: #fff; color: #1d1320; font: 400 13px/1.5 var(--sans, 'Inter', system-ui, sans-serif) }
 html body article.bill-doc.bd2 > * { margin-left: 36px; margin-right: 36px }
+html body article.bill-doc.bd2 > .bd-tw > table { margin-left: 36px; margin-right: 36px } /* the tables sit in a .bd-tw wrapper (display: contents on wide screens) */
 html body article.bill-doc.bd2 p { margin: 0 }
 /* header */
 html body article.bill-doc.bd2 .bd-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin: 0; padding: 34px 36px 26px; border-bottom: 1px solid #f0eaf1 }
@@ -612,4 +613,18 @@ html body .inv-th.w58 .inv-tr { gap: 6px !important }
   html body article.bill-doc.bd2 .bd-tw .bd-items :is(td, th):first-child { padding-left: 4px !important; padding-right: 4px !important }
   html body article.bill-doc.bd2 .bd-tw .bd-gst td small { display: block }
   html body article.bill-doc.bd2 .bd-pos { white-space: normal !important; overflow: visible !important; text-overflow: clip !important }
+}
+
+/* iPhone printing: the bill as page pictures (InvoicePage IosPics) */
+.ios-pics-wait { position: fixed; inset: auto 16px 24px; z-index: 9999; background: #2a0a24; color: #fff; padding: 12px 16px; border-radius: 12px; text-align: center; font-size: 14px }
+.ios-pics { position: fixed; inset: 0; z-index: 9999; background: #f1efea; overflow: auto; padding: 16px 12px 72px }
+.ios-pics .ios-pg { background: #fff; margin: 0 auto 12px; max-width: 640px; box-shadow: 0 1px 4px rgba(0,0,0,.12) }
+.ios-pics .ios-pg img { display: block; width: 100%; height: auto }
+.ios-pics .ios-pics-x { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%) }
+@media print {
+  html.ios-pics-on .inv-page > :not(.ios-pics) { display: none !important }
+  html.ios-pics-on .ios-pics { position: static; padding: 0; background: #fff; overflow: visible }
+  html.ios-pics-on .ios-pics .ios-pg { margin: 0; max-width: none; box-shadow: none; break-after: page; page-break-after: always }
+  html.ios-pics-on .ios-pics .ios-pg:last-of-type { break-after: auto; page-break-after: auto }
+  html.ios-pics-on .ios-pics .ios-pics-x { display: none !important }
 }

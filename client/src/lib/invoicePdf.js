@@ -1,6 +1,5 @@
 // "Download invoice": a real PDF file of the A4 invoice, the same from a phone or a computer.
 // The invoice page is opened in a hidden, desktop-width frame with ?pdf=1; there it pictures the sheet, places it on A4 and hands the file back.
-const A4 = { w: 210, h: 297, m: 8 }; // mm
 
 // The invoice's own web fonts, packed into the picture (otherwise it falls back to a wider font and lines wrap differently).
 async function fontCss(el) {
@@ -17,29 +16,59 @@ async function fontCss(el) {
   } catch { return undefined } // offline font server: html-to-image tries by itself
 }
 
+// The sheet pictured and cut into pages: one picture per page, each exactly the printable area of the paper.
+export const PAPER = { a4: { w: 210, h: 297, m: 8 }, a5: { w: 148, h: 210, m: 8 } }; // mm
+
 // runs inside the hidden frame
-export async function sheetToPdf(el) {
-  const [{ toCanvas }, { jsPDF }] = await Promise.all([import('html-to-image'), import('jspdf')]);
+export async function sheetPages(el, paper = 'a4') {
+  const P = PAPER[paper] || PAPER.a4;
+  const { toCanvas } = await import('html-to-image');
   await document.fonts?.ready;
   await Promise.all([...el.querySelectorAll('img')].map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 4000) })));
   const fontEmbedCSS = await fontCss(el);
   const c = await toCanvas(el, { pixelRatio: 2, ...(fontEmbedCSS ? { fontEmbedCSS } : {}), backgroundColor: '#ffffff', style: { margin: '0', boxShadow: 'none', border: '0', borderRadius: '0' } });
-  const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
-  const w = A4.w - 2 * A4.m, room = A4.h - 2 * A4.m, h = c.height * w / c.width;
-  if (h <= room * 1.35) { // one page; a slightly long bill is made a little smaller to fit
-    const k = Math.min(1, room / h); pdf.addImage(c.toDataURL('image/jpeg', 0.93), 'JPEG', (A4.w - w * k) / 2, A4.m, w * k, h * k);
-  } else { // long bill: cut between rows, never through one
-    const top = el.getBoundingClientRect().top, px = c.width / el.offsetWidth, max = Math.floor(room * c.width / w);
-    const cuts = [...el.querySelectorAll('tr, .bd-foot, .bd-end, .bd-gst')].map(x => Math.round((x.getBoundingClientRect().top - top) * px)).sort((a, b) => a - b);
-    for (let y = 0; y < c.height;) {
-      let end = Math.min(c.height, y + max);
-      if (end < c.height) end = cuts.filter(v => v > y + max * 0.4 && v <= end).pop() ?? end;
-      const s = document.createElement('canvas'); s.width = c.width; s.height = end - y;
-      const g = s.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, s.width, s.height); g.drawImage(c, 0, -y);
-      if (y) pdf.addPage(); pdf.addImage(s.toDataURL('image/jpeg', 0.93), 'JPEG', A4.m, A4.m, w, s.height * w / c.width); y = end;
-    }
+  const w = P.w - 2 * P.m, room = P.h - 2 * P.m, h = c.height * w / c.width;
+  const pxH = Math.round(c.width * room / w); // one page's height, in picture pixels
+  const page = (y, end, k = 1) => { // a white page-sized picture with the slice y..end on top, centred
+    const s = document.createElement('canvas'); s.width = c.width; s.height = pxH;
+    const g = s.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, s.width, s.height);
+    g.drawImage(c, 0, y, c.width, end - y, (c.width - c.width * k) / 2, 0, c.width * k, (end - y) * k);
+    return { src: s.toDataURL('image/jpeg', 0.93), w, h: room };
+  };
+  if (h <= room * 1.35) return [page(0, c.height, Math.min(1, room / h))]; // one page; a slightly long bill is made a little smaller to fit
+  // long bill: cut between rows, never through one
+  const top = el.getBoundingClientRect().top, px = c.width / el.offsetWidth;
+  const cuts = [...el.querySelectorAll('tr, .bd-foot, .bd-end, .bd-gst')].map(x => Math.round((x.getBoundingClientRect().top - top) * px)).sort((a, b) => a - b);
+  const out = [];
+  for (let y = 0; y < c.height;) {
+    let end = Math.min(c.height, y + pxH);
+    if (end < c.height) end = cuts.filter(v => v > y + pxH * 0.4 && v <= end).pop() ?? end;
+    out.push(page(y, end)); y = end;
   }
+  return out;
+}
+
+export async function sheetToPdf(el, paper = 'a4') {
+  const P = PAPER[paper] || PAPER.a4;
+  const [pages, { jsPDF }] = await Promise.all([sheetPages(el, paper), import('jspdf')]);
+  const pdf = new jsPDF({ unit: 'mm', format: paper === 'a5' ? 'a5' : 'a4', compress: true });
+  pages.forEach((pg, i) => { if (i) pdf.addPage(); pdf.addImage(pg.src, 'JPEG', P.m, P.m, pg.w, pg.h) });
   return pdf.output('blob');
+}
+
+// iPhone printing: the page pictures of an invoice, made in a hidden desktop-width frame (?pdf=img)
+export function invoicePages(token, paper = 'a4') {
+  return new Promise((ok, fail) => {
+    const f = document.createElement('iframe'); f.title = 'Preparing invoice'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    f.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;height:1300px;border:0;opacity:0;pointer-events:none';
+    const end = (e, v) => { clearTimeout(t); removeEventListener('message', got); f.remove(); e ? fail(e) : ok(v) };
+    const got = e => {
+      if (e.origin !== location.origin || e.source !== f.contentWindow || e.data?.type !== 'invoice-pages') return;
+      e.data.pages?.length ? end(null, e.data.pages) : end(new Error('The invoice could not be prepared. Please try again.'));
+    };
+    const t = setTimeout(() => end(new Error('The invoice is taking too long. Please try again.')), 45000);
+    addEventListener('message', got); f.src = `/invoice/${encodeURIComponent(token)}?pdf=img&size=${paper}`; document.body.append(f);
+  });
 }
 
 // called by the buttons; resolves once the file has been handed to the browser

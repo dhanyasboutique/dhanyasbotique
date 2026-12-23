@@ -9,7 +9,8 @@ import { PrintIcon } from '../components/PrintIcon';
 import { CHANNEL, MODE, clock, inWords, longDate, money, num2 } from '../lib/invoiceFormat';
 import { brand } from '../config/content';
 import InvoiceDownload from '../components/InvoiceDownload';
-import { sheetToPdf } from '../lib/invoicePdf';
+import { sheetToPdf, sheetPages, invoicePages } from '../lib/invoicePdf';
+import { IOS } from '../lib/ios';
 import { measureSummary } from '../components/MeasureModal';
 import { billRows, modeName, returnRows } from '../lib/billSummary';
 import { billMessage, returnMessage } from '../lib/waMessage';
@@ -371,9 +372,22 @@ export const IOS_FIT = { a4: 172 / 860, a5: 110 / 860 };
 export const SHEET_CSS = (z, iz = z) => `@media print { .bill-doc { width: 860px !important; max-width: none !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; zoom: ${(z * 96 / 25.4).toFixed(4)} } }`
   + `@supports (-webkit-touch-callout: none) { @media print { .bill-doc { zoom: ${(Math.min(z, iz) * 96 / 25.4).toFixed(4)} !important } } }`;
 
+// iPhone printing: the bill's page pictures, the only thing printed while they are shown
+function IosPics({ pics, onDone }) { // eslint-disable-line react/prop-types
+  useEffect(() => {
+    if (!pics) return;
+    document.documentElement.classList.add('ios-pics-on'); // stays until Done: iPhone may report "after print" while its print screen is still open
+    return () => document.documentElement.classList.remove('ios-pics-on');
+  }, [pics]);
+  if (!pics) return null;
+  if (pics === 'wait') return <div className="ios-pics-wait" role="status">Preparing the bill for printing…</div>;
+  return <div className="ios-pics">{pics.map((pg, i) => <div className="ios-pg" key={i}><img src={pg.src} alt={`Page ${i + 1}`} /></div>)}<button type="button" className="inv-btn ios-pics-x" onClick={onDone}>Done</button></div>;
+}
+
 export default function InvoicePage() {
   const { token } = useParams(); const [qs] = useSearchParams(); const { user } = useApp();
   const [d, setD] = useState(null); const [err, setErr] = useState(); const [copied, setCopied] = useState(false); const [ps, setPs] = useState(false); const [busy, setBusy] = useState(false); const [ret, setRet] = useState(false); const nav = useNavigate();
+  const [pics, setPics] = useState(null); // iPhone printing: the bill as page pictures
   const wantsThermal = qs.get('fmt') === 'thermal';
   const [fmt, setFmt] = useState(wantsThermal ? 'thermal' : 'a4');
   const [paper, setPaper] = useState(qs.get('size') || (wantsThermal ? readPrintPrefs().paper : 'a4'));
@@ -383,14 +397,27 @@ export default function InvoicePage() {
     let el = document.getElementById('inv-page-size'); if (!el) { el = document.createElement('style'); el.id = 'inv-page-size'; document.head.appendChild(el) }
     el.textContent = `@page { size: ${PAGE[paper] || PAGE.a4} }` + (FIT[paper] || !PAGE[paper] ? SHEET_CSS(FIT[paper] || FIT.a4, IOS_FIT[paper] || IOS_FIT.a4) : '');
   }, [paper]);
-  useEffect(() => { if (d && qs.get('print') === '1') { if (!qs.get('size')) { setPs(true); return } const t = setTimeout(() => window.print(), 700); return () => clearTimeout(t) } }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
+  // iPhone / iPad Safari ignore the page size and margins and print the web page at its own scale, so the A4 / A5 bill gets cut off.
+  // There the bill is pictured at desktop width, cut into pages, and the pictures are printed: a picture always fits the paper.
+  const printSheet = (type, p) => {
+    setFmt(type === 'thermal' ? 'thermal' : 'a4'); setPaper(p); setPs(false);
+    if (!IOS || type === 'thermal') { setTimeout(() => window.print(), 350); return }
+    setPics('wait'); invoicePages(token, p).then(setPics).catch(e => { setPics(null); window.alert(e.message) });
+  };
+  useEffect(() => { if (Array.isArray(pics)) { const t = setTimeout(() => window.print(), 400); return () => clearTimeout(t) } }, [pics]);
+  useEffect(() => { if (d && qs.get('print') === '1') { if (!qs.get('size')) { setPs(true); return } const t = setTimeout(() => printSheet(qs.get('fmt') === 'thermal' ? 'thermal' : 'sheet', qs.get('size')), 700); return () => clearTimeout(t) } }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // Ctrl+P / Cmd+P asks the paper first too
     const k = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && window.self === window.top) { e.preventDefault(); setPs(true) } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
   }, []);
   // ?pdf=1 (hidden frame of "Download invoice"): hand the A4 sheet back as a PDF file
   useEffect(() => {
-    if (!(d || err) || qs.get('pdf') !== '1' || window.parent === window) return;
+    if (!(d || err) || !['1', 'img'].includes(qs.get('pdf')) || window.parent === window) return;
+    if (qs.get('pdf') === 'img') { // iPhone printing: the page pictures
+      const send = pages => window.parent.postMessage({ type: 'invoice-pages', pages }, location.origin);
+      if (err) { send(null); return }
+      const t = setTimeout(() => sheetPages(document.querySelector('.bill-doc'), qs.get('size') || 'a4').then(send).catch(() => send(null)), 250); return () => clearTimeout(t);
+    }
     const send = blob => window.parent.postMessage({ type: 'invoice-pdf', blob }, location.origin);
     if (err) { send(null); return }
     const t = setTimeout(() => sheetToPdf(document.querySelector('.bill-doc')).then(send).catch(() => send(null)), 250); return () => clearTimeout(t);
@@ -404,7 +431,8 @@ export default function InvoicePage() {
     <div className="inv-page">
       {window.self === window.top && !!user && ['owner', 'admin', 'cashier'].includes(user.role) && <div className="inv-bar"><Link className="inv-btn" to={`/invoice/${d.ret.invoiceNo ? '' : ''}`} onClick={e => { e.preventDefault(); history.back() }}>← Back</Link><span className="inv-grow" />{d.ret.customerPhone && <a className="inv-btn" href={`https://api.whatsapp.com/send?phone=${String(d.ret.customerPhone).replace(/\D/g, '').slice(-10).replace(/^(\d{10})$/, '91$1')}&text=${encodeURIComponent(returnMessage(d.ret, { shop, link: `${location.origin}/invoice/${token}` }))}`} target="_blank" rel="noopener noreferrer">Share WhatsApp</a>}<button className="inv-btn dark" onClick={() => setPs(true)}><PrintIcon size={15} /> Print</button></div>}
       {fmt === 'thermal' ? <ReturnThermal ret={d.ret} shop={shop} paper={paper} /> : <ReturnDoc ret={d.ret} shop={shop} />}
-      {ps && <PrintSettings onClose={() => setPs(false)} onPrint={({ type, paper: p }) => { setFmt(type === 'thermal' ? 'thermal' : 'a4'); setPaper(p); setPs(false); setTimeout(() => window.print(), 350) }} />}
+      {ps && <PrintSettings onClose={() => setPs(false)} onPrint={({ type, paper: p }) => printSheet(type, p)} />}
+      <IosPics pics={pics} onDone={() => setPics(null)} />
     </div>
   );
   const { sale } = d;
@@ -413,7 +441,7 @@ export default function InvoicePage() {
   const digits = String(sale.customerPhone || '').replace(/\D/g, '').slice(-10);
   const wa = `https://api.whatsapp.com/send?phone=${digits.length === 10 ? '91' + digits : ''}&text=${encodeURIComponent(billMessage(sale, { shop, link }))}`;
   const copy = async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { window.prompt('Copy this link', link) } };
-  const printNow = ({ type, paper: p }) => { setFmt(type === 'thermal' ? 'thermal' : 'a4'); setPaper(p); setPs(false); setTimeout(() => window.print(), 350) };
+  const printNow = ({ type, paper: p }) => printSheet(type, p);
   const voidIt = async () => {
     const reason = window.prompt('Reason for voiding this invoice? Stock will be returned.'); if (!reason) return;
     setBusy(true);
@@ -436,6 +464,7 @@ export default function InvoicePage() {
       {mob && <InvoiceMobile sale={sale} shop={shop} />}
       {ret && <ReturnWindow invoiceNo={sale.invoiceNo} onClose={() => setRet(false)} onDone={r => { setRet(false); nav('/invoice/' + r.shareToken) }} />}
       {ps && <PrintSettings onClose={() => setPs(false)} onPrint={printNow} />}
+      <IosPics pics={pics} onDone={() => setPics(null)} />
     </div>
   );
 }

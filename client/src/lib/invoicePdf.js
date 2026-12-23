@@ -21,14 +21,16 @@ export const PAPER = { a4: { w: 210, h: 297, m: 8 }, a5: { w: 148, h: 210, m: 8 
 
 // The hidden desktop-width frame the invoice is pictured in. iPhone Safari pauses work in frames that are off-screen or
 // invisible, so the frame sits on screen, under a cover that says what is happening; both go when done.
+// Its reply is matched by a one-time code in the address: Safari does not report the frame itself as the sender (e.source).
 function helperFrame(src, text) {
+  const key = Math.random().toString(36).slice(2) + Date.now().toString(36);
   const f = document.createElement('iframe'); f.title = 'Preparing invoice'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
   f.style.cssText = 'position:fixed;left:0;top:0;width:900px;height:1300px;border:0;z-index:2147483000;pointer-events:none;background:#fff';
   if (!document.getElementById('inv-prep-css')) { const st = document.createElement('style'); st.id = 'inv-prep-css'; st.textContent = '.inv-prep{position:fixed;inset:0;z-index:2147483001;background:#f1efea;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#4a404d;font:15px/1.4 system-ui,-apple-system,sans-serif;text-align:center;padding:24px}.inv-prep i{width:30px;height:30px;border-radius:50%;border:3px solid #e2d9e4;border-top-color:#2a0a24;animation:invprep .8s linear infinite}@keyframes invprep{to{transform:rotate(360deg)}}@media print{.inv-prep{display:none!important}}'; document.head.append(st) }
   const c = document.createElement('div'); c.className = 'inv-prep'; c.setAttribute('role', 'status');
   c.innerHTML = '<i aria-hidden="true"></i><span></span>'; c.lastChild.textContent = text;
-  f.src = src; document.body.append(f, c);
-  return { f, remove: () => { f.remove(); c.remove() } };
+  f.src = `${src}&k=${key}`; document.body.append(f, c);
+  return { f, key, remove: () => { f.remove(); c.remove() } };
 }
 
 // runs inside the hidden frame
@@ -38,7 +40,23 @@ export async function sheetPages(el, paper = 'a4') {
   await document.fonts?.ready;
   await Promise.all([...el.querySelectorAll('img')].map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 4000) })));
   const fontEmbedCSS = await fontCss(el);
-  const c = await toCanvas(el, { pixelRatio: 2, ...(fontEmbedCSS ? { fontEmbedCSS } : {}), backgroundColor: '#ffffff', style: { margin: '0', boxShadow: 'none', border: '0', borderRadius: '0' } });
+  const opts = { pixelRatio: 2, ...(fontEmbedCSS ? { fontEmbedCSS } : {}), backgroundColor: '#ffffff', style: { margin: '0', boxShadow: 'none', border: '0', borderRadius: '0' } };
+  const c = await toCanvas(el, opts);
+  // Safari leaves pictures (the logo) out of the drawing: paint them in from the page, in the same place and shape
+  if (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg/.test(navigator.userAgent)) {
+    const g = c.getContext('2d'), box = el.getBoundingClientRect(), k = c.width / box.width;
+    for (const im of el.querySelectorAll('img')) {
+      if (!im.complete || !im.naturalWidth) continue;
+      const r = im.getBoundingClientRect(); if (!r.width || !r.height) continue;
+      const x = (r.left - box.left) * k, y = (r.top - box.top) * k, w = r.width * k, h = r.height * k;
+      const rad = Math.min(parseFloat(getComputedStyle(im).borderTopLeftRadius) || 0, r.width / 2, r.height / 2) * k;
+      // object-fit: cover — the middle of the picture, cut to the box
+      const s = getComputedStyle(im).objectFit === 'cover' ? Math.max(r.width / im.naturalWidth, r.height / im.naturalHeight) : null;
+      const sw = s ? r.width / s : im.naturalWidth, sh = s ? r.height / s : im.naturalHeight;
+      g.save(); g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, rad) : g.rect(x, y, w, h); g.clip();
+      g.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, x, y, w, h); g.restore();
+    }
+  }
   const w = P.w - 2 * P.m, room = P.h - 2 * P.m, h = c.height * w / c.width;
   const pxH = Math.round(c.width * room / w); // one page's height, in picture pixels
   const page = (y, end, k = 1) => { // a white page-sized picture with the slice y..end on top, centred
@@ -74,7 +92,7 @@ export function invoicePages(token, paper = 'a4') {
     const h = helperFrame(`/invoice/${encodeURIComponent(token)}?pdf=img&size=${paper}`, `Preparing the ${String(paper).toUpperCase()} bill for printing…`);
     const end = (e, v) => { clearTimeout(t); removeEventListener('message', got); h.remove(); e ? fail(e) : ok(v) };
     const got = e => {
-      if (e.origin !== location.origin || e.source !== h.f.contentWindow || e.data?.type !== 'invoice-pages') return;
+      if (e.origin !== location.origin || e.data?.type !== 'invoice-pages' || e.data.key !== h.key) return;
       e.data.pages?.length ? end(null, e.data.pages) : end(new Error('The invoice could not be prepared. Please try again.'));
     };
     const t = setTimeout(() => end(new Error('The invoice is taking too long. Please try again.')), 45000);
@@ -88,7 +106,7 @@ export function downloadInvoice(token, name = 'invoice') {
     const h = helperFrame(`/invoice/${encodeURIComponent(token)}?pdf=1`, 'Preparing your invoice…');
     const end = e => { clearTimeout(t); removeEventListener('message', got); h.remove(); e ? fail(e) : ok() };
     const got = e => {
-      if (e.origin !== location.origin || e.source !== h.f.contentWindow || e.data?.type !== 'invoice-pdf') return;
+      if (e.origin !== location.origin || e.data?.type !== 'invoice-pdf' || e.data.key !== h.key) return;
       if (!e.data.blob) return end(new Error('The invoice could not be prepared. Please try again.'));
       const url = URL.createObjectURL(e.data.blob), a = document.createElement('a'); a.href = url; a.download = `${name}.pdf`; document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000); end();

@@ -424,11 +424,11 @@ export default function InvoicePage() {
   useEffect(() => {
     if (!(d || err) || !['1', 'img'].includes(qs.get('pdf')) || window.parent === window) return;
     if (qs.get('pdf') === 'img') { // iPhone printing: the page pictures
-      const send = pages => window.parent.postMessage({ type: 'invoice-pages', pages }, location.origin);
+      const send = pages => window.parent.postMessage({ type: 'invoice-pages', pages, key: qs.get('k') }, location.origin);
       if (err) { send(null); return }
       const t = setTimeout(() => sheetPages(document.querySelector('.bill-doc'), qs.get('size') || 'a4').then(send).catch(() => send(null)), 250); return () => clearTimeout(t);
     }
-    const send = blob => window.parent.postMessage({ type: 'invoice-pdf', blob }, location.origin);
+    const send = blob => window.parent.postMessage({ type: 'invoice-pdf', blob, key: qs.get('k') }, location.origin);
     if (err) { send(null); return }
     const t = setTimeout(() => sheetToPdf(document.querySelector('.bill-doc')).then(send).catch(() => send(null)), 250); return () => clearTimeout(t);
   }, [d, err]); // eslint-disable-line react-hooks/exhaustive-deps

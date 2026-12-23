@@ -36,8 +36,8 @@ const DocIcon = () => <Ico><path d="M6 3h9l4 4v14H6z" /><path d="M9 13h7M9 17h7"
 const EyeIcon = () => <Ico><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Ico>;
 const RetIcon = () => <Ico><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></Ico>;
 const EditIcon = () => <Ico><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></Ico>;
-// One pencil button per bill that opens a small menu: Edit bill (admins), Return items, Refund.
-export function BillMenu({ disabled, manager, onEdit, onReturn, onRefund }) {
+// One pencil button per bill that opens a small menu: Edit bill (admins) and Return / Refund (one window: items are restocked unless unticked).
+export function BillMenu({ disabled, manager, onEdit, onReturn }) {
   const [at, setAt] = useState(null); const btn = useRef(null); const menu = useRef(null);
   useEffect(() => {
     if (!at) return;
@@ -48,12 +48,12 @@ export function BillMenu({ disabled, manager, onEdit, onReturn, onRefund }) {
     menu.current?.querySelector('button')?.focus();
     return () => { document.removeEventListener('mousedown', off); document.removeEventListener('touchstart', off); document.removeEventListener('keydown', key); window.removeEventListener('scroll', away, true); window.removeEventListener('resize', away) };
   }, [at]);
-  const open = () => { const r = btn.current.getBoundingClientRect(), w = 200, h = manager ? 150 : 106; setAt({ left: Math.max(8, Math.min(r.right - w, innerWidth - w - 8)), top: r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - 6 - h) : r.bottom + 6 }) };
+  const open = () => { const r = btn.current.getBoundingClientRect(), w = 200, h = manager ? 106 : 62; setAt({ left: Math.max(8, Math.min(r.right - w, innerWidth - w - 8)), top: r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - 6 - h) : r.bottom + 6 }) };
   const pick = f => () => { setAt(null); f() };
-  const items = [manager && ['Edit bill', 'Change customer, items or charges', <EditIcon key="e" />, onEdit], ['Return items', 'Items come back into stock', <RetIcon key="r" />, onReturn], ['Refund', 'Money back, no restock', <Ico key="f"><path d="M4 7h16v10H4z" /><circle cx="12" cy="12" r="2.2" /><path d="M7 4h10" /></Ico>, onRefund]].filter(Boolean);
+  const items = [manager && ['Edit bill', 'Change customer, items or charges', <EditIcon key="e" />, onEdit], ['Return / Refund', 'Items back to stock, money back', <RetIcon key="r" />, onReturn]].filter(Boolean);
   return (
     <>
-      <button ref={btn} type="button" className={`ra edit${at ? ' on' : ''}`} title="Edit, return or refund" aria-label="Edit, return or refund" aria-haspopup="menu" aria-expanded={!!at} disabled={disabled} onClick={() => (at ? setAt(null) : open())}><EditIcon /></button>
+      <button ref={btn} type="button" className={`ra edit${at ? ' on' : ''}`} title="Edit or return / refund" aria-label="Edit or return / refund" aria-haspopup="menu" aria-expanded={!!at} disabled={disabled} onClick={() => (at ? setAt(null) : open())}><EditIcon /></button>
       {at && createPortal(<div ref={menu} className="bill-menu" role="menu" style={{ left: at.left, top: at.top }} onClick={e => e.stopPropagation()}>
         {items.map(([l, d, ic, f]) => <button key={l} type="button" role="menuitem" onClick={pick(f)}><i>{ic}</i><span><b>{l}</b><small>{d}</small></span></button>)}
       </div>, document.body)}
@@ -159,7 +159,7 @@ export function OrderHistory({ tick, manager, openInvoice, onChanged }) {
                   <button type="button" className="ra wa" title="Send invoice on WhatsApp" aria-label="Send on WhatsApp" onClick={() => openWhatsApp(r.customerPhone, () => billMessageFor(r.invoiceNo)).catch(e => setErr(e.message))}><WaIcon /></button>
                   <button className="ra doc" title="Invoice preview" aria-label="Invoice preview" onClick={() => setPreview(r)}><DocIcon /></button>
                   <button className="ra eye" title="Quick details" aria-label="Quick details" onClick={() => toggle(r.invoiceNo)}><EyeIcon /></button>
-                  <BillMenu disabled={r.status === 'voided'} manager={manager} onEdit={() => openEdit(r)} onReturn={() => setReturning({ no: r.invoiceNo, kind: 'return' })} onRefund={() => setReturning({ no: r.invoiceNo, kind: 'refund' })} />
+                  <BillMenu disabled={r.status === 'voided'} manager={manager} onEdit={() => openEdit(r)} onReturn={() => setReturning({ no: r.invoiceNo, kind: 'return' })} />
                   {manager && !r.isWeb && <button className="ra del" title="Void this invoice" aria-label="Void invoice" disabled={r.status === 'voided'} onClick={() => voidIt(r)}><TrashIcon /></button>}
                 </div></td></tr>
 </Fragment>) })}</tbody></table></div>)}
@@ -327,7 +327,7 @@ export function OnlineRowTools({ x, manager, onStatus, noStatus, canVoid, onChan
           : <a className="ra wa" title="Send on WhatsApp" aria-label="Send on WhatsApp" href={waLink(x.phone, shortMessage(shop, x.customerName, waLines || [`📦 Your order *${x.orderNumber}* is *${st}*.`, st === 'shipped' ? '🚚 It is on the way to you!' : st === 'packed' ? '🎁 It is packed and will be shipped soon.' : '⏳ We are preparing it for you.']))} target="_blank" rel="noopener noreferrer"><WaIcon /></a>)}
         <button type="button" className="ra doc" title="Invoice preview" aria-label="Invoice preview" disabled={!has} onClick={() => setPreview({ invoiceNo: x.invoiceNo, shareToken: x.shareToken })}><DocIcon /></button>
         <button type="button" className="ra eye" title="Quick details" aria-label="Quick details" disabled={!has} onClick={() => load(s => setDetail(s))}><EyeIcon /></button>
-        <BillMenu disabled={!has} manager={manager} onEdit={() => load(s => setEditing(s))} onReturn={() => setReturning({ no: x.invoiceNo, kind: 'return' })} onRefund={() => setReturning({ no: x.invoiceNo, kind: 'refund' })} />
+        <BillMenu disabled={!has} manager={manager} onEdit={() => load(s => setEditing(s))} onReturn={() => setReturning({ no: x.invoiceNo, kind: 'return' })} />
         {canVoid && <button type="button" className="ra del" title="Delete (void) invoice" aria-label="Delete invoice" disabled={!has} onClick={voidIt}><TrashIcon /></button>}
       </div>
       {err && <small className="dpos-err" role="alert">{err}</small>}

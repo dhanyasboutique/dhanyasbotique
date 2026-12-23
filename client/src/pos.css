@@ -3507,3 +3507,35 @@ html:has(body div.dpos), html:has(body div.dpos) body { background: #f1efea !imp
 }
 /* popups on iPhone: no stretch when pulled past the top or bottom (it showed a white gap above the header) */
 html body div.dpos-modal, html body div.dpos-modal > .dpos-sheet { overscroll-behavior: none !important }
+
+/* Expense report, By category / By payment mode: an amount and its % never break; on phones the two cards stack full width */
+html body div.dpos .xp-report .xp-bars li > div { align-items: baseline }
+html body div.dpos .xp-report .xp-bars li > div > span { min-width: 0 }
+html body div.dpos .xp-report .xp-bars li > div > b { flex: none; white-space: nowrap }
+@media (max-width: 640px) {
+  html body div.dpos .xp-report .xp-two.xp-two { grid-template-columns: minmax(0, 1fr) !important }
+}
+
+/* Net profit / Total expenses details (MoneyDetail) */
+html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .ex-bars li > i > u { background: var(--ex, #5a1560) !important }
+html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .dpos-tw.money-list { max-height: 260px; overflow: auto; overscroll-behavior: contain }
+@media (hover: none) { .dpos-card2.openable:hover { transform: none !important } }
+@media (max-width: 640px) {
+  /* no sideways scrolling and no box-in-a-box scrolling: rows stack to fit the screen, the popup scrolls as one page */
+  html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .dpos-tw:is(.money-modes, .money-list) { max-height: none !important; overflow: visible !important; border: 0 !important; box-shadow: none !important }
+  html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .dpos-tw:is(.money-modes, .money-list) > table, html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .dpos-tw:is(.money-modes, .money-list) > table > tbody { display: block !important; width: 100% !important; min-width: 0 !important }
+  html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .dpos-tw:is(.money-modes, .money-list) > table > thead { display: none !important }
+  html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .dpos-tw.money-modes > table > tbody > tr { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px 14px; padding: 12px 14px; margin-bottom: 8px; border: 1px solid #ece7ef; border-radius: 12px; background: #fff }
+  html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .dpos-tw.money-modes > table > tbody > tr > td { display: block !important; padding: 0 !important; border: 0 !important; text-align: left !important; white-space: nowrap; font-size: 13px; min-width: 0; background: none !important }
+  html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .dpos-tw.money-modes > table > tbody > tr > td:first-child { grid-column: 1 / -1; font-size: 14px; margin-bottom: 4px }
+  html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .dpos-tw.money-modes > table > tbody > tr > td[data-l]::before { content: attr(data-l); display: block; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a8290; margin-bottom: 2px }
+  html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .dpos-tw.money-list > table > tbody > tr { display: grid !important; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "t t a" "d c c"; gap: 3px 10px; padding: 11px 2px; border-bottom: 1px solid #f0ecf2 }
+  html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .dpos-tw.money-list > table > tbody > tr > td { display: block !important; padding: 0 !important; border: 0 !important; min-width: 0; background: none !important; white-space: normal }
+  html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .dpos-tw.money-list > table > tbody > tr > td.x-t { grid-area: t; overflow-wrap: anywhere; font-size: 14px }
+  html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .dpos-tw.money-list > table > tbody > tr > td.x-a { grid-area: a; text-align: right !important; white-space: nowrap; font-size: 14px }
+  html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .dpos-tw.money-list > table > tbody > tr > td.x-d { grid-area: d; font-size: 12px !important; color: #7a7180 !important; font-weight: 500 !important; white-space: nowrap }
+  html body :is(div.dpos main.dpos-main .dpos-modal, div.dpos-modal) .dpos-tw.money-list > table > tbody > tr > td.x-c { grid-area: c; font-size: 12px !important; color: #7a7180 !important; font-weight: 500 !important; overflow-wrap: anywhere }
+}
+
+/* Inventory → Stock Movements bar: no long white strip joining the period buttons and the CSV buttons */
+html body div.dpos main.dpos-main .sm-bar.sm-bar { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important }

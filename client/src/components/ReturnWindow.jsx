@@ -41,8 +41,8 @@ export default function ReturnWindow({ invoiceNo, onClose, onDone, kind = 'retur
   const card = (title, kids) => <section className="cm-card"><h4>{title}</h4>{kids}</section>;
   const nothing = full && !full.items.some(i => left(i) > 0);
   return (
-    <Modal title={`${isRefund ? 'Refund' : 'Return items'} · bill ${invoiceNo}`} sub={isRefund ? 'Money back to the customer. Items stay out of stock unless you tick them.' : 'Items come back into stock and the customer is refunded.'} wide className="cm cm-ret" onClose={onClose}
-      footer={<><button type="button" className="dpos-btn ghost" onClick={onClose}>Cancel</button><button type="button" className="dpos-btn" disabled={!canGo} onClick={go}>{busy ? 'Processing…' : `${isRefund ? 'Confirm refund' : 'Confirm return'} ${money(refund)}`}</button></>}>
+    <Modal title={`${isRefund ? 'Refund' : 'Return / Refund'} · bill ${invoiceNo}`} sub={isRefund ? 'Money back to the customer. Items stay out of stock unless you tick them.' : 'Ticked items go back into stock and the customer is refunded. Untick an item (e.g. damaged) to refund it without restocking.'} wide className="cm cm-ret" onClose={onClose}
+      footer={<><button type="button" className="dpos-btn ghost" onClick={onClose}>Cancel</button><button type="button" className="dpos-btn" disabled={!canGo} onClick={go}>{busy ? 'Processing…' : `${isRefund ? 'Confirm refund' : 'Confirm return / refund'} ${money(refund)}`}</button></>}>
       {err && <p className="dpos-err" role="alert">{err}</p>}
       {!full ? <p className="muted">Loading…</p> : (
         <>

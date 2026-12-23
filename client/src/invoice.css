@@ -616,15 +616,23 @@ html body .inv-th.w58 .inv-tr { gap: 6px !important }
 }
 
 /* iPhone printing: the bill as page pictures (InvoicePage IosPics) */
-.ios-pics-wait { position: fixed; inset: auto 16px 24px; z-index: 9999; background: #2a0a24; color: #fff; padding: 12px 16px; border-radius: 12px; text-align: center; font-size: 14px }
-.ios-pics { position: fixed; inset: 0; z-index: 9999; background: #f1efea; overflow: auto; padding: 16px 12px 72px }
-.ios-pics .ios-pg { background: #fff; margin: 0 auto 12px; max-width: 640px; box-shadow: 0 1px 4px rgba(0,0,0,.12) }
+.ios-pics { position: fixed; inset: 0; z-index: 9999; background: #f1efea; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: none; padding: 0 14px 28px; font-family: inherit }
+.ios-pics .ios-pics-bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0 -14px 16px; padding: calc(env(safe-area-inset-top) + 10px) 14px 10px; background: rgba(241,239,234,.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid #e2ddd3 }
+.ios-pics .ios-pics-bar > span { flex: 1; display: flex; flex-direction: column; line-height: 1.25 }
+.ios-pics .ios-pics-bar b { font-size: 15px; color: #2a0a24 } .ios-pics .ios-pics-bar small { font-size: 12px; color: #7a6f7c }
+.ios-pics .ios-pics-bar button { border: 1px solid #d9d2c7; background: #fff; color: #2a0a24; border-radius: 10px; padding: 9px 16px; font: inherit; font-size: 14px; font-weight: 600 }
+.ios-pics .ios-pics-bar .ios-pics-print { background: #2a0a24; border-color: #2a0a24; color: #fff }
+.ios-pics .ios-pics-bar .ios-pics-print:disabled { opacity: .45 }
+.ios-pics .ios-pg { background: #fff; margin: 0 auto 14px; max-width: 640px; box-shadow: 0 2px 10px rgba(42,10,36,.1); border-radius: 4px; overflow: hidden }
 .ios-pics .ios-pg img { display: block; width: 100%; height: auto }
-.ios-pics .ios-pics-x { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%) }
+.ios-pics .ios-pics-wait { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 28vh auto 0; color: #4a404d; font-size: 15px; text-align: center }
+.ios-pics .ios-pics-wait i { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #e2d9e4; border-top-color: #2a0a24; animation: iospin .8s linear infinite }
+@keyframes iospin { to { transform: rotate(360deg) } }
 @media print {
   html.ios-pics-on .inv-page > :not(.ios-pics) { display: none !important }
   html.ios-pics-on .ios-pics { position: static; padding: 0; background: #fff; overflow: visible }
   html.ios-pics-on .ios-pics .ios-pg { margin: 0; max-width: none; box-shadow: none; break-after: page; page-break-after: always }
-  html.ios-pics-on .ios-pics .ios-pg:last-of-type { break-after: auto; page-break-after: auto }
-  html.ios-pics-on .ios-pics .ios-pics-x { display: none !important }
+  html.ios-pics-on .ios-pics .ios-pg:last-child { break-after: auto; page-break-after: auto }
+  html.ios-pics-on .ios-pics .ios-pics-bar { display: none !important }
+  html.ios-pics-on .ios-pics .ios-pg { border-radius: 0 }
 }

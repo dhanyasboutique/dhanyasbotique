@@ -19,6 +19,18 @@ async function fontCss(el) {
 // The sheet pictured and cut into pages: one picture per page, each exactly the printable area of the paper.
 export const PAPER = { a4: { w: 210, h: 297, m: 8 }, a5: { w: 148, h: 210, m: 8 } }; // mm
 
+// The hidden desktop-width frame the invoice is pictured in. iPhone Safari pauses work in frames that are off-screen or
+// invisible, so the frame sits on screen, under a cover that says what is happening; both go when done.
+function helperFrame(src, text) {
+  const f = document.createElement('iframe'); f.title = 'Preparing invoice'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+  f.style.cssText = 'position:fixed;left:0;top:0;width:900px;height:1300px;border:0;z-index:2147483000;pointer-events:none;background:#fff';
+  if (!document.getElementById('inv-prep-css')) { const st = document.createElement('style'); st.id = 'inv-prep-css'; st.textContent = '.inv-prep{position:fixed;inset:0;z-index:2147483001;background:#f1efea;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#4a404d;font:15px/1.4 system-ui,-apple-system,sans-serif;text-align:center;padding:24px}.inv-prep i{width:30px;height:30px;border-radius:50%;border:3px solid #e2d9e4;border-top-color:#2a0a24;animation:invprep .8s linear infinite}@keyframes invprep{to{transform:rotate(360deg)}}@media print{.inv-prep{display:none!important}}'; document.head.append(st) }
+  const c = document.createElement('div'); c.className = 'inv-prep'; c.setAttribute('role', 'status');
+  c.innerHTML = '<i aria-hidden="true"></i><span></span>'; c.lastChild.textContent = text;
+  f.src = src; document.body.append(f, c);
+  return { f, remove: () => { f.remove(); c.remove() } };
+}
+
 // runs inside the hidden frame
 export async function sheetPages(el, paper = 'a4') {
   const P = PAPER[paper] || PAPER.a4;
@@ -59,31 +71,29 @@ export async function sheetToPdf(el, paper = 'a4') {
 // iPhone printing: the page pictures of an invoice, made in a hidden desktop-width frame (?pdf=img)
 export function invoicePages(token, paper = 'a4') {
   return new Promise((ok, fail) => {
-    const f = document.createElement('iframe'); f.title = 'Preparing invoice'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
-    f.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;height:1300px;border:0;opacity:0;pointer-events:none';
-    const end = (e, v) => { clearTimeout(t); removeEventListener('message', got); f.remove(); e ? fail(e) : ok(v) };
+    const h = helperFrame(`/invoice/${encodeURIComponent(token)}?pdf=img&size=${paper}`, `Preparing the ${String(paper).toUpperCase()} bill for printing…`);
+    const end = (e, v) => { clearTimeout(t); removeEventListener('message', got); h.remove(); e ? fail(e) : ok(v) };
     const got = e => {
-      if (e.origin !== location.origin || e.source !== f.contentWindow || e.data?.type !== 'invoice-pages') return;
+      if (e.origin !== location.origin || e.source !== h.f.contentWindow || e.data?.type !== 'invoice-pages') return;
       e.data.pages?.length ? end(null, e.data.pages) : end(new Error('The invoice could not be prepared. Please try again.'));
     };
     const t = setTimeout(() => end(new Error('The invoice is taking too long. Please try again.')), 45000);
-    addEventListener('message', got); f.src = `/invoice/${encodeURIComponent(token)}?pdf=img&size=${paper}`; document.body.append(f);
+    addEventListener('message', got);
   });
 }
 
 // called by the buttons; resolves once the file has been handed to the browser
 export function downloadInvoice(token, name = 'invoice') {
   return new Promise((ok, fail) => {
-    const f = document.createElement('iframe'); f.title = 'Preparing invoice'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
-    f.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;height:1300px;border:0;opacity:0;pointer-events:none';
-    const end = e => { clearTimeout(t); removeEventListener('message', got); f.remove(); e ? fail(e) : ok() };
+    const h = helperFrame(`/invoice/${encodeURIComponent(token)}?pdf=1`, 'Preparing your invoice…');
+    const end = e => { clearTimeout(t); removeEventListener('message', got); h.remove(); e ? fail(e) : ok() };
     const got = e => {
-      if (e.origin !== location.origin || e.source !== f.contentWindow || e.data?.type !== 'invoice-pdf') return;
+      if (e.origin !== location.origin || e.source !== h.f.contentWindow || e.data?.type !== 'invoice-pdf') return;
       if (!e.data.blob) return end(new Error('The invoice could not be prepared. Please try again.'));
       const url = URL.createObjectURL(e.data.blob), a = document.createElement('a'); a.href = url; a.download = `${name}.pdf`; document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000); end();
     };
     const t = setTimeout(() => end(new Error('The invoice is taking too long. Please try again.')), 45000);
-    addEventListener('message', got); f.src = `/invoice/${encodeURIComponent(token)}?pdf=1`; document.body.append(f);
+    addEventListener('message', got);
   });
 }

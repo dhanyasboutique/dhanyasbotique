@@ -372,16 +372,26 @@ export const IOS_FIT = { a4: 172 / 860, a5: 110 / 860 };
 export const SHEET_CSS = (z, iz = z) => `@media print { .bill-doc { width: 860px !important; max-width: none !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; zoom: ${(z * 96 / 25.4).toFixed(4)} } }`
   + `@supports (-webkit-touch-callout: none) { @media print { .bill-doc { zoom: ${(Math.min(z, iz) * 96 / 25.4).toFixed(4)} !important } } }`;
 
-// iPhone printing: the bill's page pictures, the only thing printed while they are shown
-function IosPics({ pics, onDone }) { // eslint-disable-line react/prop-types
+// iPhone printing: a full-screen print view of the bill's page pictures, the only thing printed while it is open
+function IosPics({ pics, paper, onDone }) { // eslint-disable-line react/prop-types
   useEffect(() => {
     if (!pics) return;
     document.documentElement.classList.add('ios-pics-on'); // stays until Done: iPhone may report "after print" while its print screen is still open
     return () => document.documentElement.classList.remove('ios-pics-on');
   }, [pics]);
   if (!pics) return null;
-  if (pics === 'wait') return <div className="ios-pics-wait" role="status">Preparing the bill for printing…</div>;
-  return <div className="ios-pics">{pics.map((pg, i) => <div className="ios-pg" key={i}><img src={pg.src} alt={`Page ${i + 1}`} /></div>)}<button type="button" className="inv-btn ios-pics-x" onClick={onDone}>Done</button></div>;
+  const ready = Array.isArray(pics), size = String(paper || 'a4').toUpperCase();
+  return (
+    <div className="ios-pics" role="dialog" aria-modal="true" aria-label="Print bill">
+      <div className="ios-pics-bar">
+        <span><b>Print · {size}</b><small>{ready ? `${pics.length} page${pics.length > 1 ? 's' : ''} · ready` : 'Preparing…'}</small></span>
+        <button type="button" className="ios-pics-done" onClick={onDone}>Done</button>
+        <button type="button" className="ios-pics-print" disabled={!ready} onClick={() => window.print()}>Print</button>
+      </div>
+      {ready ? pics.map((pg, i) => <div className="ios-pg" key={i}><img src={pg.src} alt={`Page ${i + 1}`} /></div>)
+        : <div className="ios-pics-wait" role="status"><i aria-hidden="true" />Preparing the {size} bill for printing…</div>}
+    </div>
+  );
 }
 
 export default function InvoicePage() {
@@ -432,7 +442,7 @@ export default function InvoicePage() {
       {window.self === window.top && !!user && ['owner', 'admin', 'cashier'].includes(user.role) && <div className="inv-bar"><Link className="inv-btn" to={`/invoice/${d.ret.invoiceNo ? '' : ''}`} onClick={e => { e.preventDefault(); history.back() }}>← Back</Link><span className="inv-grow" />{d.ret.customerPhone && <a className="inv-btn" href={`https://api.whatsapp.com/send?phone=${String(d.ret.customerPhone).replace(/\D/g, '').slice(-10).replace(/^(\d{10})$/, '91$1')}&text=${encodeURIComponent(returnMessage(d.ret, { shop, link: `${location.origin}/invoice/${token}` }))}`} target="_blank" rel="noopener noreferrer">Share WhatsApp</a>}<button className="inv-btn dark" onClick={() => setPs(true)}><PrintIcon size={15} /> Print</button></div>}
       {fmt === 'thermal' ? <ReturnThermal ret={d.ret} shop={shop} paper={paper} /> : <ReturnDoc ret={d.ret} shop={shop} />}
       {ps && <PrintSettings onClose={() => setPs(false)} onPrint={({ type, paper: p }) => printSheet(type, p)} />}
-      <IosPics pics={pics} onDone={() => setPics(null)} />
+      <IosPics pics={pics} paper={paper} onDone={() => setPics(null)} />
     </div>
   );
   const { sale } = d;
@@ -464,7 +474,7 @@ export default function InvoicePage() {
       {mob && <InvoiceMobile sale={sale} shop={shop} />}
       {ret && <ReturnWindow invoiceNo={sale.invoiceNo} onClose={() => setRet(false)} onDone={r => { setRet(false); nav('/invoice/' + r.shareToken) }} />}
       {ps && <PrintSettings onClose={() => setPs(false)} onPrint={printNow} />}
-      <IosPics pics={pics} onDone={() => setPics(null)} />
+      <IosPics pics={pics} paper={paper} onDone={() => setPics(null)} />
     </div>
   );
 }

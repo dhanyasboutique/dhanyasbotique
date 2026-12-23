@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import ReturnWindow from '../components/ReturnWindow';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
@@ -381,7 +382,7 @@ function IosPics({ pics, paper, onDone }) { // eslint-disable-line react/prop-ty
   }, [pics]);
   if (!pics) return null;
   const ready = Array.isArray(pics), size = String(paper || 'a4').toUpperCase();
-  return (
+  return createPortal(
     <div className="ios-pics" role="dialog" aria-modal="true" aria-label="Print bill">
       <div className="ios-pics-bar">
         <span><b>Print · {size}</b><small>{ready ? `${pics.length} page${pics.length > 1 ? 's' : ''} · ready` : 'Preparing…'}</small></span>
@@ -390,8 +391,7 @@ function IosPics({ pics, paper, onDone }) { // eslint-disable-line react/prop-ty
       </div>
       {ready ? pics.map((pg, i) => <div className="ios-pg" key={i}><img src={pg.src} alt={`Page ${i + 1}`} /></div>)
         : <div className="ios-pics-wait" role="status"><i aria-hidden="true" />Preparing the {size} bill for printing…</div>}
-    </div>
-  );
+    </div>, document.body);
 }
 
 export default function InvoicePage() {

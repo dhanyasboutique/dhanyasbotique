@@ -629,10 +629,12 @@ html body .inv-th.w58 .inv-tr { gap: 6px !important }
 .ios-pics .ios-pics-wait i { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #e2d9e4; border-top-color: #2a0a24; animation: iospin .8s linear infinite }
 @keyframes iospin { to { transform: rotate(360deg) } }
 @media print {
-  html.ios-pics-on .inv-page > :not(.ios-pics) { display: none !important }
-  html.ios-pics-on .ios-pics { position: static; padding: 0; background: #fff; overflow: visible }
-  html.ios-pics-on .ios-pics .ios-pg { margin: 0; max-width: none; box-shadow: none; break-after: page; page-break-after: always }
-  html.ios-pics-on .ios-pics .ios-pg:last-child { break-after: auto; page-break-after: auto }
+  /* only the page pictures: everything else on the page is taken out, so nothing spills onto an extra sheet */
+  html.ios-pics-on body > :not(.ios-pics) { display: none !important }
+  html.ios-pics-on, html.ios-pics-on body { height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important }
+  html.ios-pics-on body > .ios-pics { position: static; padding: 0; margin: 0; background: #fff; overflow: visible; height: auto; min-height: 0 }
   html.ios-pics-on .ios-pics .ios-pics-bar { display: none !important }
-  html.ios-pics-on .ios-pics .ios-pg { border-radius: 0 }
+  html.ios-pics-on .ios-pics .ios-pg { margin: 0; max-width: none; box-shadow: none; border-radius: 0; break-inside: avoid; page-break-inside: avoid; break-after: page; page-break-after: always }
+  html.ios-pics-on .ios-pics .ios-pg:last-child { break-after: auto; page-break-after: auto }
+  html.ios-pics-on .ios-pics .ios-pg img { width: 97%; margin: 0 auto } /* a little room in case the printer's margins are bigger */
 }

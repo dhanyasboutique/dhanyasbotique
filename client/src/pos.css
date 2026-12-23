@@ -3437,10 +3437,10 @@ html body div.dpos-modal .cm-q input { padding: 0 6px; flex: none; font-variant-
   html body div.dpos main.dpos-main .dpos-pf.dpos-pf.dpos-pf > .dpos-pg.dates > label .pf-in { flex: 1 1 auto; min-width: 0 }
   html body div.dpos main.dpos-main .dpos-pf.dpos-pf.dpos-pf > .dpos-pg.dates > label input { display: block !important; width: 100% !important; min-width: 0 !important; height: 32px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; font-size: 12.5px !important; color: #4a404d !important }
 }
-/* phones: the admin footer ends exactly at the bottom of the visible screen on short pages (no strip of empty space under it) */
+/* phones: the admin footer ends at the bottom of the full screen on short pages. Sized to the largest screen height, so when Safari's address bar shrinks while scrolling the footer does not lift */
 @media (max-width: 899px) {
-  html body div.dpos:not(:has(.dpos-mbar)) { padding-bottom: 0 !important; min-height: 100dvh !important }
-  html body div.dpos:not(:has(.dpos-mbar)) > .dpos-main { min-height: calc(100dvh - 12px) !important; padding-bottom: 0 !important }
+  html body div.dpos:not(:has(.dpos-mbar)) { padding-bottom: 0 !important; min-height: 100vh !important; min-height: 100lvh !important }
+  html body div.dpos:not(:has(.dpos-mbar)) > .dpos-main { min-height: calc(100vh - 12px) !important; min-height: calc(100lvh - 12px) !important; padding-bottom: 0 !important }
   html body div.dpos:not(:has(.dpos-mbar)) > .dpos-main > .dpos-foot { margin-top: auto !important; padding-bottom: calc(14px + env(safe-area-inset-bottom)) !important }
 }
 /* popup headers: a long title or note wraps onto more lines instead of running under the close (✕) button, which keeps its own corner */
@@ -3494,3 +3494,16 @@ html body .dpos-pf .pf-ph, html body .dpos-pf .pf-cal { display: none }
 }
 /* admin pages: no rubber-band stretch past the footer (iPhone showed the shop's beige under it), and the colour behind the page matches the admin */
 html:has(body div.dpos), html:has(body div.dpos) body { background: #f1efea !important; overscroll-behavior-y: none }
+/* edit bill on phones, tidied: headings centred over their boxes, TOTAL over the amount (not the ✕), charges one per line with matching labels */
+@media (max-width: 640px) {
+  html body div.dpos-modal .ei-items .ei-row.ei-head > span { text-align: center !important; align-self: end }
+  html body div.dpos-modal .ei-items .ei-row.ei-head > span:last-child { text-align: right !important; padding-right: 34px !important }
+  html body div.dpos-modal .ei-items .ei-row.ei-row > .ei-t { justify-content: flex-end !important; gap: 6px !important }
+  html body div.dpos-modal .ei-items .ei-row.ei-row:not(.ei-head) { padding-bottom: 10px !important; border-bottom: 1px solid #f0ebf1 }
+  html body div.dpos-modal :has(> label.f + div.f) { display: grid !important; grid-template-columns: 1fr !important; gap: 14px !important }
+  html body div.dpos-modal :is(label.f, div.f):has(+ div.f, ~ label.f), html body div.dpos-modal label.f + div.f { display: grid !important; gap: 6px !important; font-size: 11px !important; font-weight: 800 !important; letter-spacing: .08em !important; text-transform: uppercase !important; color: #17131a !important; line-height: 1.2 !important; margin: 0 !important }
+  html body div.dpos-modal label.f + div.f .ei-disc { width: 100% !important; display: grid !important; grid-template-columns: auto minmax(0, 1fr) !important; gap: 8px !important; text-transform: none; letter-spacing: 0 }
+  html body div.dpos-modal label.f + div.f .ei-disc > input { width: 100% !important; min-width: 0 !important }
+}
+/* popups on iPhone: no stretch when pulled past the top or bottom (it showed a white gap above the header) */
+html body div.dpos-modal, html body div.dpos-modal > .dpos-sheet { overscroll-behavior: none !important }

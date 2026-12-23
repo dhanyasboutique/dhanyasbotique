@@ -379,6 +379,11 @@ export default function InvoicePage() {
     let el = document.getElementById('inv-page-size'); if (!el) { el = document.createElement('style'); el.id = 'inv-page-size'; document.head.appendChild(el) }
     el.textContent = `@page { size: ${PAGE[paper] || PAGE.a4} }` + (FIT[paper] || !PAGE[paper] ? SHEET_CSS(FIT[paper] || FIT.a4) : '');
   }, [paper]);
+  useEffect(() => { // a phone prints at its own screen width (iPhone): shrink the A4 sheet to fit, so it prints whole like on a computer
+    const fit = () => document.documentElement.style.setProperty('--print-fit', String(Math.min(1, Math.max(0.3, window.innerWidth / 800))));
+    fit(); window.addEventListener('resize', fit); window.addEventListener('beforeprint', fit);
+    return () => { window.removeEventListener('resize', fit); window.removeEventListener('beforeprint', fit); document.documentElement.style.removeProperty('--print-fit') };
+  }, []);
   useEffect(() => { if (d && qs.get('print') === '1') { if (!qs.get('size')) { setPs(true); return } const t = setTimeout(() => window.print(), 700); return () => clearTimeout(t) } }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // Ctrl+P / Cmd+P asks the paper first too
     const k = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && window.self === window.top) { e.preventDefault(); setPs(true) } };

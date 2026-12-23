@@ -613,3 +613,5 @@ html body .inv-th.w58 .inv-tr { gap: 6px !important }
   html body article.bill-doc.bd2 .bd-tw .bd-gst td small { display: block }
   html body article.bill-doc.bd2 .bd-pos { white-space: normal !important; overflow: visible !important; text-overflow: clip !important }
 }
+/* printing from a phone: the browser lays the print out at the phone's width, so the A4 sheet is shrunk to fit (on a computer --print-fit is 1) */
+@media print { html:has(article.bill-doc.bd2) { zoom: var(--print-fit, 1) } }

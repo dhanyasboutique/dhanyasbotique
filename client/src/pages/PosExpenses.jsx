@@ -78,8 +78,8 @@ export default function PosExpenses() {
 
   return (
     <div className="xp">
-      <TitleActions><div className="advh">{tab === 'tracker' ? <><button type="button" className="dpos-btn outline" onClick={() => setManage(true)}><Icon n="tag" size={15} />Categories</button><button type="button" className="dpos-btn" onClick={() => open()}><Icon n="plus" size={15} />Add expense</button></>
-            : <><button type="button" className="dpos-btn outline" onClick={csv} disabled={!list.length}><Icon n="download" size={15} />Export CSV</button></>}</div></TitleActions>
+      <TitleActions>{tab === 'tracker' ? <div className="advh"><button type="button" className="dpos-btn outline" onClick={() => setManage(true)}><Icon n="tag" size={15} />Categories</button><button type="button" className="dpos-btn" onClick={() => open()}><Icon n="plus" size={15} />Add expense</button></div>
+            : <button type="button" className="dpos-export" onClick={csv} disabled={!list.length}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" /></svg>Export</button>}</TitleActions>
       <div className="xp-top">
         <div className="xp-tabs" role="tablist">{[['tracker', 'Tracker'], ['report', 'Report']].map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
         <PeriodFilter value={per} onChange={setPer} />
